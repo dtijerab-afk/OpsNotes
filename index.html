@@ -1189,6 +1189,20 @@
       });
     }
 
+    const notionLinks = {
+      recorrido: { url: 'https://app.notion.com/d421793e076540878625f7c2dc2e8fc3', label: 'OpsNotes Registros' },
+      reunion: { url: 'https://app.notion.com/d421793e076540878625f7c2dc2e8fc3', label: 'OpsNotes Registros' },
+      pendientes: { url: 'https://app.notion.com/2e8300bb4e07801d956ad5b17dcb9ae0', label: 'Cosas por hacer' },
+    };
+
+    function updateNotionLink() {
+      const info = notionLinks[currentMode] || notionLinks.recorrido;
+      const btn = document.getElementById('notionLinkBtn');
+      const lbl = document.getElementById('notionLinkLabel');
+      if (btn) btn.href = info.url;
+      if (lbl) lbl.textContent = 'Ver en Notion — ' + info.label;
+    }
+
     window.setMode = function (mode) {
       currentMode = mode;
       editingNoteId = null;
@@ -1218,6 +1232,7 @@
       }
       renderNotes();
       updateStats();
+      updateNotionLink();
     };
 
     function saveLocalBackup() {
@@ -1656,16 +1671,54 @@
       const now = new Date();
       const dateISO = now.toISOString().split('T')[0];
       const dateLabel = now.toLocaleDateString('es', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      let tipo = isDailySummary ? 'Agenda Diaria' : modeConfig[currentMode].notionTipo;
-      let storeName = currentMode === 'recorrido' ? getStoreName() : '';
-      let pageTitle = isDailySummary ? 'Agenda del día — ' + dateLabel : [modeConfig[currentMode].label, storeName, dateLabel].filter(Boolean).join(' — ');
+      let tipo = '';
+      let pageTitle = '';
+      let storeName = '';
+      if (isDailySummary) {
+        tipo = 'Agenda Diaria';
+        pageTitle = 'Agenda del día — ' + dateLabel;
+      } else {
+        const cfg = modeConfig[currentMode];
+        tipo = cfg.notionTipo;
+        const titleParts = [cfg.label];
+        if (currentMode === 'recorrido') {
+          storeName = getStoreName();
+          if (storeName) titleParts.push(storeName);
+        } else if (currentMode === 'reunion') {
+          const topic = document.getElementById('meetingTopic').value.trim();
+          if (topic) titleParts.push(topic);
+        }
+        titleParts.push(dateLabel);
+        pageTitle = titleParts.join(' — ');
+      }
 
       try {
-        const params = new URLSearchParams({ title: pageTitle, dateISO: dateISO, tipo: tipo, tienda: storeName, content: summaryText });
+        const params = new URLSearchParams({
+          title: pageTitle,
+          dateISO: dateISO,
+          tipo: tipo,
+          tienda: storeName,
+          content: summaryText,
+        });
+
+        if (currentMode === 'reunion') {
+          const compromisos = notes
+            .filter((n) => n.mode === 'reunion' && n.category === 'compromisos' && n.dueDate)
+            .map((n) => ({ text: n.text, dueDate: n.dueDate, dueTime: n.dueTime || '' }));
+          if (compromisos.length > 0) {
+            params.set('calendarItems', JSON.stringify(compromisos));
+          }
+        }
+
         const response = await fetch(GAS_NOTION_BRIDGE_URL + '?' + params.toString());
         const data = await response.json();
-        if (data.ok) showToast('✅ Enviado a Notion — OpsNotes Registros');
+        if (data.ok) {
+          showToast('✅ Enviado a Notion — OpsNotes Registros');
+        } else {
+          showToast('⚠️ Notion: ' + (data.error || 'error desconocido'));
+        }
       } catch (err) {
+        showToast('⚠️ Error al conectar con el puente de Notion');
         console.error(err);
       } finally {
         btn.disabled = false;
