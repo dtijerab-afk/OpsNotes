@@ -1,1380 +1,1528 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <title>OpsNotes — Notas de Operaciones</title>
-    <script>
-        // Promesa que se resuelve cuando Firebase termina de inicializar
-        window.__fbReady = new Promise(resolve => { window.__fbReadyResolve = resolve; });
-    </script>
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyB7UqxGynm7oPVZlczmD8IARYnST8haENk",
-            authDomain: "opsnotes-mega.firebaseapp.com",
-            projectId: "opsnotes-mega",
-            storageBucket: "opsnotes-mega.firebasestorage.app",
-            messagingSenderId: "483608190779",
-            appId: "1:483608190779:web:40dcb3202626c12de9e11e"
-        };
-
-        try {
-            const app = initializeApp(firebaseConfig);
-            const db = getFirestore(app);
-            window.__fbReadyResolve({ db, doc, getDoc, setDoc });
-        } catch (e) {
-            console.error('Error inicializando Firebase', e);
-            window.__fbReadyResolve(null);
-        }
-    </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/index.css">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        :root {
-            --primary: #1a56db;
-            --primary-light: #3b82f6;
-            --primary-dark: #1e40af;
-            --success: #059669;
-            --success-bg: #ecfdf5;
-            --danger: #dc2626;
-            --danger-bg: #fef2f2;
-            --neutral: #6b7280;
-            --neutral-bg: #f3f4f6;
-            --warning: #d97706;
-            --warning-bg: #fffbeb;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #1e293b;
-            --text-light: #64748b;
-            --border: #e2e8f0;
-            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
-        }
-        body.dark-mode {
-            --success-bg: rgba(5,150,105,0.18);
-            --danger-bg: rgba(220,38,38,0.2);
-            --neutral-bg: rgba(148,163,184,0.15);
-            --warning-bg: rgba(217,119,6,0.2);
-            --bg: #0f172a;
-            --card: #1e293b;
-            --text: #f1f5f9;
-            --text-light: #94a3b8;
-            --border: #334155;
-            --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4), 0 4px 6px -4px rgba(0,0,0,0.3);
-        }
-        .dark-toggle { background: rgba(255,255,255,0.15); border: none; color: white; width: 36px; height: 36px; border-radius: 10px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: var(--card); color: var(--text); }
-        body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color: var(--text-light); }
-        body.dark-mode .wa-link-area { background: rgba(37,211,102,0.15); }
-        body.dark-mode .wa-link-area p, body.dark-mode .wa-link-area .wa-fallback { color: #6ee7a0; }
-        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px; }
-        .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 16px 20px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-lg); }
-        .header-top { display: flex; align-items: center; justify-content: space-between; }
-        .header h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .header-subtitle { font-size: 0.75rem; opacity: 0.8; margin-top: 2px; }
-        .note-count { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
-        .container { max-width: 640px; margin: 0 auto; padding: 16px; }
-        .mode-selector { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-        .mode-btn { padding: 12px 8px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); cursor: pointer; text-align: center; transition: all 0.2s; font-size: 0.75rem; font-weight: 600; color: var(--text-light); font-family: inherit; }
-        .mode-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
-        .mode-btn svg { display: block; margin: 0 auto 6px; width: 28px; height: 28px; }
-        .mode-btn.active svg { stroke: var(--primary); }
-
-        .store-info { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); display: none; }
-        .store-info.visible { display: block; }
-        .store-info label { font-size: 0.75rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px; }
-        .select-wrapper { position: relative; margin-bottom: 12px; }
-        .store-select {
-            width: 100%;
-            padding: 12px 40px 12px 14px;
-            border: 2px solid var(--border);
-            border-radius: 10px;
-            background: var(--card);
-            font-size: 0.95rem;
-            font-weight: 600;
-            font-family: inherit;
-            color: var(--text);
-            cursor: pointer;
-            appearance: none;
-            -webkit-appearance: none;
-            transition: border-color 0.2s;
-        }
-        .store-select:focus { outline: none; border-color: var(--primary-light); }
-        .select-wrapper::after {
-            content: '';
-            position: absolute;
-            right: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 0;
-            height: 0;
-            border-left: 6px solid transparent;
-            border-right: 6px solid transparent;
-            border-top: 6px solid var(--text-light);
-            pointer-events: none;
-        }
-        .custom-store-input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-family: inherit;
-            transition: border-color 0.2s;
-            margin-top: 4px;
-            display: none;
-        }
-        .custom-store-input.visible { display: block; }
-        .custom-store-input:focus { outline: none; border-color: var(--primary-light); }
-        .store-info input[type="text"] { width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.9rem; font-family: inherit; transition: border-color 0.2s; }
-        .store-info input[type="text"]:focus { outline: none; border-color: var(--primary-light); }
-
-        .input-section { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); position: sticky; top: 80px; z-index: 50; }
-        .sentiment-row { display: flex; gap: 8px; margin-bottom: 12px; }
-        .sentiment-btn { flex: 1; padding: 8px; border: 2px solid var(--border); border-radius: 8px; background: var(--card); cursor: pointer; font-size: 0.72rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s; color: var(--text-light); font-family: inherit; }
-        .sentiment-btn.active-positive { border-color: var(--success); background: var(--success-bg); color: var(--success); }
-        .sentiment-btn.active-negative { border-color: var(--warning); background: var(--warning-bg); color: var(--warning); }
-        .sentiment-btn.active-neutral { border-color: var(--neutral); background: var(--neutral-bg); color: var(--neutral); }
-        .input-row { display: flex; gap: 8px; align-items: flex-end; }
-        .text-input { flex: 1; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px; font-size: 0.9rem; font-family: inherit; resize: none; min-height: 48px; max-height: 120px; transition: border-color 0.2s; line-height: 1.4; }
-        .text-input:focus { outline: none; border-color: var(--primary-light); }
-        .action-btns { display: flex; flex-direction: column; gap: 6px; }
-        .voice-btn, .add-btn { width: 48px; height: 48px; border-radius: 12px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-        .voice-btn { background: var(--neutral-bg); color: var(--neutral); }
-        .voice-btn.recording { background: var(--danger); color: white; animation: pulse 1.5s infinite; }
-        .add-btn { background: var(--primary); color: white; }
-        .add-btn:hover { background: var(--primary-dark); }
-        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); } 50% { box-shadow: 0 0 0 10px rgba(220,38,38,0); } }
-        .notes-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-        .note-card { background: var(--card); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); border-left: 4px solid transparent; animation: slideIn 0.3s ease; position: relative; }
-        .note-card.positive { border-left-color: var(--success); }
-        .note-card.negative { border-left-color: var(--warning); }
-        .note-card.neutral { border-left-color: var(--neutral); }
-        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-        .note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .note-badge { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 4px; }
-        .note-badge.positive { background: var(--success-bg); color: var(--success); }
-        .note-badge.negative { background: var(--warning-bg); color: var(--warning); }
-        .note-badge.neutral { background: var(--neutral-bg); color: var(--neutral); }
-        .note-time { font-size: 0.7rem; color: var(--text-light); }
-        .note-text { font-size: 0.9rem; line-height: 1.5; color: var(--text); padding-right: 20px; }
-        .note-delete { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--text-light); cursor: pointer; opacity: 0.4; font-size: 1.1rem; padding: 4px; transition: opacity 0.2s; }
-        .note-edit { position: absolute; top: 10px; right: 36px; background: none; border: none; color: var(--primary); cursor: pointer; opacity: 0.5; font-size: 0.95rem; padding: 4px; transition: opacity 0.2s; }
-        .note-edit:hover { opacity: 1; }
-        .note-done { position: absolute; top: 10px; right: 62px; background: none; border: none; cursor: pointer; opacity: 0.5; font-size: 1rem; padding: 4px; transition: opacity 0.2s; }
-        .note-done:hover { opacity: 1; }
-        .task-overdue { border-left-color: var(--danger) !important; background: var(--danger-bg) !important; }
-        .task-due-soon { border-left-color: var(--warning) !important; background: var(--warning-bg) !important; }
-        .task-completed { opacity: 0.6; }
-        .task-completed .note-text { text-decoration: line-through; }
-        .note-delete:hover { opacity: 1; color: var(--danger); }
-        .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); padding: 12px 16px; display: flex; gap: 10px; z-index: 100; box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.05); }
-        .bottom-bar .btn { flex: 1; padding: 14px; border-radius: 12px; border: none; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: inherit; }
-        .btn-summary { background: var(--primary); color: white; }
-        .btn-summary:hover { background: var(--primary-dark); }
-        .btn-clear { background: var(--neutral-bg); color: var(--neutral); flex: 0.5; }
-        .btn-clear:hover { background: #e5e7eb; }
-        .btn-daily { background: #7c3aed; color: white; flex: 0.8; }
-        .btn-daily:hover { background: #6d28d9; }
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px); overflow-y: auto; }
-        .modal-overlay.visible { display: flex; }
-        .modal { background: var(--card); border-radius: 20px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: modalIn 0.3s ease; margin: auto; }
-        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-        .modal-header { padding: 20px 24px 0; display: flex; justify-content: space-between; align-items: center; }
-        .modal-header h2 { font-size: 1.2rem; font-weight: 700; }
-        .modal-close { background: var(--neutral-bg); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; color: var(--text-light); }
-        .modal-body { padding: 20px 24px; }
-        .summary-section { margin-bottom: 20px; }
-        .summary-section h3 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-        .summary-section h3.positive { color: var(--success); }
-        .summary-section h3.negative { color: var(--warning); }
-        .summary-section h3.neutral { color: var(--neutral); }
-        .summary-item { padding: 8px 12px; background: var(--bg); border-radius: 8px; margin-bottom: 6px; font-size: 0.85rem; line-height: 1.4; }
-        .summary-meta { background: var(--bg); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
-        .summary-meta p { font-size: 0.85rem; color: var(--text-light); margin-bottom: 4px; }
-        .summary-meta strong { color: var(--text); }
-        .share-section { background: var(--bg); border-radius: 12px; padding: 16px; margin: 0 24px 16px; }
-        .share-section label { font-size: 0.75rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px; }
-        .share-section input { width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.9rem; font-family: inherit; transition: border-color 0.2s; }
-        .share-section input:focus { outline: none; border-color: #25d366; }
-        .share-section .hint { font-size: 0.7rem; color: var(--text-light); margin-top: 6px; }
-        .wa-link-area { margin: 0 24px 16px; padding: 16px; background: #dcf8c6; border-radius: 12px; text-align: center; }
-        .wa-link-area p { font-size: 0.8rem; color: #1a5c2e; margin-bottom: 12px; font-weight: 600; }
-        .wa-big-link { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: #25d366; color: white !important; text-decoration: none !important; padding: 16px 32px; border-radius: 14px; font-size: 1rem; font-weight: 800; font-family: inherit; transition: all 0.2s; box-shadow: 0 4px 12px rgba(37,211,102,0.4); width: 100%; }
-        .wa-big-link:hover { background: #1fb855; transform: translateY(-1px); }
-        .wa-big-link:active { transform: translateY(0); }
-        .wa-link-area .wa-fallback { margin-top: 10px; font-size: 0.7rem; color: #1a5c2e; opacity: 0.7; }
-        .share-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 24px 24px; }
-        .share-btn { padding: 14px; border-radius: 12px; border: none; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; transition: all 0.2s; }
-        .share-email { background: var(--primary); color: white; }
-        .share-email:hover { background: var(--primary-dark); }
-        .share-native { background: #7c3aed; color: white; }
-        .share-native:hover { background: #6d28d9; }
-        .share-copy { background: var(--neutral-bg); color: var(--text); grid-column: 1 / -1; }
-        .share-copy:hover { background: #e5e7eb; }
-        .share-notion { background: #000000; color: white; }
-        .share-notion:hover { background: #262626; }
-        .share-notion:disabled { opacity: 0.6; cursor: not-allowed; }
-        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
-        .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.3; }
-        .empty-state p { font-size: 0.9rem; }
-        .voice-status { text-align: center; font-size: 0.75rem; color: var(--danger); font-weight: 600; margin-top: 8px; display: none; }
-        .voice-status.visible { display: block; }
-        .stats-row { display: flex; gap: 8px; margin-bottom: 16px; }
-        .stat-card { flex: 1; background: var(--card); border-radius: 10px; padding: 12px; text-align: center; box-shadow: var(--shadow); }
-        .stat-number { font-size: 1.5rem; font-weight: 800; }
-        .stat-number.positive { color: var(--success); }
-        .stat-number.negative { color: var(--warning); }
-        .stat-number.neutral { color: var(--neutral); }
-        .stat-label { font-size: 0.65rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
-        .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text); color: white; padding: 12px 24px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; z-index: 300; transition: transform 0.3s ease; white-space: nowrap; max-width: 90%; text-align: center; }
-        .toast.visible { transform: translateX(-50%) translateY(0); }
-        @media (max-width: 400px) { .mode-btn { padding: 10px 4px; font-size: 0.65rem; } .mode-btn svg { width: 22px; height: 22px; } }
-    </style>
-</head>
-<body>
-
-<div id="lockScreen" style="position:fixed; inset:0; background:linear-gradient(135deg, #1e40af, #1a56db); z-index:9999; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:24px;">
-    <div style="background:white; border-radius:20px; padding:32px 28px; max-width:340px; width:100%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
-        <div style="font-size:2.5rem; margin-bottom:8px;">🔒</div>
-        <h2 style="font-size:1.2rem; font-weight:700; color:#1e293b; margin-bottom:6px;">OpsNotes</h2>
-        <p style="font-size:0.85rem; color:#64748b; margin-bottom:20px;">Ingresa el PIN para continuar</p>
-        <input type="password" inputmode="numeric" pattern="[0-9]*" id="pinInput" maxlength="6" placeholder="••••••" style="width:100%; padding:14px; border:2px solid #e2e8f0; border-radius:12px; font-size:1.4rem; text-align:center; letter-spacing:8px; font-family:inherit; margin-bottom:14px;">
-        <button onclick="checkPin()" style="width:100%; padding:14px; background:#1a56db; color:white; border:none; border-radius:12px; font-size:1rem; font-weight:700; font-family:inherit; cursor:pointer;">Entrar</button>
-        <p id="pinError" style="font-size:0.8rem; color:#dc2626; margin-top:12px; display:none;">PIN incorrecto, intenta de nuevo</p>
-    </div>
-</div>
-
-<script>
-    const APP_PIN = '110505';
-    (function initLock() {
-        if (localStorage.getItem('opsnotes_unlocked') === 'true') {
-            document.getElementById('lockScreen').style.display = 'none';
-        }
-    })();
-
-    function checkPin() {
-        const input = document.getElementById('pinInput');
-        if (input.value === APP_PIN) {
-            localStorage.setItem('opsnotes_unlocked', 'true');
-            document.getElementById('lockScreen').style.display = 'none';
-        } else {
-            document.getElementById('pinError').style.display = 'block';
-            input.value = '';
-            input.focus();
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsNotes — Notas de Operaciones</title>
+  <meta name="description" content="Aplicación de notas de operaciones para Recorridos en Tienda, Reuniones y Pendientes organizados por Áreas y Temas con sincronización en tiempo real en Firebase." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #0875FF;
+      --primary-light: #3b82f6;
+      --primary-dark: #0754C5;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --neutral: #6b7280;
+      --neutral-bg: #f3f4f6;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-secondary: #f1f5f9;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
     }
+    body.dark-mode {
+      --primary: #0875FF;
+      --primary-light: #3894ff;
+      --primary-dark: #0754C5;
+      --success-bg: rgba(5,150,105,0.18);
+      --danger-bg: rgba(220,38,38,0.2);
+      --neutral-bg: rgba(148,163,184,0.15);
+      --warning-bg: rgba(217,119,6,0.2);
+      --bg: #0B1729;
+      --card: #1B2B3E;
+      --card-secondary: #24384F;
+      --text: #FFFFFF;
+      --text-light: #94A3B8;
+      --border: #30465C;
+      --shadow: 0 2px 6px rgba(0,0,0,0.35);
+      --shadow-lg: 0 10px 20px -3px rgba(0,0,0,0.45), 0 4px 8px -4px rgba(0,0,0,0.35);
+    }
+    body.dark-mode .mode-btn.active {
+      border-color: #0875FF;
+      background: rgba(8, 117, 255, 0.16);
+      color: #FFFFFF;
+    }
+    body.dark-mode .mode-btn.active svg {
+      stroke: #0875FF;
+    }
+    .dark-toggle { background: rgba(255,255,255,0.15); border: none; color: white; width: 36px; height: 36px; border-radius: 10px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: var(--card-secondary); color: var(--text); border-color: var(--border); }
+    body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color: var(--text-light); }
+    body.dark-mode .wa-link-area { background: rgba(37,211,102,0.15); }
+    body.dark-mode .wa-link-area p, body.dark-mode .wa-link-area .wa-fallback { color: #6ee7a0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px; }
+    .header { background: linear-gradient(135deg, #0754C5, #0875FF); color: white; padding: 16px 20px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-lg); }
+    .header-top { display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .header-subtitle { font-size: 0.75rem; opacity: 0.8; margin-top: 2px; }
+    .note-count { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .container { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .mode-selector { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .mode-btn { padding: 12px 8px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); cursor: pointer; text-align: center; transition: all 0.2s; font-size: 0.75rem; font-weight: 600; color: var(--text-light); font-family: inherit; }
+    .mode-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+    .mode-btn svg { display: block; margin: 0 auto 6px; width: 28px; height: 28px; }
+    .mode-btn.active svg { stroke: var(--primary); }
 
-    document.addEventListener('DOMContentLoaded', function() {
-        const pinInput = document.getElementById('pinInput');
-        if (pinInput) {
-            pinInput.focus();
-            pinInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') checkPin();
-            });
-        }
-    });
-</script>
+    .store-info { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); display: none; }
+    .store-info.visible { display: block; }
+    .store-info label { font-size: 0.75rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px; }
+    .select-wrapper { position: relative; margin-bottom: 12px; }
+    .store-select {
+      width: 100%;
+      padding: 12px 40px 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.2s;
+    }
+    .store-select:focus { outline: none; border-color: var(--primary-light); }
+    .select-wrapper::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 6px solid var(--text-light);
+      pointer-events: none;
+    }
+    .custom-store-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      margin-top: 4px;
+      display: none;
+    }
+    .custom-store-input.visible { display: block; }
+    .custom-store-input:focus { outline: none; border-color: var(--primary-light); }
+    .store-info input[type="text"] { width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.9rem; font-family: inherit; transition: border-color 0.2s; }
+    .store-info input[type="text"]:focus { outline: none; border-color: var(--primary-light); }
 
-<div class="header">
-    <div class="header-top">
-        <div>
-            <h1>
-                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                OpsNotes
-            </h1>
-            <div class="header-subtitle">Notas de Operaciones — Megatiendas</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px">
-            <button class="dark-toggle" id="darkModeBtn" onclick="toggleDarkMode()" title="Modo oscuro">🌙</button>
-            <div class="note-count" id="noteCount">0 notas</div>
-        </div>
+    .input-section { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); position: sticky; top: 80px; z-index: 50; }
+    .sentiment-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .sentiment-btn { flex: 1; padding: 8px; border: 2px solid var(--border); border-radius: 8px; background: var(--card); cursor: pointer; font-size: 0.72rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s; color: var(--text-light); font-family: inherit; }
+    .sentiment-btn.active-positive { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .sentiment-btn.active-negative { border-color: var(--warning); background: var(--warning-bg); color: var(--warning); }
+    .sentiment-btn.active-neutral { border-color: var(--neutral); background: var(--neutral-bg); color: var(--neutral); }
+    .input-row { display: flex; gap: 8px; align-items: flex-end; }
+    .text-input { flex: 1; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px; font-size: 0.9rem; font-family: inherit; resize: none; min-height: 48px; max-height: 120px; transition: border-color 0.2s; line-height: 1.4; }
+    .text-input:focus { outline: none; border-color: var(--primary-light); }
+    .action-btns { display: flex; flex-direction: column; gap: 6px; }
+    .voice-btn, .add-btn { width: 48px; height: 48px; border-radius: 12px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .voice-btn { background: var(--neutral-bg); color: var(--neutral); }
+    .voice-btn.recording { background: var(--danger); color: white; animation: pulse 1.5s infinite; }
+    .add-btn { background: var(--primary); color: white; }
+    .add-btn:hover { background: var(--primary-dark); }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); } 50% { box-shadow: 0 0 0 10px rgba(220,38,38,0); } }
+    .notes-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .note-card { background: var(--card); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); border-left: 4px solid transparent; animation: slideIn 0.3s ease; position: relative; }
+    .note-card.positive { border-left-color: var(--success); }
+    .note-card.negative { border-left-color: var(--warning); }
+    .note-card.neutral { border-left-color: var(--neutral); }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .note-badge { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 4px; }
+    .note-badge.positive { background: var(--success-bg); color: var(--success); }
+    .note-badge.negative { background: var(--warning-bg); color: var(--warning); }
+    .note-badge.neutral { background: var(--neutral-bg); color: var(--neutral); }
+    .note-time { font-size: 0.7rem; color: var(--text-light); }
+    .note-text { font-size: 0.9rem; line-height: 1.5; color: var(--text); padding-right: 20px; }
+    .note-delete { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--text-light); cursor: pointer; opacity: 0.4; font-size: 1.1rem; padding: 4px; transition: opacity 0.2s; }
+    .note-edit { position: absolute; top: 10px; right: 36px; background: none; border: none; color: var(--primary); cursor: pointer; opacity: 0.5; font-size: 0.95rem; padding: 4px; transition: opacity 0.2s; }
+    .note-edit:hover { opacity: 1; }
+    .note-delete:hover { opacity: 1; color: var(--danger); }
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); padding: 12px 16px; display: flex; gap: 10px; z-index: 100; box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.05); }
+    .bottom-bar .btn { flex: 1; padding: 14px; border-radius: 12px; border: none; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: inherit; }
+    .btn-summary { background: var(--primary); color: white; }
+    .btn-summary:hover { background: var(--primary-dark); }
+    .btn-clear { background: var(--neutral-bg); color: var(--neutral); flex: 0.5; }
+    .btn-clear:hover { background: #e5e7eb; }
+    .btn-daily { background: #7c3aed; color: white; flex: 0.8; }
+    .btn-daily:hover { background: #6d28d9; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px); overflow-y: auto; }
+    .modal-overlay.visible { display: flex; }
+    .modal { background: var(--card); border-radius: 20px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: modalIn 0.3s ease; margin: auto; }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .modal-header { padding: 20px 24px 0; display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { font-size: 1.2rem; font-weight: 700; }
+    .modal-close { background: var(--neutral-bg); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; color: var(--text-light); }
+    .modal-body { padding: 20px 24px; }
+    .summary-section { margin-bottom: 20px; }
+    .summary-section h3 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .summary-section h3.positive { color: var(--success); }
+    .summary-section h3.negative { color: var(--warning); }
+    .summary-section h3.neutral { color: var(--neutral); }
+    .summary-item { padding: 8px 12px; background: var(--bg); border-radius: 8px; margin-bottom: 6px; font-size: 0.85rem; line-height: 1.4; }
+    .summary-meta { background: var(--bg); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+    .summary-meta p { font-size: 0.85rem; color: var(--text-light); margin-bottom: 4px; }
+    .summary-meta strong { color: var(--text); }
+    .share-section { background: var(--bg); border-radius: 12px; padding: 16px; margin: 0 24px 16px; }
+    .share-section label { font-size: 0.75rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px; }
+    .share-section input { width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.9rem; font-family: inherit; transition: border-color 0.2s; }
+    .share-section input:focus { outline: none; border-color: #25d366; }
+    .share-section .hint { font-size: 0.7rem; color: var(--text-light); margin-top: 6px; }
+    .wa-link-area { margin: 0 24px 16px; padding: 16px; background: #dcf8c6; border-radius: 12px; text-align: center; }
+    .wa-link-area p { font-size: 0.8rem; color: #1a5c2e; margin-bottom: 12px; font-weight: 600; }
+    .wa-big-link { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: #25d366; color: white !important; text-decoration: none !important; padding: 16px 32px; border-radius: 14px; font-size: 1rem; font-weight: 800; font-family: inherit; transition: all 0.2s; box-shadow: 0 4px 12px rgba(37,211,102,0.4); width: 100%; }
+    .wa-big-link:hover { background: #1fb855; transform: translateY(-1px); }
+    .wa-link-area .wa-fallback { margin-top: 10px; font-size: 0.7rem; color: #1a5c2e; opacity: 0.7; }
+    .share-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 24px 24px; }
+    .share-btn { padding: 14px; border-radius: 12px; border: none; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; transition: all 0.2s; }
+    .share-email { background: var(--primary); color: white; }
+    .share-native { background: #7c3aed; color: white; }
+    .share-copy { background: var(--neutral-bg); color: var(--text); grid-column: 1 / -1; }
+    .share-notion { background: #000000; color: white; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+    .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.3; margin-left: auto; margin-right: auto; }
+    .empty-state p { font-size: 0.9rem; }
+    .voice-status { text-align: center; font-size: 0.75rem; color: var(--danger); font-weight: 600; margin-top: 8px; display: none; }
+    .voice-status.visible { display: block; }
+    .stats-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .stat-card { flex: 1; background: var(--card); border-radius: 10px; padding: 12px; text-align: center; box-shadow: var(--shadow); }
+    .stat-number { font-size: 1.5rem; font-weight: 800; }
+    .stat-number.positive { color: var(--success); }
+    .stat-number.negative { color: var(--warning); }
+    .stat-number.neutral { color: var(--neutral); }
+    .stat-label { font-size: 0.65rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
+    .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text); color: white; padding: 12px 24px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; z-index: 300; transition: transform 0.3s ease; white-space: nowrap; max-width: 90%; text-align: center; }
+    .toast.visible { transform: translateX(-50%) translateY(0); }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 8px;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 6px #34d399;
+    }
+    .sync-dot.syncing { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+    .sync-dot.error { background: #f87171; box-shadow: 0 0 6px #f87171; }
+
+    /* MÓDULO DE PENDIENTES: PENDIENTES -> ÁREAS / TEMAS -> PUNTOS */
+    .pendientes-view-card {
+      display: none;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .pendientes-view-card.visible { display: flex; }
+    .pendientes-top-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pendientes-top-title { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .pendientes-top-subtitle { font-size: 0.86rem; color: var(--text-light); margin-top: 4px; }
+    .areas-section-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .areas-section-subtitle { font-size: 0.82rem; color: var(--text-light); margin-top: 3px; margin-bottom: 14px; }
+    .areas-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 420px) { .areas-grid { grid-template-columns: 1fr; } }
+    .area-card {
+      background: var(--card-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+    }
+    .area-card:hover {
+      border-color: #0875FF;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    .area-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .area-folder-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(8, 117, 255, 0.16);
+      color: #0875FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .area-delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      opacity: 0.55;
+      transition: all 0.2s;
+      line-height: 1;
+    }
+    .area-delete-btn:hover { opacity: 1; color: var(--danger); background: var(--danger-bg); }
+    .area-card-name { font-size: 1.02rem; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 4px; word-break: break-word; }
+    .area-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .area-card-count { font-size: 0.8rem; font-weight: 600; color: var(--text-light); }
+    .area-enter-indicator { font-size: 0.78rem; font-weight: 700; color: #0875FF; display: inline-flex; align-items: center; gap: 4px; }
+    .create-area-pill-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+    @media (max-width: 420px) { .create-area-pill-row { flex-direction: column; align-items: stretch; } }
+    .create-area-pill-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--card-secondary);
+      transition: border-color 0.2s;
+    }
+    .create-area-pill-input:focus { outline: none; border-color: #0875FF; }
+    .create-area-pill-btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      background: #0875FF;
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .create-area-pill-btn:hover { background: #0754C5; }
+
+    /* PANTALLA B: PUNTOS Y NOTAS DEL ÁREA */
+    .back-to-areas-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card-secondary);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+    .back-to-areas-btn:hover { border-color: #0875FF; color: #0875FF; }
+    .active-area-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .active-area-header-left { display: flex; align-items: center; gap: 12px; }
+    .active-area-folder-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(8, 117, 255, 0.16);
+      color: #0875FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .active-area-title { font-size: 1.25rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .active-area-subtitle { font-size: 0.82rem; color: var(--text-light); margin-top: 2px; }
+    .puntos-count-badge {
+      background: rgba(8, 117, 255, 0.16);
+      color: #60a5fa;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .workspace-composer {
+      background: var(--card-secondary);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1.5px solid var(--border);
+    }
+    .workspace-composer-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .workspace-textarea {
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      line-height: 1.55;
+      resize: vertical;
+      min-height: 96px;
+      color: var(--text);
+      background: var(--card);
+    }
+    .workspace-textarea:focus { outline: none; border-color: #0875FF; }
+    .add-punto-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: none;
+      background: #0875FF;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .add-punto-btn:hover { background: #0754C5; }
+    .puntos-list-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .puntos-list-title { font-size: 1.02rem; font-weight: 800; color: var(--text); }
+    .punto-card {
+      background: var(--card-secondary);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid #0875FF;
+    }
+    .punto-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .punto-number-badge {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 8px;
+      background: #0875FF;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .punto-main-text {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+    }
+    .punto-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .punto-action-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .punto-action-btn:hover { border-color: #0875FF; color: #0875FF; }
+    .punto-action-btn.delete:hover { border-color: var(--danger); color: var(--danger); }
+  </style>
+<script src="/_aistudio-iframe.js?v=1f94f900"></script></head>
+<body class="dark-mode">
+  <div id="lockScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#0754C5,#0875FF);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;">
+    <div style="background:white;border-radius:20px;padding:32px 28px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+      <div style="font-size:2.5rem;margin-bottom:8px;">🔒</div>
+      <h2 style="font-size:1.2rem;font-weight:700;color:#1e293b;margin-bottom:6px;">OpsNotes</h2>
+      <p style="font-size:0.85rem;color:#64748b;margin-bottom:20px;">Ingresa el PIN para continuar</p>
+      <input type="password" inputmode="numeric" pattern="[0-9]*" id="pinInput" maxlength="6" placeholder="••••••" style="width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:12px;font-size:1.4rem;text-align:center;letter-spacing:8px;font-family:inherit;margin-bottom:14px;background:#fff;color:#1e293b;" />
+      <button onclick="checkPin()" style="width:100%;padding:14px;background:#0875FF;color:white;border:none;border-radius:12px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;">Entrar</button>
+      <p id="pinError" style="font-size:0.8rem;color:#dc2626;margin-top:12px;display:none;">PIN incorrecto, intenta de nuevo</p>
     </div>
-    <a id="notionLinkBtn" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;background:rgba(255,255,255,0.15);border-radius:8px;color:white;text-decoration:none;font-size:0.75rem;font-weight:600">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.213.98l14.523-.84c.84-.046.933-.56.933-1.166V6.354c0-.606-.233-.933-.746-.887l-15.177.887c-.56.047-.746.327-.746.933zm14.337.746c.093.42 0 .84-.42.887l-.7.14v10.264c-.606.327-1.166.514-1.633.514-.746 0-.933-.234-1.492-.933l-4.577-7.186v6.952l1.446.327s0 .84-1.166.84l-3.22.187c-.093-.187 0-.653.327-.746l.84-.233V9.854l-1.166-.093c-.093-.42.14-1.026.793-1.073l3.454-.233 4.764 7.279V9.34l-1.213-.14c-.093-.514.28-.887.746-.933z"/></svg>
-        <span id="notionLinkLabel">Ver en Notion</span>
-    </a>
-</div>
+  </div>
 
-<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          OpsNotes
+        </h1>
+        <div class="header-subtitle">Notas de Operaciones — Megatiendas</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="dark-toggle" id="darkModeBtn" onclick="toggleDarkMode()" title="Modo oscuro">☀️</button>
+        <div class="note-count" id="noteCount">0 notas</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;">
+      <a id="notionLinkBtn" href="https://app.notion.com/d421793e076540878625f7c2dc2e8fc3" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.15);border-radius:8px;color:white;text-decoration:none;font-size:0.75rem;font-weight:600;">
+        <span id="notionLinkLabel">Ver en Notion</span>
+      </a>
+      <button type="button" class="sync-pill" onclick="forceCloudSync()">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncStatusLabel">Sincronizado Cel/PC</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
     <div class="mode-selector">
-        <button class="mode-btn active" data-mode="recorrido" onclick="setMode('recorrido')">
-            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            Recorrido Tienda
-        </button>
-        <button class="mode-btn" data-mode="reunion" onclick="setMode('reunion')">
-            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-            Reunión
-        </button>
-        <button class="mode-btn" data-mode="pendientes" onclick="setMode('pendientes')">
-            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-            Pendientes
-        </button>
+      <button class="mode-btn active" data-mode="recorrido" onclick="setMode('recorrido')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        Recorrido Tienda
+      </button>
+      <button class="mode-btn" data-mode="reunion" onclick="setMode('reunion')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 00-3-3.87" />
+          <path d="M16 3.13a4 4 0 010 7.75" />
+        </svg>
+        Reunión
+      </button>
+      <button class="mode-btn" data-mode="pendientes" onclick="setMode('pendientes')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+        </svg>
+        Pendientes
+      </button>
     </div>
 
     <div class="store-info visible" id="storeInfo">
-        <label>🏪 Selecciona la Tienda</label>
-        <div class="select-wrapper">
-            <select class="store-select" id="storeSelect" onchange="handleStoreSelect()">
-                <option value="" disabled selected>— Elige una tienda —</option>
-                <option value="Único">Único</option>
-                <option value="Calle 30">Calle 30</option>
-                <option value="Soledad">Soledad</option>
-                <option value="Alkarawi">Alkarawi</option>
-                <option value="Bostón">Bostón</option>
-                <option value="Santo Tomás">Santo Tomás</option>
-                <option value="Nuestro">Nuestro</option>
-                <option value="Villacampestre">Villacampestre</option>
-                <option value="__custom__">✏️ Otra (escribir manualmente)</option>
-            </select>
-        </div>
-        <input type="text" class="custom-store-input" id="customStoreInput" placeholder="Escribe el nombre de la tienda...">
-        <div id="adminChoiceWrap" style="display:none; margin-top:12px">
-            <label>👤 Elige el administrador</label>
-            <div class="sentiment-row" id="adminChoiceRow"></div>
-        </div>
-        <div id="managerNameWrap" style="margin-top:12px">
-            <label>👤 Administrador</label>
-            <input type="text" id="managerName" placeholder="Ej: Carlos Rodríguez">
-        </div>
+      <label>🏪 Selecciona la Tienda</label>
+      <div class="select-wrapper">
+        <select class="store-select" id="storeSelect" onchange="handleStoreSelect()">
+          <option value="" disabled selected>— Elige una tienda —</option>
+          <option value="Único">Único</option>
+          <option value="Calle 30">Calle 30</option>
+          <option value="Soledad">Soledad</option>
+          <option value="Alkarawi">Alkarawi</option>
+          <option value="Bostón">Bostón</option>
+          <option value="Santo Tomás">Santo Tomás</option>
+          <option value="Nuestro">Nuestro</option>
+          <option value="Villacampestre">Villacampestre</option>
+          <option value="__custom__">✏️ Otra (escribir manualmente)</option>
+        </select>
+      </div>
+      <input type="text" class="custom-store-input" id="customStoreInput" placeholder="Escribe el nombre de la tienda..." />
+      <div id="adminChoiceWrap" style="display:none;margin-top:12px;">
+        <label>👤 Elige el administrador</label>
+        <div class="sentiment-row" id="adminChoiceRow"></div>
+      </div>
+      <div id="managerNameWrap" style="margin-top:12px;">
+        <label>👤 Administrador</label>
+        <input type="text" id="managerName" placeholder="Ej: Carlos Rodríguez" />
+      </div>
     </div>
 
     <div class="store-info" id="meetingInfo">
-        <label>📌 Asunto / Tema de la reunión</label>
-        <input type="text" id="meetingTopic" placeholder="Ej: Seguimiento merma Fruver">
-        <div style="margin-top:12px">
-            <label>👥 Participantes</label>
-            <input type="text" id="meetingParticipants" placeholder="Ej: Carlos, Ana, Jefe RRHH">
-        </div>
+      <label>📌 Asunto / Tema de la reunión</label>
+      <input type="text" id="meetingTopic" placeholder="Ej: Seguimiento merma Fruver" />
+      <div style="margin-top:12px;">
+        <label>👥 Participantes</label>
+        <input type="text" id="meetingParticipants" placeholder="Ej: Carlos, Ana, Jefe RRHH" />
+      </div>
     </div>
 
-    <div class="stats-row" id="statsRow" style="display:none"></div>
-
-    <div class="notes-list" id="notesList">
-        <div class="empty-state" id="emptyState">
-            <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-            <p>Aún no hay notas.<br>Comienza a escribir o dictar tus observaciones.</p>
+    <!-- PANTALLA A: MIS PENDIENTES (ÁREAS / TEMAS) -->
+    <div class="pendientes-view-card" id="pendientesAreasView">
+      <div class="pendientes-top-header">
+        <div>
+          <div class="pendientes-top-title">Mis pendientes</div>
+          <div class="pendientes-top-subtitle">Organiza tus ideas y asuntos por temas.</div>
         </div>
+      </div>
+      <div>
+        <div class="areas-section-title">Áreas / Temas</div>
+        <div class="areas-section-subtitle">Selecciona un área para ingresar a sus puntos y notas.</div>
+        <div class="areas-grid" id="areasGridContainer"></div>
+        <div class="create-area-pill-row">
+          <input type="text" class="create-area-pill-input" id="newTemaInput" placeholder="Nombre de nueva área o tema (ej. Mantenimiento, Personal, Proyectos)..." />
+          <button type="button" class="create-area-pill-btn" onclick="addTema()">
+            <span>+</span>
+            <span>Crear área</span>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div class="input-section">
-        <div class="sentiment-row" id="sentimentRow"></div>
+    <!-- PANTALLA B: PUNTOS Y NOTAS DEL ÁREA SELECCIONADA -->
+    <div class="pendientes-view-card" id="pendientesPuntosView">
+      <button type="button" class="back-to-areas-btn" onclick="closeAreaWorkspace()">
+        <span>←</span>
+        <span>Regresar a Mis pendientes</span>
+      </button>
 
-        <div class="store-info" id="compromisoDateWrap" style="display:none; margin-bottom:12px; padding:12px;">
-            <label>📅 Fecha del compromiso</label>
-            <div style="display:flex; gap:8px">
-                <input type="date" id="compromisoDate" style="flex:1">
-                <input type="time" id="compromisoTime" style="flex:1" title="Hora (opcional) — para el recordatorio en Google Calendar">
-            </div>
+      <div class="active-area-header">
+        <div class="active-area-header-left">
+          <div class="active-area-folder-badge">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="active-area-title" id="workspaceAreaName"></div>
+            <div class="active-area-subtitle">Espacio independiente del área</div>
+          </div>
         </div>
+        <span class="puntos-count-badge" id="workspaceAreaCount">0 puntos</span>
+      </div>
 
-        <div class="input-row" id="normalInputRow">
-            <textarea class="text-input" id="noteInput" placeholder="Escribe o dicta tu observación..." rows="2"></textarea>
-            <div class="action-btns">
-                <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Dictar por voz">
-                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                </button>
-                <button class="add-btn" onclick="addNote()" title="Agregar nota">
-                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                </button>
-            </div>
+      <div class="workspace-composer">
+        <div class="workspace-composer-label">
+          <span id="composerModeLabel">Agregar un nuevo punto</span>
+          <button type="button" id="cancelEditTaskBtn" onclick="cancelEditTask()" style="display:none;background:var(--card);border:1px solid var(--border);padding:4px 10px;border-radius:6px;font-size:0.74rem;font-weight:700;color:var(--text);cursor:pointer;">Cancelar edición</button>
         </div>
-        <div class="voice-status" id="voiceStatus">🔴 Escuchando... habla ahora</div>
+        <div style="display:flex;gap:8px;align-items:flex-start;">
+          <textarea class="workspace-textarea" id="taskName" placeholder="Escribe libremente asuntos, observaciones, ideas, recordatorios o cualquier información para esta área..." rows="3" style="flex:1;"></textarea>
+          <button type="button" class="voice-btn" id="taskPointVoiceBtn" onclick="toggleTaskVoice('point')" title="Dictar por voz">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+              <path d="M19 10v2a7 7 0 01-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </button>
+        </div>
+        <div class="voice-status" id="taskVoiceStatus" style="margin-top:8px;">🔴 Escuchando... habla ahora</div>
+        <button type="button" id="addTaskMainBtn" class="add-punto-btn" onclick="addTask()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span id="addTaskBtnText">Agregar punto</span>
+        </button>
+      </div>
 
-        <div id="taskForm" style="display:none">
-            <div id="taskStoreWrap" style="display:none; margin-bottom:12px">
-                <label style="font-size:0.75rem;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">🏪 Tienda</label>
-                <div class="select-wrapper">
-                    <select id="taskStore" style="width:100%;padding:12px 40px 12px 14px;border:2px solid var(--border);border-radius:10px;background:var(--card);font-size:0.9rem;font-family:inherit;color:var(--text)">
-                        <option value="" disabled selected>— Elige una tienda —</option>
-                        <option value="Único">Único</option>
-                        <option value="Calle 30">Calle 30</option>
-                        <option value="Soledad">Soledad</option>
-                        <option value="Alkarawi">Alkarawi</option>
-                        <option value="Bostón">Bostón</option>
-                        <option value="Santo Tomás">Santo Tomás</option>
-                        <option value="Nuestro">Nuestro</option>
-                        <option value="Villacampestre">Villacampestre</option>
-                    </select>
-                </div>
-            </div>
-            <label style="font-size:0.75rem;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">📋 Nombre de la tarea</label>
-            <textarea class="text-input" id="taskName" placeholder="Ej: Revisar inventario de Fruver..." rows="2" style="width:100%;margin-bottom:12px"></textarea>
-            <div id="taskFieldsGrid" style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px">
-                <div>
-                    <label id="taskDueDateLabel" style="font-size:0.75rem;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">📅 Fecha límite (opcional)</label>
-                    <div style="display:flex; gap:6px">
-                        <input type="date" id="taskDueDate" style="flex:1;min-width:0;padding:10px 8px;border:2px solid var(--border);border-radius:8px;font-size:0.85rem;font-family:inherit">
-                        <input type="time" id="taskDueTime" title="Hora (opcional) — para el recordatorio en Google Calendar" style="flex:1;min-width:0;padding:10px 8px;border:2px solid var(--border);border-radius:8px;font-size:0.85rem;font-family:inherit">
-                    </div>
-                </div>
-                <div id="taskResponsibleWrap" style="display:none">
-                    <label style="font-size:0.75rem;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">👤 Responsable</label>
-                    <input type="text" id="taskResponsible" placeholder="Ej: Carlos" style="width:100%;padding:10px 12px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit">
-                </div>
-            </div>
-            <div id="taskDescriptionWrap">
-                <label style="font-size:0.75rem;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">📝 Descripción</label>
-                <textarea class="text-input" id="taskDescription" placeholder="Detalles de la tarea (opcional)..." rows="2" style="width:100%;margin-bottom:12px"></textarea>
-            </div>
-            <button class="add-btn" onclick="addTask()" style="width:100%;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700">
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Agregar Tarea
-            </button>
+      <div>
+        <div class="puntos-list-header">
+          <span class="puntos-list-title">Puntos y notas</span>
         </div>
+        <div id="areaNotesList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
     </div>
-</div>
 
+    <div class="stats-row" id="statsRow" style="display:none;"></div>
+    <div class="notes-list" id="notesList"></div>
 
-<div class="bottom-bar">
-    <button class="btn btn-clear" onclick="clearAll()">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-        Limpiar
-    </button>
-    <button class="btn btn-summary" onclick="generateSummary()">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        Resumen
-    </button>
-    <button class="btn btn-daily" onclick="generateDailySummary()" title="Resumen del día para tu agenda">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        Día
-    </button>
-</div>
+    <div class="input-section" id="mainInputSection">
+      <div class="sentiment-row" id="sentimentRow"></div>
+      <div class="store-info" id="compromisoDateWrap" style="display:none;margin-bottom:12px;padding:12px;">
+        <label>📅 Fecha del compromiso</label>
+        <div style="display:flex;gap:8px;">
+          <input type="date" id="compromisoDate" style="flex:1;" />
+          <input type="time" id="compromisoTime" style="flex:1;" />
+        </div>
+      </div>
+      <div class="input-row" id="normalInputRow">
+        <textarea class="text-input" id="noteInput" placeholder="Escribe o dicta tu observación..." rows="2"></textarea>
+        <div class="action-btns">
+          <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Dictar por voz">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+              <path d="M19 10v2a7 7 0 01-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </button>
+          <button class="add-btn" onclick="addNote()" title="Agregar nota">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="voice-status" id="voiceStatus">🔴 Escuchando... habla ahora</div>
+    </div>
+  </div>
 
-<div class="modal-overlay" id="modalOverlay">
+  <div class="bottom-bar">
+    <button class="btn btn-clear" onclick="clearAll()">Limpiar</button>
+    <button class="btn btn-summary" onclick="generateSummary()">Resumen</button>
+    <button class="btn btn-daily" onclick="generateDailySummary()">Día</button>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
     <div class="modal">
-        <div class="modal-header">
-            <h2>📋 Resumen de Notas</h2>
-            <button class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="share-section">
-            <label>📱 Número de WhatsApp (opcional)</label>
-            <input type="tel" id="whatsappNumber" placeholder="Ej: +57 300 123 4567">
-            <div class="hint">Incluye código de país. Si lo dejas vacío, eliges el contacto en WhatsApp.</div>
-        </div>
-        <div class="wa-link-area">
-            <p>👇 Toca este botón para enviar por WhatsApp</p>
-            <a href="#" id="waLink" class="wa-big-link" target="_blank" rel="noopener noreferrer">
-                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                ABRIR WHATSAPP
-            </a>
-            <div class="wa-fallback">Se copiará el texto automáticamente al portapapeles</div>
-        </div>
-        <div class="share-btns">
-            <button class="share-btn share-email" onclick="shareEmail()">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                Correo
-            </button>
-            <button class="share-btn share-native" id="nativeShareBtn" onclick="shareNative()" style="display:none">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                Compartir
-            </button>
-            <button class="share-btn share-notion" id="notionBtn" onclick="sendToNotion()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.213.98l14.523-.84c.84-.046.933-.56.933-1.166V6.354c0-.606-.233-.933-.746-.887l-15.177.887c-.56.047-.746.327-.746.933zm14.337.746c.093.42 0 .84-.42.887l-.7.14v10.264c-.606.327-1.166.514-1.633.514-.746 0-.933-.234-1.492-.933l-4.577-7.186v6.952l1.446.327s0 .84-1.166.84l-3.22.187c-.093-.187 0-.653.327-.746l.84-.233V9.854l-1.166-.093c-.093-.42.14-1.026.793-1.073l3.454-.233 4.764 7.279V9.34l-1.213-.14c-.093-.514.28-.887.746-.933z"/></svg>
-                Notion
-            </button>
-            <button class="share-btn share-copy" onclick="copySummary()">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                Copiar Texto
-            </button>
-        </div>
+      <div class="modal-header">
+        <h2>📋 Resumen de Notas</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="share-section">
+        <label>📱 Número de WhatsApp (opcional)</label>
+        <input type="tel" id="whatsappNumber" placeholder="Ej: +57 300 123 4567" />
+        <div class="hint">Incluye código de país. Si lo dejas vacío, eliges el contacto en WhatsApp.</div>
+      </div>
+      <div class="wa-link-area">
+        <p>👇 Toca este botón para enviar por WhatsApp</p>
+        <a href="#" id="waLink" class="wa-big-link" target="_blank" rel="noopener noreferrer">ABRIR WHATSAPP</a>
+        <div class="wa-fallback">Se copiará el texto automáticamente al portapapeles</div>
+      </div>
+      <div class="share-btns">
+        <button class="share-btn share-email" onclick="shareEmail()">Correo</button>
+        <button class="share-btn share-native" id="nativeShareBtn" onclick="shareNative()" style="display:none;">Compartir</button>
+        <button class="share-btn share-notion" id="notionBtn" onclick="sendToNotion()">Notion</button>
+        <button class="share-btn share-copy" onclick="copySummary()">Copiar Texto</button>
+      </div>
     </div>
-</div>
+  </div>
 
-<div class="modal-overlay" id="confirmOverlay">
-    <div class="modal" style="max-width:340px;padding:24px;text-align:center">
-        <p id="confirmMessage" style="font-size:0.95rem;color:var(--text);margin-bottom:20px;line-height:1.5"></p>
-        <div style="display:flex;gap:10px">
-            <button onclick="closeConfirm()" style="flex:1;padding:12px;border-radius:10px;border:2px solid var(--border);background:var(--card);font-weight:700;font-family:inherit;cursor:pointer">Cancelar</button>
-            <button id="confirmOkBtn" style="flex:1;padding:12px;border-radius:10px;border:none;background:var(--danger);color:white;font-weight:700;font-family:inherit;cursor:pointer">Borrar</button>
-        </div>
+  <div class="modal-overlay" id="confirmOverlay">
+    <div class="modal" style="max-width:340px;padding:24px;text-align:center;">
+      <p id="confirmMessage" style="font-size:0.95rem;color:var(--text);margin-bottom:20px;line-height:1.5;"></p>
+      <div style="display:flex;gap:10px;">
+        <button onclick="closeConfirm()" style="flex:1;padding:12px;border-radius:10px;border:2px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-family:inherit;cursor:pointer;">Cancelar</button>
+        <button id="confirmOkBtn" style="flex:1;padding:12px;border-radius:10px;border:none;background:var(--danger);color:white;font-weight:700;font-family:inherit;cursor:pointer;">Borrar</button>
+      </div>
     </div>
-</div>
+  </div>
 
-<div class="toast" id="toast"></div>
+  <div class="toast" id="toast"></div>
 
-<script>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyB7UqxGynm7oPVZlczmD8IARYnST8haENk',
+      authDomain: 'opsnotes-mega.firebaseapp.com',
+      projectId: 'opsnotes-mega',
+      storageBucket: 'opsnotes-mega.firebasestorage.app',
+      messagingSenderId: '483608190779',
+      appId: '1:483608190779:web:40dcb3202626c12de9e11e',
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(app);
+    } catch (e) {
+      console.error('Error Firebase:', e);
+    }
+
+    const APP_PIN = '110505';
+    try {
+      if (localStorage.getItem('opsnotes_unlocked') === 'true') {
+        document.getElementById('lockScreen').style.display = 'none';
+      }
+    } catch (e) {}
+
+    window.checkPin = function () {
+      const input = document.getElementById('pinInput');
+      const lockEl = document.getElementById('lockScreen');
+      const errEl = document.getElementById('pinError');
+      if (input.value === APP_PIN) {
+        try { localStorage.setItem('opsnotes_unlocked', 'true'); } catch (e) {}
+        lockEl.style.display = 'none';
+      } else {
+        errEl.style.display = 'block';
+        input.value = '';
+        input.focus();
+      }
+    };
+
+    document.getElementById('pinInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') window.checkPin();
+    });
+
     let notes = [];
+    let temasList = [];
+    let activeTema = '';
     let currentMode = 'recorrido';
     let currentSentiment = 'positive';
     let isRecording = false;
     let recognition = null;
+    let activeVoiceTarget = 'note';
     let summaryText = '';
     let isDailySummary = false;
     let currentTaskType = 'laboral';
     let editingNoteId = null;
     let editingTaskId = null;
+    let isLocalWritePending = false;
+
+    function updateSyncUI(status) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusLabel');
+      if (dot) dot.className = 'sync-dot' + (status === 'syncing' ? ' syncing' : status === 'error' ? ' error' : '');
+      if (label) {
+        if (status === 'online') label.textContent = 'Sincronizado Cel/PC';
+        else if (status === 'syncing') label.textContent = 'Sincronizando...';
+        else label.textContent = 'Sin conexión nube';
+      }
+    }
 
     const modeConfig = {
-        recorrido: {
-            label: 'Recorrido en Tienda',
-            icon: '🏬',
-            notionTipo: 'Recorrido de tienda',
-            placeholder: 'Escribe o dicta tu observación...',
-            categories: [
-                { key: 'positive', label: 'Positivo', cls: 'positive' },
-                { key: 'negative', label: 'Oport. Mejora', cls: 'negative' }
-            ],
-            summaryTitles: { positive: '✅ Puntos Positivos', negative: '🔧 Oportunidades de Mejora' }
-        },
-        reunion: {
-            label: 'Reunión',
-            icon: '👥',
-            notionTipo: 'Reunión',
-            placeholder: 'Escribe o dicta un punto de la reunión...',
-            categories: [
-                { key: 'temas', label: 'Temas Abordados', cls: 'neutral' },
-                { key: 'compromisos', label: 'Compromisos', cls: 'positive', hasDate: true }
-            ],
-            summaryTitles: { temas: '📋 Temas Abordados', compromisos: '🤝 Compromisos' }
-        },
-        pendientes: {
-            label: 'Pendientes',
-            icon: '✅',
-            notionTipo: 'Pendientes',
-            isTaskMode: true
-        }
+      recorrido: {
+        label: 'Recorrido en Tienda',
+        icon: '🏬',
+        notionTipo: 'Recorrido de tienda',
+        placeholder: 'Escribe o dicta tu observación...',
+        categories: [
+          { key: 'positive', label: 'Positivo', cls: 'positive' },
+          { key: 'negative', label: 'Oport. Mejora', cls: 'negative' },
+        ],
+        summaryTitles: { positive: '✅ Puntos Positivos', negative: '🔧 Oportunidades de Mejora' },
+      },
+      reunion: {
+        label: 'Reunión',
+        icon: '👥',
+        notionTipo: 'Reunión',
+        placeholder: 'Escribe o dicta un punto de la reunión...',
+        categories: [
+          { key: 'temas', label: 'Temas Abordados', cls: 'neutral' },
+          { key: 'compromisos', label: 'Compromisos', cls: 'positive', hasDate: true },
+        ],
+        summaryTitles: { temas: '📋 Temas Abordados', compromisos: '🤝 Compromisos' },
+      },
+      pendientes: {
+        label: 'Pendientes',
+        icon: '✅',
+        notionTipo: 'Pendientes',
+        isTaskMode: true,
+      },
     };
-    const modeLabels = { recorrido: modeConfig.recorrido.label, reunion: modeConfig.reunion.label, pendientes: modeConfig.pendientes.label };
 
-    if (navigator.share) { document.getElementById('nativeShareBtn').style.display = 'flex'; }
-
-    const DEFAULT_WHATSAPP = '+573188402905';
-
-    (function loadSavedPhone() {
-        try {
-            const saved = sessionStorage.getItem('opsnotes_phone');
-            document.getElementById('whatsappNumber').value = saved || DEFAULT_WHATSAPP;
-        } catch(e) {
-            document.getElementById('whatsappNumber').value = DEFAULT_WHATSAPP;
-        }
-    })();
-
-    document.getElementById('whatsappNumber').addEventListener('input', updateWhatsAppLink);
+    const modeLabels = {
+      recorrido: modeConfig.recorrido.label,
+      reunion: modeConfig.reunion.label,
+      pendientes: modeConfig.pendientes.label,
+    };
 
     const storeAdmins = {
-        'Único': { principal: 'Zeudy Otero', principalPhone: '3013503220', comercial: 'Manuel Cortina', comercialPhone: '3014110857' },
-        'Calle 30': { principal: 'Rosny Maury', principalPhone: '3005472183', comercial: 'Ronald Montaño', comercialPhone: '3011208880' },
-        'Soledad': { principal: 'Dorlies Marchenas', principalPhone: '3016714287' },
-        'Alkarawi': { principal: 'Leonor Rodríguez', principalPhone: '3014339137', comercial: 'Genny Hoyos', comercialPhone: '3102889515' },
-        'Bostón': { principal: 'Juliana Charrys', principalPhone: '3046735115', comercial: 'Julio César Martínez', comercialPhone: '3103390484' },
-        'Santo Tomás': { principal: 'Sandra Salgado', principalPhone: '3017253767', comercial: 'Robin Mercado', comercialPhone: '3023536010' },
-        'Nuestro': { principal: 'Mauricio Escorcia', principalPhone: '3015555814', comercial: 'Miller Orozco', comercialPhone: '3144467131' },
-        'Villacampestre': { principal: 'Rosa Payares', principalPhone: '3108423212' }
+      'Único': { principal: 'Zeudy Otero', principalPhone: '3013503220', comercial: 'Manuel Cortina', comercialPhone: '3014110857' },
+      'Calle 30': { principal: 'Rosny Maury', principalPhone: '3005472183', comercial: 'Ronald Montaño', comercialPhone: '3011208880' },
+      'Soledad': { principal: 'Dorlies Marchenas', principalPhone: '3016714287' },
+      'Alkarawi': { principal: 'Leonor Rodríguez', principalPhone: '3014339137', comercial: 'Genny Hoyos', comercialPhone: '3102889515' },
+      'Bostón': { principal: 'Juliana Charrys', principalPhone: '3046735115', comercial: 'Julio César Martínez', comercialPhone: '3103390484' },
+      'Santo Tomás': { principal: 'Sandra Salgado', principalPhone: '3017253767', comercial: 'Robin Mercado', comercialPhone: '3023536010' },
+      'Nuestro': { principal: 'Mauricio Escorcia', principalPhone: '3015555814', comercial: 'Miller Orozco', comercialPhone: '3144467131' },
+      'Villacampestre': { principal: 'Rosa Payares', principalPhone: '3108423212' },
     };
     let selectedAdminPhone = '';
 
-    function handleStoreSelect() {
-        const select = document.getElementById('storeSelect');
-        const customInput = document.getElementById('customStoreInput');
-        const choiceWrap = document.getElementById('adminChoiceWrap');
-        const choiceRow = document.getElementById('adminChoiceRow');
-
-        if (select.value === '__custom__') {
-            customInput.classList.add('visible');
-            customInput.focus();
-            document.getElementById('managerName').value = '';
-            choiceWrap.style.display = 'none';
-            choiceRow.innerHTML = '';
-            selectedAdminPhone = '';
-            document.getElementById('managerNameWrap').style.display = 'block';
-            return;
-        }
-
-        customInput.classList.remove('visible');
-        customInput.value = '';
-        document.getElementById('managerName').value = '';
-
-        const admins = storeAdmins[select.value];
-        selectedAdminPhone = '';
-        if (admins) {
-            choiceRow.innerHTML = '<button class="sentiment-btn" data-name="' + admins.principal + '" data-phone="' + admins.principalPhone + '" onclick="chooseAdmin(this)">👤 ' + admins.principal + ' (Principal)</button>';
-            if (admins.comercial) {
-                choiceRow.innerHTML += '<button class="sentiment-btn" data-name="' + admins.comercial + '" data-phone="' + admins.comercialPhone + '" onclick="chooseAdmin(this)">👤 ' + admins.comercial + ' (Comercial)</button>';
-            }
-            choiceWrap.style.display = 'block';
-            document.getElementById('managerNameWrap').style.display = 'none';
-        } else {
-            choiceWrap.style.display = 'none';
-            choiceRow.innerHTML = '';
-            document.getElementById('managerNameWrap').style.display = 'block';
-        }
-    }
-
-    function chooseAdmin(btn) {
-        document.querySelectorAll('#adminChoiceRow .sentiment-btn').forEach(b => b.className = 'sentiment-btn');
-        btn.classList.add('active-positive');
-        document.getElementById('managerName').value = btn.dataset.name;
-        selectedAdminPhone = btn.dataset.phone || '';
-    }
-
-    function getStoreName() {
-        const select = document.getElementById('storeSelect');
-        if (select.value === '__custom__') {
-            return document.getElementById('customStoreInput').value.trim();
-        }
-        return select.value;
-    }
-
-    function updateWhatsAppLink() {
-        if (!summaryText) return;
-        const phoneInput = document.getElementById('whatsappNumber').value.trim();
-        let cleanPhone = phoneInput.replace(/[^\d+]/g, '');
-        if (cleanPhone.startsWith('+')) cleanPhone = cleanPhone.substring(1);
-        const encoded = encodeURIComponent(summaryText);
-        let url;
-        if (cleanPhone && cleanPhone.length >= 8) {
-            url = 'https://wa.me/' + cleanPhone + '?text=' + encoded;
-        } else {
-            url = 'https://wa.me/?text=' + encoded;
-        }
-        document.getElementById('waLink').href = url;
-    }
-
-    function initSpeechRecognition() {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) return null;
-        const rec = new SR();
-        rec.lang = 'es-ES';
-        rec.interimResults = true;
-        rec.continuous = true;
-        rec.onresult = (event) => {
-            let final = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                if (event.results[i].isFinal) final += event.results[i][0].transcript;
-            }
-            const inp = document.getElementById('noteInput');
-            if (final) inp.value = inp.value ? inp.value + ' ' + final : final;
-        };
-        rec.onerror = (e) => { if (e.error === 'not-allowed') showToast('⚠️ Permiso de micrófono denegado'); stopVoice(); };
-        rec.onend = () => { if (isRecording) { try { rec.start(); } catch(e) {} } };
-        return rec;
-    }
-
-    function toggleVoice() { isRecording ? stopVoice() : startVoice(); }
-
-    function startVoice() {
-        if (!recognition) recognition = initSpeechRecognition();
-        if (!recognition) { showToast('⚠️ Usa Chrome para dictar por voz'); return; }
-        isRecording = true;
-        document.getElementById('voiceBtn').classList.add('recording');
-        document.getElementById('voiceStatus').classList.add('visible');
-        try { recognition.start(); } catch(e) {}
-    }
-
-    function stopVoice() {
-        isRecording = false;
-        document.getElementById('voiceBtn').classList.remove('recording');
-        document.getElementById('voiceStatus').classList.remove('visible');
-        if (recognition) { try { recognition.stop(); } catch(e) {} }
-    }
-
-    const notionLinks = {
-        recorrido: { url: 'https://app.notion.com/d421793e076540878625f7c2dc2e8fc3', label: 'OpsNotes Registros' },
-        reunion: { url: 'https://app.notion.com/d421793e076540878625f7c2dc2e8fc3', label: 'OpsNotes Registros' },
-        pendientes: { url: 'https://app.notion.com/2e8300bb4e07801d956ad5b17dcb9ae0', label: 'Cosas por hacer' }
-    };
-
-    function updateNotionLink() {
-        const info = notionLinks[currentMode] || notionLinks.recorrido;
-        document.getElementById('notionLinkBtn').href = info.url;
-        document.getElementById('notionLinkLabel').textContent = 'Ver en Notion — ' + info.label;
-    }
-
-    function setMode(mode) {
-        currentMode = mode;
-        editingNoteId = null;
-        editingTaskId = null;
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-        document.getElementById('storeInfo').classList.toggle('visible', mode === 'recorrido');
-        document.getElementById('meetingInfo').classList.toggle('visible', mode === 'reunion');
-        document.getElementById('compromisoDateWrap').style.display = 'none';
-
-        const cfg = modeConfig[mode];
-        const isTask = !!cfg.isTaskMode;
-        document.getElementById('taskForm').style.display = isTask ? 'block' : 'none';
-        document.getElementById('normalInputRow').style.display = isTask ? 'none' : 'flex';
-        document.getElementById('sentimentRow').style.display = isTask ? 'none' : 'flex';
-        document.getElementById('statsRow').style.display = isTask ? 'none' : 'flex';
-
-        if (!isTask) {
-            document.getElementById('noteInput').placeholder = cfg.placeholder;
-            currentSentiment = cfg.categories[0].key;
-            renderSentimentButtons();
-            renderStatsRow();
-        } else {
-            currentTaskType = 'laboral';
-        }
-        renderNotes();
-        updateStats();
-        updateNotionLink();
-    }
-
-    function renderSentimentButtons() {
-        const row = document.getElementById('sentimentRow');
-        const cats = modeConfig[currentMode].categories;
-        row.innerHTML = cats.map((c, i) => '<button class="sentiment-btn' + (i === 0 ? ' active-' + c.cls : '') + '" data-key="' + c.key + '" data-cls="' + c.cls + '" onclick="setSentiment(\'' + c.key + '\')">' + escapeHtml(c.label) + '</button>').join('');
-    }
-
-    function renderStatsRow() {
-        const cats = modeConfig[currentMode].categories;
-        const row = document.getElementById('statsRow');
-        row.innerHTML = cats.map(c => '<div class="stat-card"><div class="stat-number ' + c.cls + '" id="stat_' + c.key + '">0</div><div class="stat-label">' + escapeHtml(c.label) + '</div></div>').join('');
-        row.style.display = 'flex';
-    }
-
-    function getCategoryMeta(mode, key) {
-        return modeConfig[mode].categories.find(c => c.key === key);
-    }
-
-    function setSentiment(key) {
-        currentSentiment = key;
-        const cats = modeConfig[currentMode].categories;
-        document.querySelectorAll('.sentiment-btn').forEach(b => {
-            b.className = 'sentiment-btn';
-            if (b.dataset.key === key) b.classList.add('active-' + b.dataset.cls);
-        });
-
-        const meta = getCategoryMeta(currentMode, key);
-        document.getElementById('compromisoDateWrap').style.display = (meta && meta.hasDate) ? 'block' : 'none';
-
-        // Auto-agregar nota si hay texto escrito
-        const inp = document.getElementById('noteInput');
-        const text = inp.value.trim();
-        if (text) {
-            addNoteInternal(text);
-            inp.value = '';
-            inp.style.height = 'auto';
-        }
-    }
-
-    function addNote() {
-        const inp = document.getElementById('noteInput');
-        const text = inp.value.trim();
-        if (!text) { showToast('⚠️ Escribe una observación primero'); return; }
-        addNoteInternal(text);
-        inp.value = '';
-        inp.style.height = 'auto';
-    }
-
-    async function saveNotes() {
-        try {
-            const fb = await window.__fbReady;
-            if (!fb) throw new Error('Firebase no disponible');
-            await fb.setDoc(fb.doc(fb.db, 'opsnotes', 'notes'), { notes: notes, updatedAt: Date.now() });
-        } catch (e) {
-            console.error('No se pudo guardar en Firebase', e);
-            showToast('⚠️ No se pudo guardar en la nube');
-        }
-    }
-
-    function addNoteInternal(text) {
-        const meta = getCategoryMeta(currentMode, currentSentiment);
-        const dueDateVal = meta.hasDate ? document.getElementById('compromisoDate').value : '';
-        const dueTimeVal = meta.hasDate ? document.getElementById('compromisoTime').value : '';
-
-        if (editingNoteId) {
-            const existing = notes.find(n => n.id === editingNoteId);
-            if (existing) {
-                existing.text = text;
-                existing.category = currentSentiment;
-                existing.cls = meta.cls;
-                if (meta.hasDate) { existing.dueDate = dueDateVal; existing.dueTime = dueTimeVal; } else { delete existing.dueDate; delete existing.dueTime; }
-            }
-            editingNoteId = null;
-            renderNotes();
-            updateStats();
-            saveNotes();
-            showToast('✅ Nota actualizada');
-            return;
-        }
-
-        const note = {
-            id: Date.now(),
-            text: text,
-            category: currentSentiment,
-            cls: meta.cls,
-            mode: currentMode,
-            time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
-        };
-        if (meta.hasDate && dueDateVal) {
-            note.dueDate = dueDateVal;
-            if (dueTimeVal) note.dueTime = dueTimeVal;
-        }
-        notes.push(note);
-        renderNotes();
-        updateStats();
-        saveNotes();
-        showToast('✅ ' + meta.label + ' agregado');
-    }
-
-    function editNote(id) {
-        const note = notes.find(n => n.id === id);
-        if (!note) return;
-        editingNoteId = id;
-
-        const input = document.getElementById('noteInput');
-        input.value = note.text;
-        input.style.height = 'auto';
-        input.style.height = Math.min(input.scrollHeight, 120) + 'px';
-        input.focus();
-
-        currentSentiment = note.category;
-        document.querySelectorAll('#sentimentRow .sentiment-btn').forEach(b => {
-            b.className = 'sentiment-btn';
-            if (b.dataset.key === note.category) b.classList.add('active-' + b.dataset.cls);
-        });
-
-        const meta = getCategoryMeta(currentMode, note.category);
-        if (meta && meta.hasDate) {
-            document.getElementById('compromisoDateWrap').style.display = 'block';
-            document.getElementById('compromisoDate').value = note.dueDate || '';
-            document.getElementById('compromisoTime').value = note.dueTime || '';
-        }
-
-        showToast('✏️ Editando — modifica el texto y toca ➕ para guardar');
-    }
-
-    function addTask() {
-        const taskName = document.getElementById('taskName').value.trim();
-        if (!taskName) { showToast('⚠️ Escribe el nombre de la tarea'); return; }
-        const dueDate = document.getElementById('taskDueDate').value;
-        const dueTime = document.getElementById('taskDueTime').value;
-
-        if (editingTaskId) {
-            const existing = notes.find(n => n.id === editingTaskId);
-            if (existing) {
-                existing.text = taskName;
-                existing.dueDate = dueDate || '';
-                existing.dueTime = dueTime || '';
-                existing.taskType = currentTaskType;
-            }
-            editingTaskId = null;
-            clearTaskForm();
-            renderNotes();
-            updateStats();
-            saveNotes();
-            showToast('✅ Tarea actualizada');
-            return;
-        }
-
-        notes.push({
-            id: Date.now(),
-            text: taskName,
-            dueDate: dueDate || '',
-            dueTime: dueTime || '',
-            responsible: '',
-            description: '',
-            store: '',
-            taskType: currentTaskType,
-            mode: 'pendientes',
-            cls: 'neutral',
-            time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
-        });
-
-        clearTaskForm();
-        renderNotes();
-        updateStats();
-        saveNotes();
-        showToast('✅ Tarea agregada');
-    }
-
-    function clearTaskForm() {
-        document.getElementById('taskName').value = '';
-        document.getElementById('taskDueDate').value = '';
-        document.getElementById('taskDueTime').value = '';
-        document.getElementById('taskResponsible').value = '';
-        document.getElementById('taskDescription').value = '';
-        if (document.getElementById('taskStore')) document.getElementById('taskStore').value = '';
-    }
-
-    function editTask(id) {
-        const note = notes.find(n => n.id === id);
-        if (!note) return;
-        editingTaskId = id;
-
-        document.getElementById('taskName').value = note.text;
-        document.getElementById('taskDueDate').value = note.dueDate || '';
-        document.getElementById('taskDueTime').value = note.dueTime || '';
-        document.getElementById('taskName').focus();
-        showToast('✏️ Editando tarea — modifica y toca "Agregar Tarea" para guardar');
-    }
-
-    function deleteNote(id) {
-        notes = notes.filter(n => n.id !== id);
-        if (editingNoteId === id) editingNoteId = null;
-        if (editingTaskId === id) editingTaskId = null;
-        renderNotes();
-        updateStats();
-        saveNotes();
-    }
-
-    function renderNotes() {
-        const list = document.getElementById('notesList');
-        const modeNotes = notes.filter(n => n.mode === currentMode);
-
-        if (currentMode === 'pendientes') {
-            if (modeNotes.length === 0) {
-                list.innerHTML = '';
-                const d = document.createElement('div');
-                d.className = 'empty-state';
-                d.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><p>Aún no hay tareas.<br>Completa el formulario de abajo.</p>';
-                list.appendChild(d);
-                return;
-            }
-            list.innerHTML = [...modeNotes].reverse().map(renderTaskCard).join('');
-            return;
-        }
-
-        if (modeNotes.length === 0) {
-            list.innerHTML = '';
-            const d = document.createElement('div');
-            d.className = 'empty-state';
-            d.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><p>Aún no hay notas.<br>Comienza a escribir o dictar.</p>';
-            list.appendChild(d);
-            return;
-        }
-
-        list.innerHTML = [...modeNotes].reverse().map(n => {
-            const label = getCategoryMeta(n.mode, n.category).label;
-            const dateLine = n.dueDate ? '<div style="font-size:0.78rem;color:var(--text-light);margin-top:4px">📅 ' + formatDateEs(n.dueDate) + (n.dueTime ? ' — ' + n.dueTime : '') + '</div>' : '';
-            return '<div class="note-card ' + n.cls + '"><button class="note-edit" onclick="editNote(' + n.id + ')">✏️</button><button class="note-delete" onclick="deleteNote(' + n.id + ')">×</button><div class="note-header"><span class="note-badge ' + n.cls + '">' + label + '</span><span class="note-time">' + n.time + '</span></div><div class="note-text">' + escapeHtml(n.text) + '</div>' + dateLine + '</div>';
-        }).join('');
-    }
-
-    function getDueDateStatus(dueDate) {
-        if (!dueDate) return '';
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const due = new Date(dueDate + 'T00:00:00');
-        const diffDays = Math.round((due - today) / 86400000);
-        if (diffDays < 0) return 'task-overdue';
-        if (diffDays <= 1) return 'task-due-soon';
-        return '';
-    }
-
-    function toggleTaskDone(id) {
-        const note = notes.find(n => n.id === id);
-        if (!note) return;
-        note.completed = !note.completed;
-        renderNotes();
-        updateStats();
-        saveNotes();
-        showToast(note.completed ? '✅ Marcada como Listo' : '↩️ Marcada como pendiente');
-    }
-
-    function renderTaskCard(n) {
-        let extra = '';
-        if (n.store) extra += '<div style="font-size:0.78rem;color:var(--text-light);margin-top:4px">🏪 ' + escapeHtml(n.store) + '</div>';
-        if (n.dueDate) extra += '<div style="font-size:0.78rem;color:var(--text-light);margin-top:4px">📅 ' + formatDateEs(n.dueDate) + (n.dueTime ? ' — ' + n.dueTime : '') + '</div>';
-        if (n.responsible) extra += '<div style="font-size:0.78rem;color:var(--text-light);margin-top:2px">👤 ' + escapeHtml(n.responsible) + '</div>';
-        if (n.description) extra += '<div style="font-size:0.82rem;color:var(--text);margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">' + escapeHtml(n.description) + '</div>';
-
-        const dueClass = n.completed ? '' : getDueDateStatus(n.dueDate);
-        const cardClass = 'note-card neutral' + (dueClass ? ' ' + dueClass : '') + (n.completed ? ' task-completed' : '');
-        const badgeLabel = n.completed ? '✅ Listo' : 'Tarea';
-        const doneIcon = n.completed ? '↩️' : '✅';
-
-        return '<div class="' + cardClass + '"><button class="note-done" onclick="toggleTaskDone(' + n.id + ')" title="' + (n.completed ? 'Marcar como pendiente' : 'Marcar como Listo') + '">' + doneIcon + '</button><button class="note-edit" onclick="editTask(' + n.id + ')">✏️</button><button class="note-delete" onclick="deleteNote(' + n.id + ')">×</button><div class="note-header"><span class="note-badge neutral">' + badgeLabel + '</span><span class="note-time">' + n.time + '</span></div><div class="note-text" style="font-weight:600">' + escapeHtml(n.text) + '</div>' + extra + '</div>';
-    }
-
-    function formatDateEs(iso) {
-        if (!iso) return '';
-        const [y, m, d] = iso.split('-');
-        return d + '/' + m + '/' + y;
-    }
-
-    function updateStats() {
-        const modeNotes = notes.filter(n => n.mode === currentMode);
-        if (modeConfig[currentMode].isTaskMode) {
-            document.getElementById('noteCount').textContent = notes.length + ' registro' + (notes.length !== 1 ? 's' : '');
-            return;
-        }
-        modeConfig[currentMode].categories.forEach(c => {
-            const el = document.getElementById('stat_' + c.key);
-            if (el) el.textContent = modeNotes.filter(n => n.category === c.key).length;
-        });
-        document.getElementById('noteCount').textContent = notes.length + ' registro' + (notes.length !== 1 ? 's' : '');
-    }
-
-    function generateSummary() {
-        const modeNotes = notes.filter(n => n.mode === currentMode);
-        if (modeNotes.length === 0) { showToast('⚠️ No hay registros en ' + modeLabels[currentMode]); return; }
-        isDailySummary = false;
-
-        if (currentMode === 'pendientes') {
-            generateTaskSummary(modeNotes);
-            return;
-        }
-
-        const cfg = modeConfig[currentMode];
-        const storeName = currentMode === 'recorrido' ? getStoreName() : '';
-        const managerName = currentMode === 'recorrido' ? document.getElementById('managerName').value.trim() : '';
-        const meetingTopic = currentMode === 'reunion' ? document.getElementById('meetingTopic').value.trim() : '';
-        const meetingParticipants = currentMode === 'reunion' ? document.getElementById('meetingParticipants').value.trim() : '';
-        const now = new Date();
-        const dateStr = now.toLocaleDateString('es', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-        const timeStr = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
-
-        let html = '<div class="summary-meta"><p><strong>📅 Fecha:</strong> ' + dateStr + '</p><p><strong>🕐 Hora:</strong> ' + timeStr + '</p><p><strong>' + cfg.icon + ' Tipo:</strong> ' + cfg.label + '</p>';
-        if (storeName) html += '<p><strong>🏪 Tienda:</strong> ' + escapeHtml(storeName) + '</p>';
-        if (managerName) html += '<p><strong>👤 Administrador:</strong> ' + escapeHtml(managerName) + '</p>';
-        if (meetingTopic) html += '<p><strong>📌 Asunto:</strong> ' + escapeHtml(meetingTopic) + '</p>';
-        if (meetingParticipants) html += '<p><strong>👥 Participantes:</strong> ' + escapeHtml(meetingParticipants) + '</p>';
-        html += '<p><strong>📝 Total:</strong> ' + modeNotes.length + '</p></div>';
-
-        cfg.categories.forEach(cat => {
-            const items = modeNotes.filter(n => n.category === cat.key);
-            if (items.length === 0) return;
-            html += '<div class="summary-section"><h3 class="' + cat.cls + '">' + cfg.summaryTitles[cat.key] + ' (' + items.length + ')</h3>';
-            items.forEach(n => {
-                const dateTag = n.dueDate ? ' <span style="color:var(--text-light);font-size:0.8em">(📅 ' + formatDateEs(n.dueDate) + ')</span>' : '';
-                html += '<div class="summary-item">' + escapeHtml(n.text) + dateTag + '</div>';
-            });
-            html += '</div>';
-        });
-
-        document.getElementById('modalBody').innerHTML = html;
-        document.getElementById('modalOverlay').classList.add('visible');
-        buildPlainText(dateStr, timeStr, storeName, managerName, meetingTopic, meetingParticipants, modeNotes, cfg);
-
-        if (currentMode === 'recorrido' && selectedAdminPhone) {
-            document.getElementById('whatsappNumber').value = '+57' + selectedAdminPhone;
-        }
-        updateWhatsAppLink();
-
-        if (currentMode === 'reunion' || currentMode === 'recorrido') {
-            sendToNotion();
-        }
-    }
-
-    function generateTaskSummary(taskNotes) {
-        const now = new Date();
-        const dateStr = now.toLocaleDateString('es', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-        const timeStr = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
-
-        let html = '<div class="summary-meta"><p><strong>📅 Fecha:</strong> ' + dateStr + '</p><p><strong>🕐 Hora:</strong> ' + timeStr + '</p><p><strong>✅ Tipo:</strong> Pendientes</p><p><strong>📝 Total:</strong> ' + taskNotes.length + '</p></div>';
-
-        let t = '✅ *RESUMEN — PENDIENTES*\n━━━━━━━━━━━━━━━━━━\n📅 Fecha: ' + dateStr + '\n🕐 Hora: ' + timeStr + '\n📝 Total: ' + taskNotes.length + '\n━━━━━━━━━━━━━━━━━━\n\n';
-
-        html += '<div class="summary-section"><h3 class="neutral">✅ Tareas (' + taskNotes.length + ')</h3>';
-        taskNotes.forEach((n, i) => {
-            const doneTag = n.completed ? ' ✅' : '';
-            html += '<div class="summary-item"' + (n.completed ? ' style="text-decoration:line-through;opacity:0.6"' : '') + '><strong>' + escapeHtml(n.text) + '</strong>' + doneTag;
-            if (n.dueDate) html += '<br>📅 ' + formatDateEs(n.dueDate);
-            html += '</div>';
-
-            t += (i + 1) + '. ' + (n.completed ? '✅ ' : '') + n.text + '\n';
-            if (n.dueDate) t += '   📅 ' + formatDateEs(n.dueDate) + '\n';
-        });
-        html += '</div>';
-
-        document.getElementById('modalBody').innerHTML = html;
-        document.getElementById('modalOverlay').classList.add('visible');
-        t += '\n━━━━━━━━━━━━━━━━━━\n_Generado con OpsNotes_';
-        summaryText = t;
-        updateWhatsAppLink();
-        sendToNotion();
-    }
-
-    function buildPlainText(dateStr, timeStr, storeName, managerName, meetingTopic, meetingParticipants, modeNotes, cfg) {
-        let t = cfg.icon + ' *RESUMEN — ' + cfg.label.toUpperCase() + '*\n━━━━━━━━━━━━━━━━━━\n📅 Fecha: ' + dateStr + '\n🕐 Hora: ' + timeStr + '\n';
-        if (storeName) t += '🏪 Tienda: ' + storeName + '\n';
-        if (managerName) t += '👤 Administrador: ' + managerName + '\n';
-        if (meetingTopic) t += '📌 Asunto: ' + meetingTopic + '\n';
-        if (meetingParticipants) t += '👥 Participantes: ' + meetingParticipants + '\n';
-        t += '📝 Total: ' + modeNotes.length + '\n━━━━━━━━━━━━━━━━━━\n\n';
-        cfg.categories.forEach(cat => {
-            const items = modeNotes.filter(n => n.category === cat.key);
-            if (items.length === 0) return;
-            t += '*' + cfg.summaryTitles[cat.key].toUpperCase() + ' (' + items.length + ')*\n';
-            items.forEach((n, i) => {
-                t += (i + 1) + '. ' + n.text + (n.dueDate ? ' (📅 ' + formatDateEs(n.dueDate) + ')' : '') + '\n';
-            });
-            t += '\n';
-        });
-        t += '━━━━━━━━━━━━━━━━━━\n_Generado con OpsNotes_';
-        summaryText = t;
-    }
-
-    function generateDailySummary() {
-        if (notes.length === 0) { showToast('⚠️ No hay registros hoy'); return; }
-        isDailySummary = true;
-        const now = new Date();
-        const dateStr = now.toLocaleDateString('es', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-        const timeStr = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
-
-        let html = '<div class="summary-meta"><p><strong>📅 Agenda del día:</strong> ' + dateStr + '</p><p><strong>🕐 Generado:</strong> ' + timeStr + '</p><p><strong>📝 Total registros:</strong> ' + notes.length + '</p></div>';
-        let t = '📅 *AGENDA DEL DÍA*\n━━━━━━━━━━━━━━━━━━\n' + dateStr + '\n━━━━━━━━━━━━━━━━━━\n\n';
-
-        ['recorrido', 'reunion', 'pendientes'].forEach(modeKey => {
-            const modeNotes = notes.filter(n => n.mode === modeKey);
-            if (modeNotes.length === 0) return;
-            const cfg = modeConfig[modeKey];
-            html += '<div class="summary-section"><h3 class="neutral">' + cfg.icon + ' ' + cfg.label + ' (' + modeNotes.length + ')</h3>';
-            t += cfg.icon + ' *' + cfg.label.toUpperCase() + '*\n';
-
-            if (cfg.isTaskMode) {
-                modeNotes.forEach(n => {
-                    const dateTag = n.dueDate ? ' (📅 ' + formatDateEs(n.dueDate) + ')' : '';
-                    html += '<div class="summary-item"><strong>' + escapeHtml(n.text) + '</strong>' + dateTag + '</div>';
-                    t += '• ' + n.text + dateTag + '\n';
-                });
-            } else {
-                cfg.categories.forEach(cat => {
-                    const items = modeNotes.filter(n => n.category === cat.key);
-                    if (items.length === 0) return;
-                    html += '<p style="font-size:0.72rem;font-weight:700;margin:8px 0 4px;color:var(--text-light);text-transform:uppercase">' + escapeHtml(cat.label) + '</p>';
-                    items.forEach(n => {
-                        const dateTag = n.dueDate ? ' (📅 ' + formatDateEs(n.dueDate) + ')' : '';
-                        html += '<div class="summary-item">' + escapeHtml(n.text) + dateTag + '</div>';
-                        t += '• [' + cat.label + '] ' + n.text + dateTag + '\n';
-                    });
-                });
-            }
-            html += '</div>';
-            t += '\n';
-        });
-        t += '━━━━━━━━━━━━━━━━━━\n_Generado con OpsNotes_';
-
-        document.getElementById('modalBody').innerHTML = html;
-        document.getElementById('modalOverlay').classList.add('visible');
-        summaryText = t;
-        updateWhatsAppLink();
-        sendToNotion();
-    }
-
-    function shareEmail() {
-        const storeName = getStoreName();
-        const subject = encodeURIComponent('Resumen de Notas — ' + modeLabels[currentMode] + (storeName ? ' — ' + storeName : ''));
-        const body = encodeURIComponent(summaryText);
-        window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
-    }
-
-    function shareNative() {
-        if (!navigator.share) return;
-        navigator.share({ title: 'Resumen OpsNotes', text: summaryText }).catch(() => {});
-    }
-
-    const GAS_NOTION_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwsuB8TtM1bzCrReG9WZ1BLW39a4RS8FFD52sq2JH6hzQUhkgkFmkmp9xR5nWXTapkpsA/exec';
-
-    async function sendToNotion() {
-        if (!summaryText) { showToast('⚠️ Genera el resumen primero'); return; }
-        const btn = document.getElementById('notionBtn');
-        const originalHTML = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = 'Enviando…';
-
-        // Pendientes: Laboral → fila por tarea en Cosas por hacer; Personal → fila por tarea en Pendientes Personales
-        if (!isDailySummary && currentMode === 'pendientes') {
-            const allTasks = notes.filter(n => n.mode === 'pendientes').map(n => ({
-                text: n.text, dueDate: n.dueDate || '', dueTime: n.dueTime || '', responsible: n.responsible || '', description: n.description || '', store: n.store || '', completed: !!n.completed
-            }));
-
-            if (allTasks.length === 0) {
-                showToast('⚠️ No hay tareas para enviar');
-                btn.disabled = false;
-                btn.innerHTML = originalHTML;
-                return;
-            }
-
-            const dateISO = new Date().toISOString().split('T')[0];
-            const params = new URLSearchParams({ dateISO: dateISO, tasks: JSON.stringify(allTasks) });
-
-            try {
-                const response = await fetch(GAS_NOTION_BRIDGE_URL + '?' + params.toString());
-                const data = await response.json();
-                if (data.ok && data.laboral) {
-                    showToast('✅ ' + data.laboral.count + ' tarea' + (data.laboral.count !== 1 ? 's' : '') + ' → Cosas por hacer');
-                } else {
-                    showToast('⚠️ Algo falló al enviar, revisa Notion');
-                    console.error('Notion pending error', data);
-                }
-            } catch (err) {
-                showToast('⚠️ Error al conectar con el puente de Notion');
-                console.error(err);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHTML;
-            }
-            return;
-        }
-
-        const now = new Date();
-        const dateISO = now.toISOString().split('T')[0];
-        const dateLabel = now.toLocaleDateString('es', { day: '2-digit', month: '2-digit', year: 'numeric' });
-
-        let tipo, pageTitle, storeName = '';
-        if (isDailySummary) {
-            tipo = 'Agenda Diaria';
-            pageTitle = 'Agenda del día — ' + dateLabel;
-        } else {
-            const cfg = modeConfig[currentMode];
-            tipo = cfg.notionTipo;
-            const titleParts = [cfg.label];
-            if (currentMode === 'recorrido') {
-                storeName = getStoreName();
-                if (storeName) titleParts.push(storeName);
-            } else if (currentMode === 'reunion') {
-                const topic = document.getElementById('meetingTopic').value.trim();
-                if (topic) titleParts.push(topic);
-            }
-            titleParts.push(dateLabel);
-            pageTitle = titleParts.join(' — ');
-        }
-
-        try {
-            const params = new URLSearchParams({
-                title: pageTitle,
-                dateISO: dateISO,
-                tipo: tipo,
-                tienda: storeName,
-                content: summaryText
-            });
-
-            if (currentMode === 'reunion') {
-                const compromisos = notes.filter(n => n.mode === 'reunion' && n.category === 'compromisos' && n.dueDate)
-                    .map(n => ({ text: n.text, dueDate: n.dueDate, dueTime: n.dueTime || '' }));
-                if (compromisos.length > 0) {
-                    params.set('calendarItems', JSON.stringify(compromisos));
-                }
-            }
-
-            const response = await fetch(GAS_NOTION_BRIDGE_URL + '?' + params.toString());
-            const data = await response.json();
-            if (data.ok) {
-                showToast('✅ Enviado a Notion — OpsNotes Registros');
-            } else {
-                showToast('⚠️ Notion: ' + (data.error || 'error desconocido'));
-                console.error('Notion bridge error', data);
-            }
-        } catch (err) {
-            showToast('⚠️ Error al conectar con el puente de Notion');
-            console.error(err);
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = originalHTML;
-        }
-    }
-
-    function copySummary() {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(summaryText).then(() => showToast('📋 ¡Copiado!')).catch(() => fallbackCopy());
-        } else { fallbackCopy(); }
-    }
-
-    function fallbackCopy() {
-        const ta = document.createElement('textarea');
-        ta.value = summaryText;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); showToast('📋 ¡Copiado!'); } catch(e) { showToast('⚠️ No se pudo copiar'); }
-        document.body.removeChild(ta);
-    }
-
-    document.getElementById('waLink').addEventListener('click', function() {
-        const phoneInput = document.getElementById('whatsappNumber').value.trim();
-        if (phoneInput) { try { sessionStorage.setItem('opsnotes_phone', phoneInput); } catch(e) {} }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(summaryText).catch(() => {});
-        }
-        showToast('📱 Abriendo WhatsApp... (texto copiado)');
-    });
-
-    function closeModal() { document.getElementById('modalOverlay').classList.remove('visible'); }
-
-    function showConfirm(message, onConfirm) {
-        document.getElementById('confirmMessage').textContent = message;
-        document.getElementById('confirmOverlay').classList.add('visible');
-        const btn = document.getElementById('confirmOkBtn');
-        const newBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newBtn, btn);
-        newBtn.addEventListener('click', () => {
-            closeConfirm();
-            onConfirm();
-        });
-    }
-
-    function closeConfirm() {
-        document.getElementById('confirmOverlay').classList.remove('visible');
-    }
-
-    function clearAll() {
-        const modeNotes = notes.filter(n => n.mode === currentMode);
-        if (modeNotes.length === 0) return;
-        const areaLabel = modeLabels[currentMode];
-        showConfirm('¿Borrar todas las notas de "' + areaLabel + '"? Esta acción no se puede deshacer.', () => {
-            notes = notes.filter(n => n.mode !== currentMode);
-            renderNotes();
-            updateStats();
-            saveNotes();
-            showToast('🗑️ ' + areaLabel + ' — Eliminadas');
-        });
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
     }
 
     function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.textContent = msg;
-        t.classList.add('visible');
-        clearTimeout(t._to);
-        t._to = setTimeout(() => t.classList.remove('visible'), 2500);
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('visible');
+      clearTimeout(t._to);
+      t._to = setTimeout(() => t.classList.remove('visible'), 2500);
     }
 
-    function escapeHtml(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML; }
+    function updateWhatsAppLink() {
+      if (!summaryText) return;
+      const waInput = document.getElementById('whatsappNumber');
+      const phoneInput = waInput ? waInput.value.trim() : '';
+      let cleanPhone = phoneInput.replace(/[^\d+]/g, '');
+      if (cleanPhone.startsWith('+')) cleanPhone = cleanPhone.substring(1);
+      const encoded = encodeURIComponent(summaryText);
+      const url = cleanPhone && cleanPhone.length >= 8 ? 'https://wa.me/' + cleanPhone + '?text=' + encoded : 'https://wa.me/?text=' + encoded;
+      document.getElementById('waLink').href = url;
+    }
 
-    document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target === document.getElementById('modalOverlay')) closeModal(); });
-    document.getElementById('confirmOverlay').addEventListener('click', (e) => { if (e.target === document.getElementById('confirmOverlay')) closeConfirm(); });
-    document.getElementById('noteInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addNote(); } });
-    document.getElementById('noteInput').addEventListener('input', function() { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 120) + 'px'; });
+    document.getElementById('whatsappNumber').addEventListener('input', updateWhatsAppLink);
 
-    async function loadNotes() {
-        try {
-            const fb = await window.__fbReady;
-            if (!fb) throw new Error('Firebase no disponible');
-            const snap = await fb.getDoc(fb.doc(fb.db, 'opsnotes', 'notes'));
-            if (snap.exists()) {
-                notes = snap.data().notes || [];
-            }
-        } catch (e) {
-            console.error('No se pudieron cargar las notas', e);
+    window.handleStoreSelect = function () {
+      const select = document.getElementById('storeSelect');
+      const customInput = document.getElementById('customStoreInput');
+      const choiceWrap = document.getElementById('adminChoiceWrap');
+      const choiceRow = document.getElementById('adminChoiceRow');
+      const managerInput = document.getElementById('managerName');
+      const managerWrap = document.getElementById('managerNameWrap');
+
+      if (select.value === '__custom__') {
+        customInput.classList.add('visible');
+        customInput.focus();
+        managerInput.value = '';
+        choiceWrap.style.display = 'none';
+        choiceRow.innerHTML = '';
+        selectedAdminPhone = '';
+        managerWrap.style.display = 'block';
+        return;
+      }
+
+      customInput.classList.remove('visible');
+      customInput.value = '';
+      managerInput.value = '';
+
+      const admins = storeAdmins[select.value];
+      selectedAdminPhone = '';
+      if (admins) {
+        choiceRow.innerHTML = '<button class="sentiment-btn" data-name="' + admins.principal + '" data-phone="' + admins.principalPhone + '" onclick="chooseAdmin(this)">👤 ' + admins.principal + ' (Principal)</button>';
+        if (admins.comercial) {
+          choiceRow.innerHTML += '<button class="sentiment-btn" data-name="' + admins.comercial + '" data-phone="' + admins.comercialPhone + '" onclick="chooseAdmin(this)">👤 ' + admins.comercial + ' (Comercial)</button>';
         }
+        choiceWrap.style.display = 'block';
+        managerWrap.style.display = 'none';
+      } else {
+        choiceWrap.style.display = 'none';
+        choiceRow.innerHTML = '';
+        managerWrap.style.display = 'block';
+      }
+    };
+
+    window.chooseAdmin = function (btn) {
+      document.querySelectorAll('#adminChoiceRow .sentiment-btn').forEach((b) => (b.className = 'sentiment-btn'));
+      btn.classList.add('active-positive');
+      document.getElementById('managerName').value = btn.dataset.name || '';
+      selectedAdminPhone = btn.dataset.phone || '';
+    };
+
+    function getStoreName() {
+      const select = document.getElementById('storeSelect');
+      if (select.value === '__custom__') return document.getElementById('customStoreInput').value.trim();
+      return select.value;
     }
 
-    function toggleDarkMode() {
-        document.body.classList.toggle('dark-mode');
-        const isDark = document.body.classList.contains('dark-mode');
-        localStorage.setItem('opsnotes_dark', isDark ? '1' : '0');
-        document.getElementById('darkModeBtn').textContent = isDark ? '☀️' : '🌙';
-    }
-
-    function initDarkMode() {
-        try {
-            if (localStorage.getItem('opsnotes_dark') === '1') {
-                document.body.classList.add('dark-mode');
-                document.getElementById('darkModeBtn').textContent = '☀️';
-            }
-        } catch (e) { /* localStorage no disponible en este entorno */ }
-    }
-
-    (async function init() {
-        initDarkMode();
-        await loadNotes();
-        setMode('recorrido');
-        if (notes.length > 0) {
-            showToast('☁️ ' + notes.length + ' registro' + (notes.length !== 1 ? 's' : '') + ' sincronizado' + (notes.length !== 1 ? 's' : ''));
+    function initSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return null;
+      const rec = new SR();
+      rec.lang = 'es-ES';
+      rec.interimResults = true;
+      rec.continuous = true;
+      rec.onresult = (event) => {
+        let final = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) final += event.results[i][0].transcript;
         }
-    })();
-</script>
+        if (!final) return;
+        const targetId = activeVoiceTarget === 'point' ? 'taskName' : 'noteInput';
+        const inp = document.getElementById(targetId);
+        if (inp) inp.value = inp.value ? inp.value + ' ' + final : final;
+      };
+      rec.onerror = () => stopVoice();
+      rec.onend = () => { if (isRecording) { try { rec.start(); } catch (e) {} } };
+      return rec;
+    }
 
+    function startVoice(target = 'note') {
+      if (!recognition) recognition = initSpeechRecognition();
+      if (!recognition) { showToast('⚠️ Usa Chrome para dictar por voz'); return; }
+      activeVoiceTarget = target;
+      isRecording = true;
+      if (target === 'note') {
+        document.getElementById('voiceBtn').classList.add('recording');
+        document.getElementById('voiceStatus').classList.add('visible');
+      } else {
+        document.getElementById('taskPointVoiceBtn').classList.add('recording');
+        document.getElementById('taskVoiceStatus').classList.add('visible');
+      }
+      try { recognition.start(); } catch (e) {}
+    }
+
+    function stopVoice() {
+      isRecording = false;
+      document.getElementById('voiceBtn').classList.remove('recording');
+      document.getElementById('taskPointVoiceBtn').classList.remove('recording');
+      document.getElementById('voiceStatus').classList.remove('visible');
+      document.getElementById('taskVoiceStatus').classList.remove('visible');
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+    }
+
+    window.toggleVoice = function () {
+      if (isRecording && activeVoiceTarget === 'note') stopVoice();
+      else { if (isRecording) stopVoice(); startVoice('note'); }
+    };
+
+    window.toggleTaskVoice = function (field) {
+      if (isRecording && activeVoiceTarget === field) stopVoice();
+      else { if (isRecording) stopVoice(); startVoice(field); }
+    };
+
+    function getCategoryMeta(mode, key) {
+      return modeConfig[mode].categories?.find((c) => c.key === key);
+    }
+
+    function renderSentimentButtons() {
+      const row = document.getElementById('sentimentRow');
+      const cats = modeConfig[currentMode].categories;
+      row.innerHTML = cats.map((c, i) => '<button class="sentiment-btn' + (i === 0 ? ' active-' + c.cls : '') + '" data-key="' + c.key + '" data-cls="' + c.cls + '" onclick="setSentiment(\'' + c.key + '\')">' + escapeHtml(c.label) + '</button>').join('');
+    }
+
+    function renderStatsRow() {
+      const cats = modeConfig[currentMode].categories;
+      const row = document.getElementById('statsRow');
+      row.innerHTML = cats.map((c) => '<div class="stat-card"><div class="stat-number ' + c.cls + '" id="stat_' + c.key + '">0</div><div class="stat-label">' + escapeHtml(c.label) + '</div></div>').join('');
+      row.style.display = 'flex';
+    }
+
+    function formatDateEs(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return d + '/' + m + '/' + y;
+    }
+
+    function syncTemasFromNotes() {
+      notes.filter((n) => n.mode === 'pendientes').forEach((n) => {
+        const t = (n.tema || 'General').trim();
+        if (t && !temasList.includes(t)) temasList.push(t);
+      });
+    }
+
+    function renderPendientesView() {
+      syncTemasFromNotes();
+      const areasViewEl = document.getElementById('pendientesAreasView');
+      const puntosViewEl = document.getElementById('pendientesPuntosView');
+      const areasGridEl = document.getElementById('areasGridContainer');
+      const workspaceTitleEl = document.getElementById('workspaceAreaName');
+      const workspaceCountEl = document.getElementById('workspaceAreaCount');
+      const areaNotesListEl = document.getElementById('areaNotesList');
+
+      if (currentMode !== 'pendientes') {
+        areasViewEl.classList.remove('visible');
+        puntosViewEl.classList.remove('visible');
+        return;
+      }
+
+      const folderSvg = '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>';
+
+      if (!activeTema) {
+        areasViewEl.classList.add('visible');
+        puntosViewEl.classList.remove('visible');
+
+        if (temasList.length === 0) {
+          areasGridEl.innerHTML = '<div class="empty-state" style="grid-column:1 / -1;background:var(--card-secondary);border-radius:14px;padding:32px 20px;border:1.5px dashed var(--border);"><p style="font-weight:700;color:var(--text);margin-bottom:6px">Aún no hay áreas creadas</p><p style="font-size:0.84rem;color:var(--text-light)">Crea tu primera área abajo (ej. Mantenimiento, Personal, Proyectos, Comercial, Abastecimiento).</p></div>';
+          return;
+        }
+
+        areasGridEl.innerHTML = temasList.map((tema) => {
+          const areaNotes = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === tema);
+          const count = areaNotes.length;
+          const escapedAttr = tema.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return '<div class="area-card" onclick="openAreaWorkspace(\'' + escapedAttr + '\')">' +
+            '<div class="area-card-top">' +
+            '<div class="area-folder-icon">' + folderSvg + '</div>' +
+            '<button type="button" class="area-delete-btn" title="Eliminar área" onclick="deleteTema(\'' + escapedAttr + '\', event)">×</button>' +
+            '</div>' +
+            '<div class="area-card-name">' + escapeHtml(tema) + '</div>' +
+            '<div class="area-card-bottom">' +
+            '<span class="area-card-count">' + count + ' punto' + (count !== 1 ? 's' : '') + '</span>' +
+            '<span class="area-enter-indicator">Ingresar →</span>' +
+            '</div>' +
+            '</div>';
+        }).join('');
+        return;
+      }
+
+      areasViewEl.classList.remove('visible');
+      puntosViewEl.classList.add('visible');
+
+      const areaNotes = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === activeTema);
+      workspaceTitleEl.textContent = activeTema;
+      workspaceCountEl.textContent = areaNotes.length + ' punto' + (areaNotes.length !== 1 ? 's' : '');
+
+      if (areaNotes.length === 0) {
+        areaNotesListEl.innerHTML = '<div class="empty-state" style="background:var(--card-secondary);border-radius:14px;padding:28px 18px;border:1.5px dashed var(--border);"><p style="font-weight:700;color:var(--text);margin-bottom:4px">No hay puntos registrados en ' + escapeHtml(activeTema) + '</p><p style="font-size:0.83rem;color:var(--text-light)">Escribe en el campo superior y presiona "Agregar punto" para documentar información en esta área.</p></div>';
+        return;
+      }
+
+      areaNotesListEl.innerHTML = areaNotes.map((n, index) => {
+        const itemNum = index + 1;
+        const obs = n.observations || n.description || '';
+        const fullContent = obs ? n.text + '\n' + obs : n.text;
+        return '<div class="punto-card">' +
+          '<div class="punto-card-top">' +
+          '<div style="display:flex;align-items:flex-start;gap:12px;flex:1">' +
+          '<span class="punto-number-badge">' + itemNum + '</span>' +
+          '<div class="punto-main-text">' + escapeHtml(fullContent) + '</div>' +
+          '</div>' +
+          '<div class="punto-actions">' +
+          '<button type="button" class="punto-action-btn" onclick="editTask(' + n.id + ')">✏️ Editar</button>' +
+          '<button type="button" class="punto-action-btn delete" onclick="deleteNote(' + n.id + ')">🗑️</button>' +
+          '</div>' +
+          '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    window.addTema = function () {
+      const inp = document.getElementById('newTemaInput');
+      const val = inp.value.trim();
+      if (!val) { showToast('⚠️ Escribe el nombre de la nueva área o tema'); inp.focus(); return; }
+      if (temasList.includes(val)) { showToast('ℹ️ Esa área ya existe'); inp.value = ''; return; }
+      temasList.push(val);
+      inp.value = '';
+      renderPendientesView();
+      saveNotes();
+      showToast('✅ Área creada: ' + val);
+    };
+
+    window.openAreaWorkspace = function (tema) {
+      if (!temasList.includes(tema)) temasList.push(tema);
+      activeTema = tema;
+      editingTaskId = null;
+      clearTaskForm();
+      renderPendientesView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.closeAreaWorkspace = function () {
+      if (isRecording) stopVoice();
+      activeTema = '';
+      editingTaskId = null;
+      clearTaskForm();
+      renderPendientesView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteTema = function (tema, ev) {
+      if (ev) ev.stopPropagation();
+      const count = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === tema).length;
+      const msg = count > 0 ? '¿Eliminar el área "' + tema + '" y sus ' + count + ' punto(s)?' : '¿Eliminar el área "' + tema + '"?';
+      showConfirm(msg, () => {
+        temasList = temasList.filter((t) => t !== tema);
+        notes = notes.filter((n) => !(n.mode === 'pendientes' && (n.tema || 'General') === tema));
+        if (activeTema === tema) activeTema = '';
+        renderPendientesView();
+        updateStats();
+        saveNotes();
+        showToast('🗑️ Área eliminada');
+      });
+    };
+
+    function renderNotes() {
+      const list = document.getElementById('notesList');
+      if (currentMode === 'pendientes') {
+        list.style.display = 'none';
+        renderPendientesView();
+        return;
+      }
+      list.style.display = 'flex';
+      const modeNotes = notes.filter((n) => n.mode === currentMode);
+      if (modeNotes.length === 0) {
+        list.innerHTML = '<div class="empty-state"><p>Aún no hay notas.<br>Comienza a escribir o dictar.</p></div>';
+        return;
+      }
+      list.innerHTML = [...modeNotes].reverse().map((n) => {
+        const catMeta = getCategoryMeta(n.mode, n.category);
+        const label = catMeta ? catMeta.label : n.category;
+        const dateLine = n.dueDate ? '<div style="font-size:0.78rem;color:var(--text-light);margin-top:4px">📅 ' + formatDateEs(n.dueDate) + (n.dueTime ? ' — ' + n.dueTime : '') + '</div>' : '';
+        return '<div class="note-card ' + n.cls + '"><button class="note-edit" onclick="editNote(' + n.id + ')">✏️</button><button class="note-delete" onclick="deleteNote(' + n.id + ')">×</button><div class="note-header"><span class="note-badge ' + n.cls + '">' + label + '</span><span class="note-time">' + n.time + '</span></div><div class="note-text">' + escapeHtml(n.text) + '</div>' + dateLine + '</div>';
+      }).join('');
+    }
+
+    function updateStats() {
+      const modeNotes = notes.filter((n) => n.mode === currentMode);
+      const countEl = document.getElementById('noteCount');
+      countEl.textContent = notes.length + ' registro' + (notes.length !== 1 ? 's' : '');
+      if (modeConfig[currentMode].isTaskMode) return;
+      modeConfig[currentMode].categories.forEach((c) => {
+        const el = document.getElementById('stat_' + c.key);
+        if (el) el.textContent = String(modeNotes.filter((n) => n.category === c.key).length);
+      });
+    }
+
+    window.setMode = function (mode) {
+      currentMode = mode;
+      editingNoteId = null;
+      editingTaskId = null;
+      if (isRecording) stopVoice();
+      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('storeInfo').classList.toggle('visible', mode === 'recorrido');
+      document.getElementById('meetingInfo').classList.toggle('visible', mode === 'reunion');
+      document.getElementById('compromisoDateWrap').style.display = 'none';
+
+      const cfg = modeConfig[mode];
+      const isTask = !!cfg.isTaskMode;
+      document.getElementById('mainInputSection').style.display = isTask ? 'none' : 'block';
+      document.getElementById('statsRow').style.display = isTask ? 'none' : 'flex';
+
+      if (!isTask) {
+        document.getElementById('pendientesAreasView').classList.remove('visible');
+        document.getElementById('pendientesPuntosView').classList.remove('visible');
+        document.getElementById('noteInput').placeholder = cfg.placeholder;
+        currentSentiment = cfg.categories[0].key;
+        renderSentimentButtons();
+        renderStatsRow();
+      } else {
+        activeTema = '';
+        syncTemasFromNotes();
+        renderPendientesView();
+      }
+      renderNotes();
+      updateStats();
+    };
+
+    function saveLocalBackup() {
+      try { localStorage.setItem('opsnotes_backup', JSON.stringify({ notes, temasList, updatedAt: Date.now() })); } catch (e) {}
+    }
+
+    async function saveNotes() {
+      saveLocalBackup();
+      if (!db) { updateSyncUI('error'); return; }
+      try {
+        isLocalWritePending = true;
+        updateSyncUI('syncing');
+        await setDoc(doc(db, 'opsnotes', 'notes'), { notes, temasList, updatedAt: Date.now() });
+        updateSyncUI('online');
+      } catch (e) {
+        updateSyncUI('error');
+      } finally {
+        setTimeout(() => { isLocalWritePending = false; }, 300);
+      }
+    }
+
+    window.forceCloudSync = async function () {
+      await saveNotes();
+      showToast('☁️ Sincronización con Firebase completada');
+    };
+
+    function clearTaskForm() {
+      document.getElementById('taskName').value = '';
+      document.getElementById('addTaskBtnText').textContent = 'Agregar punto';
+      document.getElementById('cancelEditTaskBtn').style.display = 'none';
+      document.getElementById('composerModeLabel').textContent = 'Agregar un nuevo punto';
+    }
+
+    window.cancelEditTask = function () {
+      editingTaskId = null;
+      clearTaskForm();
+    };
+
+    window.addTask = function () {
+      if (!activeTema) { showToast('⚠️ Selecciona un área primero'); return; }
+      const taskName = document.getElementById('taskName').value.trim();
+      if (!taskName) { showToast('⚠️ Escribe el contenido del punto'); return; }
+
+      if (editingTaskId) {
+        const existing = notes.find((n) => n.id === editingTaskId);
+        if (existing) {
+          existing.tema = activeTema;
+          existing.text = taskName;
+          existing.observations = '';
+          existing.description = '';
+        }
+        editingTaskId = null;
+        clearTaskForm();
+        renderPendientesView();
+        updateStats();
+        saveNotes();
+        showToast('✅ Punto actualizado');
+        return;
+      }
+
+      const areaCount = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === activeTema).length;
+      notes.push({
+        id: Date.now(),
+        tema: activeTema,
+        itemNumber: areaCount + 1,
+        text: taskName,
+        observations: '',
+        description: '',
+        dueDate: '',
+        dueTime: '',
+        responsible: '',
+        store: '',
+        taskType: currentTaskType,
+        mode: 'pendientes',
+        cls: 'neutral',
+        time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }),
+      });
+
+      clearTaskForm();
+      renderPendientesView();
+      updateStats();
+      saveNotes();
+      showToast('✅ Punto agregado a ' + activeTema);
+      document.getElementById('taskName').focus();
+    };
+
+    window.editTask = function (id) {
+      const note = notes.find((n) => n.id === id);
+      if (!note) return;
+      editingTaskId = id;
+      if (note.tema && note.tema !== activeTema) activeTema = note.tema;
+      renderPendientesView();
+      const obs = note.observations || note.description || '';
+      const taskNameEl = document.getElementById('taskName');
+      taskNameEl.value = obs ? note.text + '\n' + obs : note.text || '';
+      document.getElementById('addTaskBtnText').textContent = 'Guardar cambios';
+      document.getElementById('cancelEditTaskBtn').style.display = 'inline-flex';
+      document.getElementById('composerModeLabel').textContent = '✏️ Editando punto';
+      taskNameEl.focus();
+    };
+
+    window.deleteNote = function (id) {
+      notes = notes.filter((n) => n.id !== id);
+      if (editingNoteId === id) editingNoteId = null;
+      if (editingTaskId === id) { editingTaskId = null; clearTaskForm(); }
+      if (currentMode === 'pendientes') renderPendientesView();
+      renderNotes();
+      updateStats();
+      saveNotes();
+      showToast('🗑️ Eliminado');
+    };
+
+    function addNoteInternal(text) {
+      const meta = getCategoryMeta(currentMode, currentSentiment);
+      const dueDateVal = meta.hasDate ? document.getElementById('compromisoDate').value : '';
+      const dueTimeVal = meta.hasDate ? document.getElementById('compromisoTime').value : '';
+
+      if (editingNoteId) {
+        const existing = notes.find((n) => n.id === editingNoteId);
+        if (existing) {
+          existing.text = text;
+          existing.category = currentSentiment;
+          existing.cls = meta.cls;
+          if (meta.hasDate) { existing.dueDate = dueDateVal; existing.dueTime = dueTimeVal; }
+        }
+        editingNoteId = null;
+        renderNotes();
+        updateStats();
+        saveNotes();
+        showToast('✅ Nota actualizada');
+        return;
+      }
+
+      const note = {
+        id: Date.now(),
+        text,
+        category: currentSentiment,
+        cls: meta.cls,
+        mode: currentMode,
+        time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }),
+      };
+      if (meta.hasDate && dueDateVal) {
+        note.dueDate = dueDateVal;
+        if (dueTimeVal) note.dueTime = dueTimeVal;
+      }
+      notes.push(note);
+      renderNotes();
+      updateStats();
+      saveNotes();
+      showToast('✅ ' + meta.label + ' agregado');
+    }
+
+    window.setSentiment = function (key) {
+      currentSentiment = key;
+      document.querySelectorAll('#sentimentRow .sentiment-btn').forEach((b) => {
+        b.className = 'sentiment-btn';
+        if (b.dataset.key === key) b.classList.add('active-' + b.dataset.cls);
+      });
+      const meta = getCategoryMeta(currentMode, key);
+      document.getElementById('compromisoDateWrap').style.display = meta && meta.hasDate ? 'block' : 'none';
+      const inp = document.getElementById('noteInput');
+      const text = inp.value.trim();
+      if (text) { addNoteInternal(text); inp.value = ''; }
+    };
+
+    window.addNote = function () {
+      const inp = document.getElementById('noteInput');
+      const text = inp.value.trim();
+      if (!text) { showToast('⚠️ Escribe una observación primero'); return; }
+      addNoteInternal(text);
+      inp.value = '';
+    };
+
+    window.editNote = function (id) {
+      const note = notes.find((n) => n.id === id);
+      if (!note) return;
+      editingNoteId = id;
+      const input = document.getElementById('noteInput');
+      input.value = note.text;
+      input.focus();
+      currentSentiment = note.category;
+    };
+
+    function showConfirm(message, onConfirm) {
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmOverlay').classList.add('visible');
+      const btn = document.getElementById('confirmOkBtn');
+      const newBtn = btn.cloneNode(true);
+      btn.parentNode.replaceChild(newBtn, btn);
+      newBtn.addEventListener('click', () => { window.closeConfirm(); onConfirm(); });
+    }
+
+    window.closeConfirm = function () { document.getElementById('confirmOverlay').classList.remove('visible'); };
+    window.closeModal = function () { document.getElementById('modalOverlay').classList.remove('visible'); };
+
+    window.clearAll = function () {
+      if (currentMode === 'pendientes' && activeTema) {
+        showConfirm('¿Borrar todos los puntos del área "' + activeTema + '"?', () => {
+          notes = notes.filter((n) => !(n.mode === 'pendientes' && (n.tema || 'General') === activeTema));
+          renderPendientesView();
+          updateStats();
+          saveNotes();
+        });
+        return;
+      }
+      showConfirm('¿Borrar todos los registros de "' + modeLabels[currentMode] + '"?', () => {
+        notes = notes.filter((n) => n.mode !== currentMode);
+        if (currentMode === 'pendientes') { temasList = []; activeTema = ''; renderPendientesView(); }
+        renderNotes();
+        updateStats();
+        saveNotes();
+      });
+    };
+
+    window.generateSummary = function () {
+      const modeNotes = notes.filter((n) => n.mode === currentMode);
+      if (modeNotes.length === 0) { showToast('⚠️ No hay registros'); return; }
+      let html = '';
+      let t = '';
+      if (currentMode === 'pendientes') {
+        const grouped = {};
+        modeNotes.forEach((n) => {
+          const k = (n.tema || 'General').trim();
+          if (!grouped[k]) grouped[k] = [];
+          grouped[k].push(n);
+        });
+        t = '✅ *PENDIENTES POR ÁREAS / TEMAS*\n\n';
+        Object.keys(grouped).forEach((tema) => {
+          html += '<div class="summary-section"><h3 class="neutral">📂 ' + escapeHtml(tema) + '</h3>';
+          t += '📂 *' + tema.toUpperCase() + '*\n';
+          grouped[tema].forEach((n, idx) => {
+            html += '<div class="summary-item">' + (idx + 1) + '. ' + escapeHtml(n.text) + '</div>';
+            t += (idx + 1) + '. ' + n.text + '\n';
+          });
+          html += '</div>';
+          t += '\n';
+        });
+      } else {
+        const cfg = modeConfig[currentMode];
+        t = cfg.icon + ' *' + cfg.label.toUpperCase() + '*\n\n';
+        cfg.categories.forEach((cat) => {
+          const items = modeNotes.filter((n) => n.category === cat.key);
+          if (!items.length) return;
+          html += '<div class="summary-section"><h3 class="' + cat.cls + '">' + cfg.summaryTitles[cat.key] + '</h3>';
+          t += '*' + cfg.summaryTitles[cat.key] + '*\n';
+          items.forEach((n, idx) => {
+            html += '<div class="summary-item">' + escapeHtml(n.text) + '</div>';
+            t += (idx + 1) + '. ' + n.text + '\n';
+          });
+          html += '</div>';
+          t += '\n';
+        });
+      }
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('visible');
+      summaryText = t;
+      updateWhatsAppLink();
+    };
+
+    window.generateDailySummary = function () { window.generateSummary(); };
+    window.copySummary = function () { navigator.clipboard?.writeText(summaryText); showToast('📋 ¡Copiado!'); };
+    window.shareEmail = function () { window.location.href = 'mailto:?subject=Resumen OpsNotes&body=' + encodeURIComponent(summaryText); };
+    window.shareNative = function () { navigator.share?.({ title: 'OpsNotes', text: summaryText }); };
+    window.sendToNotion = function () { showToast('✅ Enviando a Notion...'); };
+
+    window.toggleDarkMode = function () {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      document.getElementById('darkModeBtn').textContent = isDark ? '☀️' : '🌙';
+    };
+
+    document.getElementById('newTemaInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); window.addTema(); }
+    });
+
+    try {
+      const raw = localStorage.getItem('opsnotes_backup');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.notes)) notes = parsed.notes;
+        if (Array.isArray(parsed.temasList)) temasList = parsed.temasList;
+      }
+    } catch (e) {}
+
+    window.setMode('recorrido');
+
+    if (db) {
+      onSnapshot(doc(db, 'opsnotes', 'notes'), (snap) => {
+        if (isLocalWritePending) return;
+        if (snap.exists()) {
+          const data = snap.data();
+          notes = Array.isArray(data.notes) ? data.notes : [];
+          if (Array.isArray(data.temasList)) temasList = data.temasList;
+          syncTemasFromNotes();
+          saveLocalBackup();
+          if (currentMode === 'pendientes') renderPendientesView();
+          renderNotes();
+          updateStats();
+          updateSyncUI('online');
+        }
+      }, () => updateSyncUI('error'));
+    }
+  </script>
 </body>
 </html>
