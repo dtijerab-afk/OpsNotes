@@ -491,7 +491,7 @@
     .punto-action-btn:hover { border-color: #0875FF; color: #0875FF; }
     .punto-action-btn.delete:hover { border-color: var(--danger); color: var(--danger); }
   </style>
-<script src="/_aistudio-iframe.js?v=1f94f900"></script></head>
+</head>
 <body class="dark-mode">
   <div id="lockScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#0754C5,#0875FF);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;">
     <div style="background:white;border-radius:20px;padding:32px 28px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
@@ -521,14 +521,11 @@
         <div class="note-count" id="noteCount">0 notas</div>
       </div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;">
+    <div style="margin-top:8px;">
       <a id="notionLinkBtn" href="https://app.notion.com/d421793e076540878625f7c2dc2e8fc3" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.15);border-radius:8px;color:white;text-decoration:none;font-size:0.75rem;font-weight:600;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.213.98l14.523-.84c.84-.046.933-.56.933-1.166V6.354c0-.606-.233-.933-.746-.887l-15.177.887c-.56.047-.746.327-.746.933zm14.337.746c.093.42 0 .84-.42.887l-.7.14v10.264c-.606.327-1.166.514-1.633.514-.746 0-.933-.234-1.492-.933l-4.577-7.186v6.952l1.446.327s0 .84-1.166.84l-3.22.187c-.093-.187 0-.653.327-.746l.84-.233V9.854l-1.166-.093c-.093-.42.14-1.026.793-1.073l3.454-.233 4.764 7.279V9.34l-1.213-.14c-.093-.514.28-.887.746-.933z"/></svg>
         <span id="notionLinkLabel">Ver en Notion</span>
       </a>
-      <button type="button" class="sync-pill" onclick="forceCloudSync()">
-        <span class="sync-dot" id="syncDot"></span>
-        <span id="syncStatusLabel">Sincronizado Cel/PC</span>
-      </button>
     </div>
   </div>
 
@@ -1435,56 +1432,250 @@
       });
     };
 
+    const DEFAULT_WHATSAPP = '+573188402905';
+    try {
+      const saved = sessionStorage.getItem('opsnotes_phone');
+      const waInput = document.getElementById('whatsappNumber');
+      if (waInput) waInput.value = saved || DEFAULT_WHATSAPP;
+    } catch (e) {}
+
+    function buildPlainText(dateStr, timeStr, storeName, managerName, meetingTopic, meetingParticipants, modeNotes, cfg) {
+      let t = cfg.icon + ' *RESUMEN — ' + cfg.label.toUpperCase() + '*\n━━━━━━━━━━━━━━━━━━\n📅 Fecha: ' + dateStr + '\n🕐 Hora: ' + timeStr + '\n';
+      if (storeName) t += '🏪 Tienda: ' + storeName + '\n';
+      if (managerName) t += '👤 Administrador: ' + managerName + '\n';
+      if (meetingTopic) t += '📌 Asunto: ' + meetingTopic + '\n';
+      if (meetingParticipants) t += '👥 Participantes: ' + meetingParticipants + '\n';
+      t += '📝 Total: ' + modeNotes.length + '\n━━━━━━━━━━━━━━━━━━\n\n';
+      cfg.categories.forEach((cat) => {
+        const items = modeNotes.filter((n) => n.category === cat.key);
+        if (items.length === 0) return;
+        t += '*' + cfg.summaryTitles[cat.key].toUpperCase() + ' (' + items.length + ')*\n';
+        items.forEach((n, i) => {
+          t += (i + 1) + '. ' + n.text + (n.dueDate ? ' (📅 ' + formatDateEs(n.dueDate) + ')' : '') + '\n';
+        });
+        t += '\n';
+      });
+      t += '━━━━━━━━━━━━━━━━━━\n_Generado con OpsNotes_';
+      summaryText = t;
+    }
+
+    function generateTaskSummary(taskNotes) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const timeStr = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+
+      const grouped = {};
+      taskNotes.forEach((n) => {
+        const temaKey = (n.tema || 'General').trim();
+        if (!grouped[temaKey]) grouped[temaKey] = [];
+        grouped[temaKey].push(n);
+      });
+      const temaKeys = Object.keys(grouped);
+
+      let html = '<div class="summary-meta"><p><strong>📅 Fecha:</strong> ' + dateStr + '</p><p><strong>🕐 Hora:</strong> ' + timeStr + '</p><p><strong>✅ Módulo:</strong> Pendientes por Áreas / Temas</p><p><strong>📂 Áreas:</strong> ' + temaKeys.length + '</p><p><strong>📝 Total Puntos:</strong> ' + taskNotes.length + '</p></div>';
+      let t = '✅ *PENDIENTES POR ÁREAS / TEMAS*\n━━━━━━━━━━━━━━━━━━\n📅 Fecha: ' + dateStr + '\n🕐 Hora: ' + timeStr + '\n📂 Áreas: ' + temaKeys.length + ' | 📝 Puntos: ' + taskNotes.length + '\n━━━━━━━━━━━━━━━━━━\n\n';
+
+      temaKeys.forEach((tema) => {
+        const items = grouped[tema];
+        html += '<div class="summary-section"><h3 class="neutral">📂 ' + escapeHtml(tema) + ' (' + items.length + ')</h3>';
+        t += '📂 *' + tema.toUpperCase() + '*\n';
+        items.forEach((n, idx) => {
+          html += '<div class="summary-item"><strong>' + (idx + 1) + '. ' + escapeHtml(n.text) + '</strong></div>';
+          t += (idx + 1) + '. ' + n.text + '\n';
+        });
+        html += '</div>';
+        t += '\n';
+      });
+
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('visible');
+      t += '━━━━━━━━━━━━━━━━━━\n_Generado con OpsNotes_';
+      summaryText = t;
+      updateWhatsAppLink();
+      window.sendToNotion();
+    }
+
     window.generateSummary = function () {
       const modeNotes = notes.filter((n) => n.mode === currentMode);
-      if (modeNotes.length === 0) { showToast('⚠️ No hay registros'); return; }
-      let html = '';
-      let t = '';
-      if (currentMode === 'pendientes') {
-        const grouped = {};
-        modeNotes.forEach((n) => {
-          const k = (n.tema || 'General').trim();
-          if (!grouped[k]) grouped[k] = [];
-          grouped[k].push(n);
-        });
-        t = '✅ *PENDIENTES POR ÁREAS / TEMAS*\n\n';
-        Object.keys(grouped).forEach((tema) => {
-          html += '<div class="summary-section"><h3 class="neutral">📂 ' + escapeHtml(tema) + '</h3>';
-          t += '📂 *' + tema.toUpperCase() + '*\n';
-          grouped[tema].forEach((n, idx) => {
-            html += '<div class="summary-item">' + (idx + 1) + '. ' + escapeHtml(n.text) + '</div>';
-            t += (idx + 1) + '. ' + n.text + '\n';
-          });
-          html += '</div>';
-          t += '\n';
-        });
-      } else {
-        const cfg = modeConfig[currentMode];
-        t = cfg.icon + ' *' + cfg.label.toUpperCase() + '*\n\n';
-        cfg.categories.forEach((cat) => {
-          const items = modeNotes.filter((n) => n.category === cat.key);
-          if (!items.length) return;
-          html += '<div class="summary-section"><h3 class="' + cat.cls + '">' + cfg.summaryTitles[cat.key] + '</h3>';
-          t += '*' + cfg.summaryTitles[cat.key] + '*\n';
-          items.forEach((n, idx) => {
-            html += '<div class="summary-item">' + escapeHtml(n.text) + '</div>';
-            t += (idx + 1) + '. ' + n.text + '\n';
-          });
-          html += '</div>';
-          t += '\n';
-        });
+      if (modeNotes.length === 0) {
+        showToast('⚠️ No hay registros en ' + modeLabels[currentMode]);
+        return;
       }
+      isDailySummary = false;
+
+      if (currentMode === 'pendientes') {
+        const filtered = activeTema ? modeNotes.filter((n) => (n.tema || 'General') === activeTema) : modeNotes;
+        generateTaskSummary(filtered.length > 0 ? filtered : modeNotes);
+        return;
+      }
+
+      const cfg = modeConfig[currentMode];
+      const storeName = currentMode === 'recorrido' ? getStoreName() : '';
+      const managerName = currentMode === 'recorrido' ? document.getElementById('managerName').value.trim() : '';
+      const meetingTopic = currentMode === 'reunion' ? document.getElementById('meetingTopic').value.trim() : '';
+      const meetingParticipants = currentMode === 'reunion' ? document.getElementById('meetingParticipants').value.trim() : '';
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const timeStr = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+
+      let html = '<div class="summary-meta"><p><strong>📅 Fecha:</strong> ' + dateStr + '</p><p><strong>🕐 Hora:</strong> ' + timeStr + '</p><p><strong>' + cfg.icon + ' Tipo:</strong> ' + cfg.label + '</p>';
+      if (storeName) html += '<p><strong>🏪 Tienda:</strong> ' + escapeHtml(storeName) + '</p>';
+      if (managerName) html += '<p><strong>👤 Administrador:</strong> ' + escapeHtml(managerName) + '</p>';
+      if (meetingTopic) html += '<p><strong>📌 Asunto:</strong> ' + escapeHtml(meetingTopic) + '</p>';
+      if (meetingParticipants) html += '<p><strong>👥 Participantes:</strong> ' + escapeHtml(meetingParticipants) + '</p>';
+      html += '<p><strong>📝 Total:</strong> ' + modeNotes.length + '</p></div>';
+
+      cfg.categories.forEach((cat) => {
+        const items = modeNotes.filter((n) => n.category === cat.key);
+        if (items.length === 0) return;
+        html += '<div class="summary-section"><h3 class="' + cat.cls + '">' + cfg.summaryTitles[cat.key] + ' (' + items.length + ')</h3>';
+        items.forEach((n) => {
+          const dateTag = n.dueDate ? ' <span style="color:var(--text-light);font-size:0.8em">(📅 ' + formatDateEs(n.dueDate) + ')</span>' : '';
+          html += '<div class="summary-item">' + escapeHtml(n.text) + dateTag + '</div>';
+        });
+        html += '</div>';
+      });
+
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('visible');
+      buildPlainText(dateStr, timeStr, storeName, managerName, meetingTopic, meetingParticipants, modeNotes, cfg);
+
+      if (currentMode === 'recorrido' && selectedAdminPhone) {
+        document.getElementById('whatsappNumber').value = '+57' + selectedAdminPhone;
+      }
+      updateWhatsAppLink();
+
+      if (currentMode === 'reunion' || currentMode === 'recorrido') {
+        window.sendToNotion();
+      }
+    };
+
+    window.generateDailySummary = function () {
+      if (notes.length === 0) {
+        showToast('⚠️ No hay registros hoy');
+        return;
+      }
+      isDailySummary = true;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const timeStr = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+
+      let html = '<div class="summary-meta"><p><strong>📅 Agenda del día:</strong> ' + dateStr + '</p><p><strong>🕐 Generado:</strong> ' + timeStr + '</p><p><strong>📝 Total registros:</strong> ' + notes.length + '</p></div>';
+      let t = '📅 *AGENDA DEL DÍA*\n━━━━━━━━━━━━━━━━━━\n' + dateStr + '\n━━━━━━━━━━━━━━━━━━\n\n';
+
+      ['recorrido', 'reunion', 'pendientes'].forEach((modeKey) => {
+        const modeNotes = notes.filter((n) => n.mode === modeKey);
+        if (modeNotes.length === 0) return;
+        const cfg = modeConfig[modeKey];
+        html += '<div class="summary-section"><h3 class="neutral">' + cfg.icon + ' ' + cfg.label + ' (' + modeNotes.length + ')</h3>';
+        t += cfg.icon + ' *' + cfg.label.toUpperCase() + '*\n';
+
+        if (cfg.isTaskMode) {
+          const grouped = {};
+          modeNotes.forEach((n) => {
+            const k = (n.tema || 'General').trim();
+            if (!grouped[k]) grouped[k] = [];
+            grouped[k].push(n);
+          });
+          Object.keys(grouped).forEach((tema) => {
+            html += '<p style="font-size:0.75rem;font-weight:700;margin:8px 0 4px;color:var(--primary);text-transform:uppercase">📂 ' + escapeHtml(tema) + '</p>';
+            t += '📂 *' + tema + '*\n';
+            grouped[tema].forEach((n) => {
+              html += '<div class="summary-item"><strong>• ' + escapeHtml(n.text) + '</strong></div>';
+              t += '  • ' + n.text + '\n';
+            });
+          });
+        } else {
+          cfg.categories.forEach((cat) => {
+            const items = modeNotes.filter((n) => n.category === cat.key);
+            if (items.length === 0) return;
+            html += '<p style="font-size:0.72rem;font-weight:700;margin:8px 0 4px;color:var(--text-light);text-transform:uppercase">' + escapeHtml(cat.label) + '</p>';
+            items.forEach((n) => {
+              const dateTag = n.dueDate ? ' (📅 ' + formatDateEs(n.dueDate) + ')' : '';
+              html += '<div class="summary-item">' + escapeHtml(n.text) + dateTag + '</div>';
+              t += '• [' + cat.label + '] ' + n.text + dateTag + '\n';
+            });
+          });
+        }
+        html += '</div>';
+        t += '\n';
+      });
+      t += '━━━━━━━━━━━━━━━━━━\n_Generado con OpsNotes_';
+
       document.getElementById('modalBody').innerHTML = html;
       document.getElementById('modalOverlay').classList.add('visible');
       summaryText = t;
       updateWhatsAppLink();
+      window.sendToNotion();
     };
 
-    window.generateDailySummary = function () { window.generateSummary(); };
+    const GAS_NOTION_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwsuB8TtM1bzCrReG9WZ1BLW39a4RS8FFD52sq2JH6hzQUhkgkFmkmp9xR5nWXTapkpsA/exec';
+
+    window.sendToNotion = async function () {
+      if (!summaryText) return;
+      const btn = document.getElementById('notionBtn');
+      if (!btn) return;
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Enviando…';
+
+      if (!isDailySummary && currentMode === 'pendientes') {
+        const allTasks = notes
+          .filter((n) => n.mode === 'pendientes')
+          .map((n) => {
+            const tema = (n.tema || 'General').trim();
+            return {
+              text: '[' + tema + '] ' + n.text,
+              tema: tema,
+              dueDate: n.dueDate || '',
+              dueTime: n.dueTime || '',
+              responsible: n.responsible || '',
+              description: '',
+              observations: '',
+              store: n.store || '',
+              completed: !!n.completed,
+            };
+          });
+        const dateISO = new Date().toISOString().split('T')[0];
+        const params = new URLSearchParams({ dateISO: dateISO, tasks: JSON.stringify(allTasks) });
+        try {
+          const response = await fetch(GAS_NOTION_BRIDGE_URL + '?' + params.toString());
+          const data = await response.json();
+          if (data.ok && data.laboral) {
+            showToast('✅ ' + data.laboral.count + ' punto(s) → Cosas por hacer');
+          }
+        } catch (err) {
+          console.error(err);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalHTML;
+        }
+        return;
+      }
+
+      const now = new Date();
+      const dateISO = now.toISOString().split('T')[0];
+      const dateLabel = now.toLocaleDateString('es', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      let tipo = isDailySummary ? 'Agenda Diaria' : modeConfig[currentMode].notionTipo;
+      let storeName = currentMode === 'recorrido' ? getStoreName() : '';
+      let pageTitle = isDailySummary ? 'Agenda del día — ' + dateLabel : [modeConfig[currentMode].label, storeName, dateLabel].filter(Boolean).join(' — ');
+
+      try {
+        const params = new URLSearchParams({ title: pageTitle, dateISO: dateISO, tipo: tipo, tienda: storeName, content: summaryText });
+        const response = await fetch(GAS_NOTION_BRIDGE_URL + '?' + params.toString());
+        const data = await response.json();
+        if (data.ok) showToast('✅ Enviado a Notion — OpsNotes Registros');
+      } catch (err) {
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    };
+
     window.copySummary = function () { navigator.clipboard?.writeText(summaryText); showToast('📋 ¡Copiado!'); };
     window.shareEmail = function () { window.location.href = 'mailto:?subject=Resumen OpsNotes&body=' + encodeURIComponent(summaryText); };
     window.shareNative = function () { navigator.share?.({ title: 'OpsNotes', text: summaryText }); };
-    window.sendToNotion = function () { showToast('✅ Enviando a Notion...'); };
 
     window.toggleDarkMode = function () {
       document.body.classList.toggle('dark-mode');
