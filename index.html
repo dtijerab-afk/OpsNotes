@@ -493,6 +493,63 @@
     }
     .punto-action-btn:hover { border-color: #0875FF; color: #0875FF; }
     .punto-action-btn.delete:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* OPTIMIZACIÓN COMPACTA PARA CELULAR (MENOS MARGEN ANCHO Y ALTO PARA VER MÁS EN PANTALLA) */
+    @media (max-width: 600px) {
+      body { padding-bottom: 66px; }
+      .header { padding: 10px 12px; }
+      .header h1 { font-size: 1.05rem; gap: 6px; }
+      .header-subtitle { font-size: 0.68rem; margin-top: 1px; }
+      .dark-toggle { width: 30px; height: 30px; font-size: 0.95rem; border-radius: 8px; }
+      .note-count { padding: 3px 9px; font-size: 0.72rem; }
+      .container { padding: 8px 6px; }
+      .mode-selector { gap: 6px; margin-bottom: 8px; }
+      .mode-btn { padding: 8px 4px; font-size: 0.7rem; border-radius: 10px; }
+      .mode-btn svg { width: 20px; height: 20px; margin-bottom: 3px; }
+      .store-info { padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; }
+      .store-select { padding: 9px 34px 9px 10px; font-size: 0.88rem; }
+      .input-section { padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; top: 62px; }
+      .stats-row { gap: 6px; margin-bottom: 8px; }
+      .stat-card { padding: 8px 6px; border-radius: 8px; }
+      .stat-number { font-size: 1.2rem; }
+      .note-card { padding: 10px 12px; border-radius: 10px; }
+      .pendientes-view-card { padding: 12px 10px; gap: 10px; border-radius: 12px; margin-bottom: 12px; }
+      .pendientes-top-header { padding-bottom: 8px; }
+      .pendientes-top-title { font-size: 1.1rem; }
+      .pendientes-top-subtitle { font-size: 0.76rem; margin-top: 2px; }
+      .areas-section-title { font-size: 0.94rem; }
+      .areas-section-subtitle { font-size: 0.75rem; margin-top: 1px; margin-bottom: 8px; }
+      .areas-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .area-card { padding: 10px; min-height: 86px; border-radius: 10px; }
+      .area-card-top { margin-bottom: 6px; }
+      .area-folder-icon { width: 28px; height: 28px; border-radius: 7px; }
+      .area-card-name { font-size: 0.88rem; margin-bottom: 2px; }
+      .area-card-bottom { margin-top: 4px; padding-top: 5px; }
+      .area-card-count { font-size: 0.72rem; }
+      .area-enter-indicator { font-size: 0.72rem; }
+      .create-area-pill-row { flex-direction: row; gap: 6px; margin-top: 10px; }
+      .create-area-pill-input { padding: 9px 10px; font-size: 0.84rem; border-radius: 9px; }
+      .create-area-pill-btn { padding: 9px 12px; font-size: 0.82rem; border-radius: 9px; }
+      .back-to-areas-btn { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; gap: 5px; }
+      .active-area-header { padding-bottom: 8px; gap: 8px; }
+      .active-area-header-left { gap: 8px; }
+      .active-area-folder-badge { width: 34px; height: 34px; border-radius: 8px; }
+      .active-area-title { font-size: 1.05rem; }
+      .active-area-subtitle { font-size: 0.72rem; }
+      .puntos-count-badge { font-size: 0.72rem; padding: 4px 9px; }
+      .workspace-composer { padding: 10px; border-radius: 10px; }
+      .workspace-composer-label { font-size: 0.82rem; margin-bottom: 6px; }
+      .workspace-textarea { padding: 9px 10px; min-height: 62px; font-size: 0.88rem; border-radius: 9px; }
+      .add-punto-btn { height: 38px; margin-top: 8px; font-size: 0.84rem; border-radius: 9px; }
+      .puntos-list-header { margin-bottom: 6px; }
+      .puntos-list-title { font-size: 0.9rem; }
+      .punto-card { padding: 9px 11px; gap: 6px; border-radius: 10px; }
+      .punto-number-badge { min-width: 22px; height: 22px; padding: 0 6px; font-size: 0.72rem; border-radius: 6px; }
+      .punto-action-btn { padding: 3px 8px; font-size: 0.71rem; border-radius: 6px; }
+      .punto-main-text { font-size: 0.88rem; line-height: 1.4; }
+      .bottom-bar { padding: 8px 10px; gap: 6px; }
+      .bottom-bar .btn { padding: 10px 6px; font-size: 0.78rem; border-radius: 9px; }
+    }
   </style>
 </head>
 <body class="dark-mode">
