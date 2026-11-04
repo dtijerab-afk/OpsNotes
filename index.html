@@ -443,23 +443,26 @@
     .puntos-list-title { font-size: 1.02rem; font-weight: 800; color: var(--text); }
     .punto-card {
       background: var(--card-secondary);
-      border-radius: 14px;
-      padding: 14px 16px;
+      border-radius: 10px;
+      padding: 9px 12px;
       border: 1.5px solid var(--border);
       border-left: 4px solid #0875FF;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      transition: all 0.2s;
     }
-    .punto-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .punto-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .punto-number-badge {
-      min-width: 28px;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 8px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
       background: #0875FF;
       color: #FFFFFF;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -467,88 +470,123 @@
       flex-shrink: 0;
     }
     .punto-main-text {
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 500;
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.4;
       white-space: pre-wrap;
       word-break: normal;
       overflow-wrap: break-word;
-      width: 100%;
+      flex: 1;
+      min-width: 0;
     }
-    .punto-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .punto-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .punto-action-btn {
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 8px;
-      padding: 5px 10px;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
       cursor: pointer;
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 0.78rem;
       font-family: inherit;
     }
     .punto-action-btn:hover { border-color: #0875FF; color: #0875FF; }
     .punto-action-btn.delete:hover { border-color: var(--danger); color: var(--danger); }
 
-    /* OPTIMIZACIÓN COMPACTA PARA CELULAR (MENOS MARGEN ANCHO Y ALTO PARA VER MÁS EN PANTALLA) */
+    /* OPTIMIZACIÓN ULTRA-DELGADA PARA CELULAR (BLOQUES HORIZONTALES DELGADOS PARA VER MÁS EN PANTALLA) */
     @media (max-width: 600px) {
-      body { padding-bottom: 66px; }
-      .header { padding: 10px 12px; }
-      .header h1 { font-size: 1.05rem; gap: 6px; }
-      .header-subtitle { font-size: 0.68rem; margin-top: 1px; }
-      .dark-toggle { width: 30px; height: 30px; font-size: 0.95rem; border-radius: 8px; }
-      .note-count { padding: 3px 9px; font-size: 0.72rem; }
-      .container { padding: 8px 6px; }
-      .mode-selector { gap: 6px; margin-bottom: 8px; }
-      .mode-btn { padding: 8px 4px; font-size: 0.7rem; border-radius: 10px; }
-      .mode-btn svg { width: 20px; height: 20px; margin-bottom: 3px; }
-      .store-info { padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; }
-      .store-select { padding: 9px 34px 9px 10px; font-size: 0.88rem; }
-      .input-section { padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; top: 62px; }
-      .stats-row { gap: 6px; margin-bottom: 8px; }
-      .stat-card { padding: 8px 6px; border-radius: 8px; }
-      .stat-number { font-size: 1.2rem; }
-      .note-card { padding: 10px 12px; border-radius: 10px; }
-      .pendientes-view-card { padding: 12px 10px; gap: 10px; border-radius: 12px; margin-bottom: 12px; }
-      .pendientes-top-header { padding-bottom: 8px; }
-      .pendientes-top-title { font-size: 1.1rem; }
-      .pendientes-top-subtitle { font-size: 0.76rem; margin-top: 2px; }
-      .areas-section-title { font-size: 0.94rem; }
-      .areas-section-subtitle { font-size: 0.75rem; margin-top: 1px; margin-bottom: 8px; }
-      .areas-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .area-card { padding: 10px; min-height: 86px; border-radius: 10px; }
-      .area-card-top { margin-bottom: 6px; }
-      .area-folder-icon { width: 28px; height: 28px; border-radius: 7px; }
-      .area-card-name { font-size: 0.88rem; margin-bottom: 2px; }
-      .area-card-bottom { margin-top: 4px; padding-top: 5px; }
-      .area-card-count { font-size: 0.72rem; }
-      .area-enter-indicator { font-size: 0.72rem; }
-      .create-area-pill-row { flex-direction: row; gap: 6px; margin-top: 10px; }
-      .create-area-pill-input { padding: 9px 10px; font-size: 0.84rem; border-radius: 9px; }
-      .create-area-pill-btn { padding: 9px 12px; font-size: 0.82rem; border-radius: 9px; }
-      .back-to-areas-btn { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; gap: 5px; }
-      .active-area-header { padding-bottom: 8px; gap: 8px; }
-      .active-area-header-left { gap: 8px; }
-      .active-area-folder-badge { width: 34px; height: 34px; border-radius: 8px; }
-      .active-area-title { font-size: 1.05rem; }
-      .active-area-subtitle { font-size: 0.72rem; }
-      .puntos-count-badge { font-size: 0.72rem; padding: 4px 9px; }
-      .workspace-composer { padding: 10px; border-radius: 10px; }
-      .workspace-composer-label { font-size: 0.82rem; margin-bottom: 6px; }
-      .workspace-textarea { padding: 9px 10px; min-height: 62px; font-size: 0.88rem; border-radius: 9px; }
-      .add-punto-btn { height: 38px; margin-top: 8px; font-size: 0.84rem; border-radius: 9px; }
-      .puntos-list-header { margin-bottom: 6px; }
-      .puntos-list-title { font-size: 0.9rem; }
-      .punto-card { padding: 9px 11px; gap: 6px; border-radius: 10px; }
-      .punto-number-badge { min-width: 22px; height: 22px; padding: 0 6px; font-size: 0.72rem; border-radius: 6px; }
-      .punto-action-btn { padding: 3px 8px; font-size: 0.71rem; border-radius: 6px; }
-      .punto-main-text { font-size: 0.88rem; line-height: 1.4; }
-      .bottom-bar { padding: 8px 10px; gap: 6px; }
-      .bottom-bar .btn { padding: 10px 6px; font-size: 0.78rem; border-radius: 9px; }
+      body { padding-bottom: 52px; }
+      .header { padding: 6px 10px; }
+      .header h1 { font-size: 0.95rem; gap: 5px; }
+      .header h1 svg { width: 18px; height: 18px; }
+      .header-subtitle { display: none; }
+      .dark-toggle { width: 26px; height: 26px; font-size: 0.85rem; border-radius: 6px; }
+      .note-count { padding: 2px 8px; font-size: 0.68rem; }
+      #notionLinkBtn { padding: 3px 8px !important; font-size: 0.68rem !important; border-radius: 6px !important; }
+      .container { padding: 6px 6px; }
+      .mode-selector { gap: 5px; margin-bottom: 6px; }
+      .mode-btn {
+        padding: 6px 4px;
+        font-size: 0.68rem;
+        border-radius: 8px;
+        border-width: 1.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+      .mode-btn svg {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        flex-shrink: 0;
+      }
+      .store-info { padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; }
+      .store-info label { font-size: 0.68rem; margin-bottom: 4px; }
+      .select-wrapper { margin-bottom: 6px; }
+      .store-select { padding: 6px 28px 6px 8px; font-size: 0.82rem; border-radius: 7px; border-width: 1.5px; }
+      .store-info input[type="text"], .custom-store-input { padding: 6px 8px; font-size: 0.82rem; border-radius: 7px; border-width: 1.5px; }
+      .input-section { padding: 8px 10px; margin-bottom: 8px; border-radius: 10px; top: 52px; }
+      .sentiment-row { gap: 5px; margin-bottom: 6px; }
+      .sentiment-btn { padding: 5px 6px; font-size: 0.68rem; border-radius: 6px; border-width: 1.5px; }
+      .text-input { padding: 7px 10px; min-height: 36px; font-size: 0.84rem; border-radius: 8px; }
+      .voice-btn, .add-btn { width: 36px; height: 36px; border-radius: 8px; }
+      .stats-row { gap: 5px; margin-bottom: 6px; }
+      .stat-card { padding: 5px 4px; border-radius: 7px; }
+      .stat-number { font-size: 1rem; }
+      .stat-label { font-size: 0.58rem; }
+      .notes-list { gap: 6px; margin-bottom: 10px; }
+      .note-card { padding: 7px 10px; border-radius: 8px; }
+      .note-header { margin-bottom: 3px; }
+      .note-text { font-size: 0.84rem; line-height: 1.35; }
+      .pendientes-view-card { padding: 8px; gap: 8px; border-radius: 10px; margin-bottom: 10px; }
+      .pendientes-top-header { padding-bottom: 5px; }
+      .pendientes-top-title { font-size: 0.98rem; }
+      .pendientes-top-subtitle { font-size: 0.7rem; margin-top: 1px; }
+      .areas-section-title { font-size: 0.86rem; }
+      .areas-section-subtitle { font-size: 0.68rem; margin-top: 0; margin-bottom: 6px; }
+      .areas-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .area-card { padding: 7px 9px; min-height: 58px; border-radius: 8px; }
+      .area-card-top { margin-bottom: 3px; }
+      .area-folder-icon { width: 22px; height: 22px; border-radius: 6px; }
+      .area-folder-icon svg { width: 14px; height: 14px; }
+      .area-card-name { font-size: 0.82rem; margin-bottom: 0; }
+      .area-card-bottom { margin-top: 3px; padding-top: 3px; }
+      .area-card-count { font-size: 0.68rem; }
+      .area-enter-indicator { font-size: 0.68rem; }
+      .create-area-pill-row { flex-direction: row; gap: 5px; margin-top: 6px; }
+      .create-area-pill-input { padding: 6px 9px; font-size: 0.78rem; border-radius: 7px; }
+      .create-area-pill-btn { padding: 6px 10px; font-size: 0.76rem; border-radius: 7px; }
+      .back-to-areas-btn { padding: 4px 8px; font-size: 0.72rem; border-radius: 6px; gap: 4px; }
+      .active-area-header { padding-bottom: 5px; gap: 6px; }
+      .active-area-header-left { gap: 6px; }
+      .active-area-folder-badge { width: 26px; height: 26px; border-radius: 6px; }
+      .active-area-folder-badge svg { width: 15px; height: 15px; }
+      .active-area-title { font-size: 0.94rem; }
+      .active-area-subtitle { display: none; }
+      .puntos-count-badge { font-size: 0.68rem; padding: 2px 7px; }
+      .workspace-composer { padding: 7px 8px; border-radius: 8px; }
+      .workspace-composer-label { font-size: 0.74rem; margin-bottom: 4px; }
+      .workspace-textarea { padding: 6px 8px; min-height: 44px; font-size: 0.82rem; line-height: 1.35; border-radius: 7px; }
+      .add-punto-btn { height: 30px; margin-top: 5px; font-size: 0.78rem; border-radius: 7px; gap: 5px; }
+      .add-punto-btn svg { width: 15px; height: 15px; }
+      .puntos-list-header { margin-bottom: 4px; }
+      .puntos-list-title { font-size: 0.82rem; }
+      #areaNotesList { gap: 5px !important; }
+      .punto-card { padding: 6px 8px; border-radius: 7px; border-left-width: 3px; }
+      .punto-card-row { gap: 6px; }
+      .punto-number-badge { min-width: 20px; height: 20px; padding: 0 5px; font-size: 0.68rem; border-radius: 5px; }
+      .punto-action-btn { width: 24px; height: 24px; font-size: 0.7rem; border-radius: 5px; }
+      .punto-main-text { font-size: 0.83rem; line-height: 1.32; }
+      .bottom-bar { padding: 5px 8px; gap: 5px; }
+      .bottom-bar .btn { padding: 7px 6px; font-size: 0.74rem; border-radius: 7px; gap: 4px; }
     }
   </style>
 </head>
@@ -702,7 +740,7 @@
           <button type="button" id="cancelEditTaskBtn" onclick="cancelEditTask()" style="display:none;background:var(--card);border:1px solid var(--border);padding:4px 10px;border-radius:6px;font-size:0.74rem;font-weight:700;color:var(--text);cursor:pointer;">Cancelar edición</button>
         </div>
         <div style="display:flex;gap:8px;align-items:flex-start;">
-          <textarea class="workspace-textarea" id="taskName" placeholder="Escribe libremente asuntos, observaciones, ideas, recordatorios o cualquier información para esta área..." rows="3" style="flex:1;"></textarea>
+          <textarea class="workspace-textarea" id="taskName" placeholder="Escribe un punto, observación o asunto para esta área..." rows="2" style="flex:1;"></textarea>
           <button type="button" class="voice-btn" id="taskPointVoiceBtn" onclick="toggleTaskVoice('point')" title="Dictar por voz">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
               <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
@@ -1158,14 +1196,14 @@
         const obs = n.observations || n.description || '';
         const fullContent = obs ? n.text + '\n' + obs : n.text;
         return '<div class="punto-card">' +
-          '<div class="punto-card-top">' +
+          '<div class="punto-card-row">' +
           '<span class="punto-number-badge">' + itemNum + '</span>' +
-          '<div class="punto-actions">' +
-          '<button type="button" class="punto-action-btn" onclick="editTask(' + n.id + ')">✏️ Editar</button>' +
-          '<button type="button" class="punto-action-btn delete" onclick="deleteNote(' + n.id + ')">🗑️</button>' +
-          '</div>' +
-          '</div>' +
           '<div class="punto-main-text">' + escapeHtml(fullContent) + '</div>' +
+          '<div class="punto-actions">' +
+          '<button type="button" class="punto-action-btn" onclick="editTask(' + n.id + ')" title="Editar">✏️</button>' +
+          '<button type="button" class="punto-action-btn delete" onclick="deleteNote(' + n.id + ')" title="Eliminar">🗑️</button>' +
+          '</div>' +
+          '</div>' +
           '</div>';
       }).join('');
     }
