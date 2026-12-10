@@ -719,6 +719,939 @@
       .gtasks-btn { height: 27px; padding: 0 8px; font-size: 0.7rem; }
       .gsi-material-button { height: 32px; padding: 0 10px; font-size: 12px; }
     }
+
+/* =====================================================================
+   MI AGENDA EJECUTIVA — DISEÑO INSPIRADO EN EL MODELO DEL USUARIO
+   ===================================================================== */
+.agenda-shell {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.agenda-shell.visible {
+    display: flex;
+}
+
+/* Subheader con flecha de retorno y navegación rápida */
+.agenda-subnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(135deg, #0b2d6b 0%, #154ca8 100%);
+    color: #ffffff;
+    padding: 10px 12px;
+    border-radius: 13px;
+    box-shadow: 0 4px 12px rgba(11, 45, 107, 0.22);
+}
+.agenda-subnav-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.agenda-back-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.agenda-back-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+.agenda-subnav-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+.agenda-subnav-sub {
+    font-size: 0.72rem;
+    opacity: 0.84;
+}
+.agenda-quick-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+}
+.agenda-quick-strip::-webkit-scrollbar {
+    display: none;
+}
+.agenda-quick-tab {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-light);
+    font-size: 0.76rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+.agenda-quick-tab.active {
+    background: #1557d0;
+    border-color: #1557d0;
+    color: #ffffff;
+}
+
+/* HERO INICIO (Pantalla 1 del modelo) */
+.agenda-hero {
+    background: linear-gradient(155deg, #0a2559 0%, #154ca8 55%, #1e62d0 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 16px 14px 14px;
+    box-shadow: 0 8px 20px rgba(10, 37, 89, 0.26);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.agenda-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.agenda-hero-id {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.agenda-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+.agenda-hero-brand {
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+.agenda-hero-date {
+    font-size: 0.78rem;
+    opacity: 0.88;
+    margin-top: 2px;
+    text-transform: capitalize;
+}
+.agenda-hero-quote {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 0.78rem;
+    line-height: 1.38;
+    text-align: center;
+    font-style: italic;
+}
+.agenda-hero-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 6px;
+    padding-top: 2px;
+    font-variant-numeric: tabular-nums;
+}
+.agenda-hero-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+}
+.agenda-hero-stat strong {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+.agenda-hero-stat span {
+    font-size: 0.66rem;
+    opacity: 0.84;
+}
+
+/* GRID 2x3 DE MÓDULOS (Pantalla 1 del modelo) */
+.agenda-hub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.agenda-hub-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    font-family: inherit;
+    transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+}
+.agenda-hub-card:hover {
+    border-color: var(--primary);
+}
+.agenda-hub-card:active {
+    transform: scale(0.98);
+}
+.agenda-hub-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(21, 87, 208, 0.1);
+    color: #1557d0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+body.dark-mode .agenda-hub-icon {
+    background: rgba(8, 117, 255, 0.2);
+    color: #60a5fa;
+}
+.agenda-hub-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+}
+.agenda-hub-sub {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    line-height: 1.25;
+}
+.agenda-hub-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* MI DÍA — STRIP DE SEMANA (Pantalla 2 del modelo) */
+.agenda-week-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 7px 6px;
+}
+.agenda-week-nav {
+    width: 26px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 7px;
+    flex-shrink: 0;
+}
+.agenda-week-nav:hover {
+    background: var(--card-secondary);
+    color: var(--text);
+}
+.agenda-week-days {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+.agenda-day-pill {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    border-radius: 9px;
+    padding: 5px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    position: relative;
+}
+.agenda-day-pill .dow {
+    font-size: 0.64rem;
+    color: var(--text-light);
+    font-weight: 600;
+}
+.agenda-day-pill .dom {
+    font-size: 0.86rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.agenda-day-pill .day-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--primary);
+    opacity: 0;
+}
+.agenda-day-pill.has-tasks .day-dot {
+    opacity: 1;
+}
+.agenda-day-pill.is-today {
+    border-color: rgba(8, 117, 255, 0.45);
+}
+.agenda-day-pill.active {
+    background: #1557d0;
+    border-color: #1557d0;
+    color: #ffffff;
+}
+.agenda-day-pill.active .dow {
+    color: rgba(255, 255, 255, 0.86);
+}
+.agenda-day-pill.active .day-dot {
+    background: #ffffff;
+}
+
+/* SEGMENTED TABS (Hoy / Pendientes / Finalizadas y 7:00 / 12:00 / 4:00) */
+.agenda-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+}
+.agenda-seg.two-col {
+    grid-template-columns: 1fr 1fr;
+}
+.agenda-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: all 0.15s;
+}
+.agenda-seg-btn.row-btn {
+    flex-direction: row;
+    padding: 7px 6px;
+}
+.agenda-seg-btn.active {
+    background: #1557d0;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(21, 87, 208, 0.28);
+}
+
+/* TARJETAS DE TAREA CON BANDA IZQUIERDA DE COLOR (Pantalla 2 del modelo) */
+.agenda-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 2px 0;
+}
+.agenda-section-heading h3 {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--text);
+}
+.agenda-task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.agenda-task-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid #2563eb;
+    border-radius: 12px;
+    padding: 11px 10px 11px 12px;
+    box-shadow: var(--shadow);
+}
+.agenda-task-card.prio-high {
+    border-left-color: #ef4444;
+}
+.agenda-task-card.prio-medium {
+    border-left-color: #eab308;
+}
+.agenda-task-card.prio-normal {
+    border-left-color: #2563eb;
+}
+.agenda-task-card.status-done {
+    border-left-color: #16a34a;
+    opacity: 0.72;
+}
+.agenda-task-card.status-progress {
+    border-left-color: #f59e0b;
+}
+.agenda-task-main {
+    flex: 1;
+    min-width: 0;
+}
+.agenda-task-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.32;
+    word-break: break-word;
+}
+.agenda-task-card.status-done .agenda-task-title {
+    text-decoration: line-through;
+    color: var(--text-light);
+}
+.agenda-task-sub {
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.73rem;
+    color: var(--text-light);
+    font-variant-numeric: tabular-nums;
+}
+.agenda-tag-progress {
+    color: #d97706;
+    font-weight: 700;
+}
+body.dark-mode .agenda-tag-progress {
+    color: #fbbf24;
+}
+.agenda-tag-resched {
+    color: #ef4444;
+    font-weight: 700;
+}
+.agenda-kebab-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.agenda-kebab-btn:hover {
+    background: var(--card-secondary);
+    color: var(--text);
+}
+
+/* BOTÓN PRINCIPAL AZUL (+ Nueva Tarea / + Nuevo Apunte / Confirmar) */
+.agenda-cta-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+.agenda-primary-btn {
+    background: #1557d0;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(21, 87, 208, 0.28);
+}
+.agenda-primary-btn:hover {
+    background: #1046aa;
+}
+.agenda-primary-btn.full {
+    width: 100%;
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+
+/* COMPOSITOR INLINE EXPANDIBLE DE NUEVA TAREA / APUNTE / PROYECTO / RECORDATORIO */
+.agenda-form-card {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--card);
+    border: 1.5px solid var(--primary);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+}
+.agenda-form-card.visible {
+    display: flex;
+}
+.agenda-form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+.agenda-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+.agenda-input,
+.agenda-select-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card-secondary);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-family: inherit;
+}
+.agenda-input:focus,
+.agenda-select-input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* RESUMEN DEL DÍA — TARJETAS DE COLORES (Pantallas 3 y 7 del modelo) */
+.agenda-brief-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow);
+}
+.agenda-brief-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--text);
+}
+.agenda-brief-sub {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    margin-top: 2px;
+}
+.agenda-tone-box {
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.agenda-tone-box.green {
+    background: #dcfce7;
+    color: #14532d;
+}
+.agenda-tone-box.rose {
+    background: #fee2e2;
+    color: #7f1d1d;
+}
+.agenda-tone-box.blue {
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+.agenda-tone-box.amber {
+    background: #fef3c7;
+    color: #78350f;
+}
+body.dark-mode .agenda-tone-box.green {
+    background: rgba(22, 163, 74, 0.16);
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    color: #dcfce7;
+}
+body.dark-mode .agenda-tone-box.rose {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.25);
+    color: #fee2e2;
+}
+body.dark-mode .agenda-tone-box.blue {
+    background: rgba(37, 99, 235, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.25);
+    color: #dbeafe;
+}
+body.dark-mode .agenda-tone-box.amber {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    color: #fef3c7;
+}
+.agenda-tone-heading {
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.agenda-tone-list {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+.agenda-tone-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+/* MIS APUNTES — CARPETAS DE COLORES (Pantalla 5 del modelo) */
+.agenda-folder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.agenda-folder-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    transition: border-color 0.15s;
+}
+.agenda-folder-row:hover {
+    border-color: var(--primary);
+}
+.agenda-folder-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.agenda-folder-icon {
+    width: 28px;
+    height: 24px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.9rem;
+}
+.agenda-folder-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.agenda-folder-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-light);
+    font-variant-numeric: tabular-nums;
+}
+
+/* RECORDATORIOS — SWITCHES VERDES iOS (Pantalla 6 del modelo) */
+.agenda-rem-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+}
+.agenda-rem-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.agenda-rem-bell {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.14);
+    color: #d97706;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+body.dark-mode .agenda-rem-bell {
+    color: #fbbf24;
+}
+.agenda-rem-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+}
+.agenda-rem-sub {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    margin-top: 2px;
+}
+.agenda-switch {
+    position: relative;
+    width: 44px;
+    height: 25px;
+    border-radius: 999px;
+    border: none;
+    background: #94a3b8;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.18s;
+}
+.agenda-switch.on {
+    background: #22c55e;
+}
+.agenda-switch::after {
+    content: '';
+    position: absolute;
+    top: 2.5px;
+    left: 2.5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.18s;
+}
+.agenda-switch.on::after {
+    transform: translateX(19px);
+}
+
+/* PROYECTOS — BARRA DE AVANCE */
+.agenda-proj-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.agenda-proj-bar-bg {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--card-secondary);
+    overflow: hidden;
+}
+.agenda-proj-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1557d0, #22c55e);
+    border-radius: 999px;
+}
+
+/* MODAL "TAREA NO REALIZADA" (Pantalla 4 del modelo) */
+.agenda-action-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.agenda-action-option.selected {
+    border-color: #1557d0;
+    background: rgba(21, 87, 208, 0.08);
+}
+body.dark-mode .agenda-action-option.selected {
+    background: rgba(8, 117, 255, 0.18);
+    border-color: #3b82f6;
+}
+.agenda-radio-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.agenda-action-option.selected .agenda-radio-dot {
+    border-color: #1557d0;
+}
+.agenda-action-option.selected .agenda-radio-dot::after {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #1557d0;
+}
+
+@media (max-width: 600px) {
+    .agenda-shell {
+        gap: 7px;
+    }
+    .agenda-hero {
+        padding: 12px 11px;
+        border-radius: 13px;
+        gap: 7px;
+    }
+    .agenda-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.85rem;
+    }
+    .agenda-hero-brand {
+        font-size: 0.94rem;
+    }
+    .agenda-hero-date {
+        font-size: 0.7rem;
+    }
+    .agenda-hero-quote {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+    }
+    .agenda-hub-grid {
+        gap: 7px;
+    }
+    .agenda-hub-card {
+        padding: 11px 8px;
+        border-radius: 11px;
+        gap: 4px;
+    }
+    .agenda-hub-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+    }
+    .agenda-hub-title {
+        font-size: 0.8rem;
+    }
+    .agenda-hub-sub {
+        font-size: 0.66rem;
+    }
+    .agenda-subnav {
+        padding: 7px 10px;
+        border-radius: 10px;
+    }
+    .agenda-subnav-title {
+        font-size: 0.86rem;
+    }
+    .agenda-quick-tab {
+        height: 26px;
+        padding: 0 9px;
+        font-size: 0.7rem;
+    }
+    .agenda-week-strip {
+        padding: 5px 4px;
+        border-radius: 10px;
+    }
+    .agenda-day-pill {
+        padding: 4px 1px;
+        border-radius: 7px;
+    }
+    .agenda-day-pill .dow {
+        font-size: 0.58rem;
+    }
+    .agenda-day-pill .dom {
+        font-size: 0.78rem;
+    }
+    .agenda-seg {
+        padding: 3px;
+        border-radius: 10px;
+    }
+    .agenda-seg-btn {
+        font-size: 0.72rem;
+        padding: 6px 4px;
+    }
+    .agenda-task-card {
+        padding: 8px 8px 8px 10px;
+        border-radius: 10px;
+        gap: 8px;
+    }
+    .agenda-task-title {
+        font-size: 0.82rem;
+    }
+    .agenda-task-sub {
+        font-size: 0.68rem;
+    }
+    .agenda-folder-row,
+    .agenda-rem-card {
+        padding: 8px 10px;
+        border-radius: 10px;
+    }
+    .agenda-primary-btn {
+        padding: 8px 14px;
+        font-size: 0.78rem;
+    }
+    .agenda-brief-card {
+        padding: 10px;
+        gap: 8px;
+    }
+    .agenda-tone-box {
+        padding: 8px 10px;
+    }
+}
+
+
+
   </style>
 </head>
 <body class="dark-mode">
@@ -769,10 +1702,12 @@
       </button>
       <button class="mode-btn" data-mode="pendientes" onclick="setMode('pendientes')">
         <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-          <path d="M9 11l3 3L22 4" />
-          <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
         </svg>
-        Pendientes
+        Mi Agenda
       </button>
     </div>
 
@@ -803,49 +1738,18 @@
       </div>
     </div>
 
-    <!-- MÓDULO DE PENDIENTES V2 — TABLERO ÁGIL POR ÁREAS Y CHECKLIST -->
-    <div class="pend-v2" id="pendientesV2View">
-      <div class="pend-summary-bar">
-        <div class="pend-metrics" id="pendMetricsText">
-          <span><strong>0</strong> pendientes</span>
-        </div>
-        <div class="pend-top-actions">
-          <button type="button" class="pend-subtle-btn" onclick="togglePendSearch()" title="Buscar pendientes">
-            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <span>Buscar</span>
-          </button>
-          <button type="button" class="pend-subtle-btn primary" onclick="toggleNewAreaDrawer()">
-            <span>+ Área</span>
-          </button>
-        </div>
-      </div>
+    <!-- MÓDULO MI AGENDA EJECUTIVA -->
+    <div class="agenda-shell" id="pendientesV2View">
+      <div id="agendaDynamicView" style="display:flex;flex-direction:column;gap:10px;"></div>
 
-      <div class="gtasks-bar" id="gtasksBar"></div>
-
-      <div class="pend-inline-drawer" id="pendNewAreaDrawer">
-        <input type="text" class="pend-inline-input" id="newTemaInput" placeholder="Nueva área (ej. Mantenimiento, Personal, Proyectos)..." />
-        <button type="button" class="pend-subtle-btn primary" onclick="addTema()">Crear</button>
-        <button type="button" class="pend-subtle-btn" onclick="toggleNewAreaDrawer(false)" title="Cerrar">✕</button>
-      </div>
-
-      <div class="pend-inline-drawer" id="pendSearchDrawer">
-        <input type="text" class="pend-inline-input" id="pendSearchInput" placeholder="Buscar por texto, detalle o área..." oninput="onPendSearchInput()" />
-        <button type="button" class="pend-subtle-btn" onclick="togglePendSearch(false)" title="Cerrar búsqueda">✕</button>
-      </div>
-
-      <div class="pend-areas-strip" id="pendAreasStrip"></div>
-
-      <div class="pend-composer">
-        <div class="pend-composer-edit-bar" id="pendComposerEditBar">
-          <span>Editando pendiente</span>
+      <div class="agenda-form-card" id="agendaTaskFormCard">
+        <div class="agenda-form-header">
+          <span id="agendaTaskFormTitle">Nueva Tarea</span>
           <button type="button" class="pend-subtle-btn" style="height:24px;font-size:0.7rem;" onclick="cancelEditTask()">Cancelar</button>
         </div>
 
         <div class="pend-composer-main">
-          <textarea class="pend-composer-textarea" id="taskName" placeholder="Escribe o dicta un nuevo pendiente..." rows="1"></textarea>
+          <textarea class="pend-composer-textarea" id="taskName" placeholder="Escribe o dicta la tarea (ej. Revisar indicadores de venta)..." rows="1"></textarea>
           <div class="pend-composer-btns">
             <button type="button" class="pend-icon-btn voice" id="taskPointVoiceBtn" onclick="toggleTaskVoice('point')" title="Dictar por voz">
               <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -855,38 +1759,45 @@
                 <line x1="8" y1="23" x2="16" y2="23" />
               </svg>
             </button>
-            <button type="button" class="pend-icon-btn submit" id="addTaskMainBtn" onclick="addTask()" title="Guardar pendiente">
-              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-            </button>
           </div>
         </div>
 
         <div class="voice-status" id="taskVoiceStatus" style="margin-top:2px;">🔴 Escuchando... habla ahora</div>
 
-        <div class="pend-composer-opts">
-          <select class="pend-opt-select" id="taskAreaSelect" title="Área del pendiente"></select>
-          <button type="button" class="pend-opt-toggle" id="taskPriorityBtn" onclick="toggleTaskPriority()">Prioridad: Normal</button>
-          <input type="date" class="pend-opt-date" id="taskDueDate" title="Fecha límite (opcional)" />
-          <button type="button" class="pend-opt-toggle" id="taskObsToggleBtn" onclick="toggleTaskObsField()">+ Nota</button>
+        <div class="agenda-form-grid">
+          <select class="agenda-select-input" id="taskAreaSelect" title="Área"></select>
+          <select class="agenda-select-input" id="agendaTaskPriority" title="Prioridad">
+            <option value="high">🔴 Prioridad Alta</option>
+            <option value="medium">🟡 Prioridad Media</option>
+            <option value="normal" selected>🔵 Prioridad Normal</option>
+          </select>
         </div>
 
-        <input type="text" class="pend-obs-input" id="taskObs" placeholder="Detalle o nota adicional (opcional)..." />
-      </div>
-
-      <div class="pend-filter-bar">
-        <div class="pend-segmented" id="pendFilterSeg">
-          <button type="button" class="pend-seg-btn active" data-filter="open" onclick="setPendFilter('open')">Abiertos</button>
-          <button type="button" class="pend-seg-btn" data-filter="high" onclick="setPendFilter('high')">Urgentes</button>
-          <button type="button" class="pend-seg-btn" data-filter="done" onclick="setPendFilter('done')">Hechos</button>
-          <button type="button" class="pend-seg-btn" data-filter="all" onclick="setPendFilter('all')">Todos</button>
+        <div class="agenda-form-grid">
+          <input type="date" class="agenda-input" id="taskDueDate" title="Fecha programada" />
+          <select class="agenda-select-input" id="agendaTaskStatus" title="Estado">
+            <option value="pending" selected>📋 Pendiente</option>
+            <option value="in_progress">⏳ En ejecución</option>
+          </select>
         </div>
-        <button type="button" class="pend-clear-done-link" id="pendClearDoneBtn" style="display:none;" onclick="clearCompletedTasks()">Limpiar hechos</button>
+
+        <div class="agenda-form-grid">
+          <input type="time" class="agenda-input" id="agendaStartTime" title="Hora inicio" />
+          <input type="time" class="agenda-input" id="agendaEndTime" title="Hora fin" />
+        </div>
+
+        <select class="agenda-select-input" id="agendaTaskProject" title="Proyecto relacionado">
+          <option value="">Sin proyecto</option>
+        </select>
+
+        <input type="text" class="agenda-input" id="taskObs" placeholder="Nota o detalle adicional (opcional)..." />
+
+        <button type="button" class="agenda-primary-btn full" id="addTaskMainBtn" onclick="addTask()">Guardar Tarea</button>
       </div>
 
-      <div class="pend-groups-wrap" id="pendientesListContainer"></div>
+      <div id="gtasksBarWrap" style="display:none;">
+        <div class="gtasks-bar" id="gtasksBar"></div>
+      </div>
     </div>
 
     <div class="stats-row" id="statsRow" style="display:none;"></div>
@@ -946,6 +1857,57 @@
         <button class="share-btn share-gtasks" id="gtasksSummaryBtn" onclick="syncAllToGoogleTasks()">Google Tasks</button>
         <button class="share-btn share-notion" id="notionBtn" onclick="sendToNotion()">Notion</button>
         <button class="share-btn share-copy" onclick="copySummary()">Copiar Texto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="taskActionOverlay" style="z-index:1080;">
+    <div class="modal" style="max-width:400px;padding:0;overflow:hidden;border-radius:18px;">
+      <div style="background:linear-gradient(135deg,#0d2b6b,#1557d0);color:white;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;">
+        <button type="button" onclick="agendaCloseTaskAction()" style="background:rgba(255,255,255,0.16);border:none;color:white;width:30px;height:30px;border-radius:8px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;" aria-label="Cerrar">‹</button>
+        <h3 style="margin:0;font-size:0.96rem;font-weight:700;">Tarea no realizada</h3>
+        <span style="width:30px;"></span>
+      </div>
+      <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card-secondary);">
+          <span style="width:18px;height:18px;border-radius:5px;border:2px solid #94a3b8;flex-shrink:0;margin-top:2px;"></span>
+          <div style="min-width:0;">
+            <div id="taskActionTitle" style="font-size:0.88rem;font-weight:700;color:var(--text);line-height:1.3;"></div>
+            <div id="taskActionMeta" style="font-size:0.73rem;color:var(--text-light);margin-top:3px;"></div>
+          </div>
+        </div>
+        <div style="font-size:0.84rem;font-weight:800;color:var(--text);">¿Qué deseas hacer?</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button type="button" class="agenda-action-option selected" data-choice="tomorrow" onclick="agendaSelectTaskAction('tomorrow')">
+            <span class="agenda-radio-dot"></span>
+            <div>
+              <div style="font-size:0.84rem;font-weight:700;">📅 Mover para mañana</div>
+              <div id="taskActionTomorrowSub" style="font-size:0.72rem;color:var(--text-light);"></div>
+            </div>
+          </button>
+          <button type="button" class="agenda-action-option" data-choice="reschedule" onclick="agendaSelectTaskAction('reschedule')">
+            <span class="agenda-radio-dot"></span>
+            <div style="font-size:0.84rem;font-weight:600;">🗓️ Reprogramar para otra fecha</div>
+          </button>
+          <input type="date" id="taskActionReschedDate" style="display:none;width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid #1557d0;background:var(--card);color:var(--text);font-family:inherit;font-size:0.82rem;" />
+          <button type="button" class="agenda-action-option" data-choice="in_progress" onclick="agendaSelectTaskAction('in_progress')">
+            <span class="agenda-radio-dot"></span>
+            <div style="font-size:0.84rem;font-weight:600;">⏳ En ejecución / mantener pendiente</div>
+          </button>
+          <button type="button" class="agenda-action-option" data-choice="gtasks" onclick="agendaSelectTaskAction('gtasks')">
+            <span class="agenda-radio-dot"></span>
+            <div style="font-size:0.84rem;font-weight:600;">☑️ Enviar a Google Tasks</div>
+          </button>
+          <button type="button" class="agenda-action-option" data-choice="edit" onclick="agendaSelectTaskAction('edit')">
+            <span class="agenda-radio-dot"></span>
+            <div style="font-size:0.84rem;font-weight:600;">✏️ Editar detalles de la tarea</div>
+          </button>
+          <button type="button" class="agenda-action-option" data-choice="delete" onclick="agendaSelectTaskAction('delete')">
+            <span class="agenda-radio-dot"></span>
+            <div style="font-size:0.84rem;font-weight:600;color:#dc2626;">🗑️ Cancelar tarea</div>
+          </button>
+        </div>
+        <button type="button" onclick="agendaConfirmTaskAction()" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#1557d0,#0875FF);color:white;font-weight:800;font-size:0.9rem;font-family:inherit;cursor:pointer;margin-top:2px;">Confirmar</button>
       </div>
     </div>
   </div>
@@ -1057,6 +2019,47 @@
     let editingTaskId = null;
     let isLocalWritePending = false;
 
+    function getLocalTodayIso() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function addDaysIso(iso, delta) {
+      const p = iso.split('-').map(Number);
+      const d = new Date(p[0], (p[1] || 1) - 1, (p[2] || 1) + delta);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    const APUNTE_FOLDERS = [
+      { id: 'Operaciones Retail', color: '#f59e0b', bg: 'rgba(245,158,11,0.16)' },
+      { id: 'Finanzas y EBITDA', color: '#8b5cf6', bg: 'rgba(139,92,246,0.16)' },
+      { id: 'Liderazgo y Equipos', color: '#22c55e', bg: 'rgba(34,197,94,0.16)' },
+      { id: 'Proyectos', color: '#2563eb', bg: 'rgba(37,99,235,0.16)' },
+      { id: 'Ideas y Mejora Continua', color: '#eab308', bg: 'rgba(234,179,8,0.16)' },
+      { id: 'Libros y Aprendizajes', color: '#0ea5e9', bg: 'rgba(14,165,233,0.16)' },
+    ];
+    let agendaSection = 'inicio';
+    let agendaSelectedDate = getLocalTodayIso();
+    let agendaWeekOffset = 0;
+    let agendaDayTab = 'hoy';
+    let agendaResumenSlot = (() => {
+      const h = new Date().getHours();
+      if (h < 11) return '7';
+      if (h < 15) return '12';
+      return '16';
+    })();
+    let agendaRemTab = 'activos';
+    let agendaActiveFolder = '';
+    let agendaApuntesSearch = '';
+    let agendaShowTaskForm = false;
+    let agendaShowApunteForm = false;
+    let agendaShowProjectForm = false;
+    let agendaShowRemForm = false;
+    let agendaActionTaskId = null;
+    let agendaActionChoice = 'tomorrow';
+    let agendaApuntes = [];
+    let agendaProyectos = [];
+    let agendaRecordatorios = [];
+    let agendaAutoSchedules = { resumen7: true, resumen12: true, resumen16: true, tareasAlert: true };
+
     function updateSyncUI(status) {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncStatusLabel');
@@ -1081,8 +2084,8 @@
         summaryTitles: { positive: '✅ Puntos Positivos', negative: '🔧 Oportunidades de Mejora' },
       },
       pendientes: {
-        label: 'Pendientes',
-        icon: '✅',
+        label: 'Mi Agenda',
+        icon: '📅',
         notionTipo: 'Pendientes',
         isTaskMode: true,
       },
@@ -1296,6 +2299,104 @@
       else sel.value = areas[0];
     }
 
+    function formatShortDayEs(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+      const p = iso.split('-').map(Number);
+      const d = new Date(p[0], p[1] - 1, p[2]);
+      const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      return d.getDate() + ' ' + months[d.getMonth()];
+    }
+
+    function formatLongDayEs(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+      const p = iso.split('-').map(Number);
+      const d = new Date(p[0], p[1] - 1, p[2]);
+      return d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'long' });
+    }
+
+    function getWeekDates(weekOffset) {
+      const today = new Date();
+      const dayOfWeek = today.getDay();
+      const mondayDiff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() + mondayDiff + weekOffset * 7);
+      const out = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+      }
+      return out;
+    }
+
+    function syncAgendaSelects() {
+      const areaSel = document.getElementById('taskAreaSelect');
+      if (areaSel) {
+        const defaults = ['Operaciones', 'Finanzas', 'Liderazgo', 'Proyectos', 'General'];
+        const merged = Array.from(new Set([...defaults, ...temasList]));
+        const prev = areaSel.value;
+        areaSel.innerHTML = merged.map((t) => '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>').join('');
+        areaSel.value = prev && merged.includes(prev) ? prev : merged[0];
+      }
+      const projSel = document.getElementById('agendaTaskProject');
+      if (projSel) {
+        const prevP = projSel.value;
+        projSel.innerHTML = '<option value="">Sin proyecto</option>' + agendaProyectos.map((p) => '<option value="' + p.id + '">' + escapeHtml(p.name) + '</option>').join('');
+        projSel.value = prevP;
+      }
+    }
+
+    function renderAgendaSubnav(title, subtitle) {
+      const navTabs = [
+        { id: 'inicio', label: 'Inicio' },
+        { id: 'dia', label: 'Mi Día' },
+        { id: 'resumen', label: 'Resumen' },
+        { id: 'apuntes', label: 'Apuntes' },
+        { id: 'recordatorios', label: 'Recordatorios' },
+        { id: 'proyectos', label: 'Proyectos' },
+        { id: 'calendario', label: 'Calendario' },
+      ];
+      return (
+        '<div class="agenda-subnav">' +
+        '<div class="agenda-subnav-left">' +
+        '<button type="button" class="agenda-back-btn" onclick="agendaGo(\'inicio\')" title="Volver a Inicio">' +
+        '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>' +
+        '</button>' +
+        '<div><div class="agenda-subnav-title">' + escapeHtml(title) + '</div>' +
+        (subtitle ? '<div class="agenda-subnav-sub">' + escapeHtml(subtitle) + '</div>' : '') +
+        '</div></div></div>' +
+        '<div class="agenda-quick-strip">' +
+        navTabs.map((t) => '<button type="button" class="agenda-quick-tab' + (agendaSection === t.id ? ' active' : '') + '" onclick="agendaGo(\'' + t.id + '\')">' + t.label + '</button>').join('') +
+        '</div>'
+      );
+    }
+
+    function renderAgendaTaskCard(n) {
+      const checkSvg = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+      const prioCls = n.completed ? 'status-done' : n.status === 'in_progress' ? 'status-progress' : n.priority === 'high' ? 'prio-high' : n.priority === 'medium' ? 'prio-medium' : 'prio-normal';
+      const timeRange = n.startTime && n.endTime ? n.startTime + ' – ' + n.endTime : n.startTime ? n.startTime : n.dueDate ? formatShortDayEs(n.dueDate) : '';
+      const areaLabel = (n.tema || 'General').trim();
+      const obs = (n.observations || n.description || '').trim();
+      const proj = n.projectId ? agendaProyectos.find((p) => String(p.id) === String(n.projectId)) : null;
+
+      const subParts = [];
+      if (timeRange) subParts.push('<span>' + escapeHtml(timeRange) + '</span>');
+      if (n.status === 'in_progress' && !n.completed) subParts.push('<span class="agenda-tag-progress">En ejecución</span>');
+      if (proj) subParts.push('<span>🎯 ' + escapeHtml(proj.name) + '</span>');
+      if (n.rescheduleCount && n.rescheduleCount >= 3 && !n.completed) subParts.push('<span class="agenda-tag-resched">Pospuesta ' + n.rescheduleCount + ' veces</span>');
+      if (n.googleTaskId) subParts.push('<span class="pend-meta-gtasks">✓ Tasks</span>');
+      if (obs) subParts.push('<span>' + escapeHtml(obs) + '</span>');
+
+      return (
+        '<div class="agenda-task-card ' + prioCls + '">' +
+        '<button type="button" class="pend-check' + (n.completed ? ' checked' : '') + '" onclick="toggleTaskDone(' + n.id + ')" title="' + (n.completed ? 'Marcar pendiente' : 'Completar') + '">' + (n.completed ? checkSvg : '') + '</button>' +
+        '<div class="agenda-task-main">' +
+        '<div class="agenda-task-title">' + escapeHtml(n.text) + (areaLabel && areaLabel !== 'General' ? ' <span style="color:var(--text-light);font-weight:500;">(' + escapeHtml(areaLabel) + ')</span>' : '') + '</div>' +
+        (subParts.length > 0 ? '<div class="agenda-task-sub">' + subParts.join('<span aria-hidden="true">·</span>') + '</div>' : '') +
+        '</div>' +
+        '<button type="button" class="agenda-kebab-btn" onclick="agendaOpenTaskAction(' + n.id + ')" title="Opciones de tarea">⋮</button>' +
+        '</div>'
+      );
+    }
+
     function renderPendientesView() {
       syncTemasFromNotes();
       const rootEl = document.getElementById('pendientesV2View');
@@ -1307,152 +2408,359 @@
       }
       rootEl.classList.add('visible');
 
-      const allPend = notes.filter((n) => n.mode === 'pendientes');
-      const openTotal = allPend.filter((n) => !n.completed).length;
-      const doneTotal = allPend.filter((n) => !!n.completed).length;
+      const allTasks = notes.filter((n) => n.mode === 'pendientes');
+      const todayIso = getLocalTodayIso();
+      const todayTasks = allTasks.filter((n) => !n.dueDate || n.dueDate === todayIso);
+      const openTasks = allTasks.filter((n) => !n.completed);
+      const doneTasks = allTasks.filter((n) => !!n.completed);
+      const overdueTasks = openTasks.filter((n) => n.dueDate && n.dueDate < todayIso);
+      const activeRemCount = agendaRecordatorios.filter((r) => r.enabled).length + Object.values(agendaAutoSchedules).filter(Boolean).length;
 
-      const metricsEl = document.getElementById('pendMetricsText');
-      if (metricsEl) {
-        metricsEl.innerHTML =
-          '<span><strong>' + openTotal + '</strong> pendiente' + (openTotal !== 1 ? 's' : '') + '</span>' +
-          '<span class="pend-metric-sep" aria-hidden="true">·</span>' +
-          '<span><strong>' + doneTotal + '</strong> hecho' + (doneTotal !== 1 ? 's' : '') + '</span>' +
-          '<span class="pend-metric-sep" aria-hidden="true">·</span>' +
-          '<span><strong>' + temasList.length + '</strong> área' + (temasList.length !== 1 ? 's' : '') + '</span>';
-      }
+      const bodyEl = document.getElementById('agendaDynamicView');
+      const formCard = document.getElementById('agendaTaskFormCard');
+      const gtasksContainer = document.getElementById('gtasksBarWrap');
+      if (!bodyEl) return;
 
-      document.getElementById('pendNewAreaDrawer').classList.toggle('visible', showNewAreaDrawer);
-      document.getElementById('pendSearchDrawer').classList.toggle('visible', showPendSearch);
-      renderGoogleTasksBar();
+      if (gtasksContainer) gtasksContainer.style.display = agendaSection === 'dia' ? 'block' : 'none';
+      if (formCard) formCard.classList.toggle('visible', agendaSection === 'dia' && agendaShowTaskForm);
+      syncAgendaSelects();
+      if (agendaSection === 'dia') renderGoogleTasksBar();
 
-      const stripEl = document.getElementById('pendAreasStrip');
-      if (stripEl) {
-        let tabsHtml =
-          '<button type="button" class="pend-area-tab' + (!activeTema ? ' active' : '') + '" onclick="selectPendArea(\'\')">Todas <span class="pend-area-tab-count">' + openTotal + '</span></button>';
-        temasList.forEach((tema) => {
-          const temaOpen = allPend.filter((n) => (n.tema || 'General') === tema && !n.completed).length;
-          const escapedAttr = tema.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-          tabsHtml +=
-            '<button type="button" class="pend-area-tab' + (activeTema === tema ? ' active' : '') + '" onclick="selectPendArea(\'' + escapedAttr + '\')">' + escapeHtml(tema) + ' <span class="pend-area-tab-count">' + temaOpen + '</span></button>';
-        });
-        stripEl.innerHTML = tabsHtml;
-      }
+      if (agendaSection === 'inicio') {
+        const now = new Date();
+        const dateHeader = now.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const pct = allTasks.length > 0 ? Math.round((doneTasks.length / allTasks.length) * 100) : 0;
 
-      document.querySelectorAll('#pendFilterSeg .pend-seg-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.filter === pendFilter);
-      });
-      const clearDoneBtn = document.getElementById('pendClearDoneBtn');
-      if (clearDoneBtn) {
-        const scopedDone = activeTema
-          ? allPend.filter((n) => (n.tema || 'General') === activeTema && !!n.completed).length
-          : doneTotal;
-        clearDoneBtn.style.display = scopedDone > 0 ? 'inline-block' : 'none';
-        clearDoneBtn.textContent = 'Limpiar hechos (' + scopedDone + ')';
-      }
-
-      syncTaskAreaSelect();
-
-      const q = pendSearch.trim().toLowerCase();
-      const filtered = allPend.filter((n) => {
-        if (activeTema && (n.tema || 'General') !== activeTema) return false;
-        if (pendFilter === 'open' && n.completed) return false;
-        if (pendFilter === 'done' && !n.completed) return false;
-        if (pendFilter === 'high' && (n.completed || n.priority !== 'high')) return false;
-        if (q) {
-          const hay = ((n.text || '') + ' ' + (n.observations || n.description || '') + ' ' + (n.tema || '')).toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const listContainer = document.getElementById('pendientesListContainer');
-      const areasToShow = activeTema
-        ? [activeTema]
-        : temasList.filter((tema) => {
-            if (q || pendFilter === 'done' || pendFilter === 'high') {
-              return filtered.some((n) => (n.tema || 'General') === tema);
-            }
-            return true;
-          });
-      filtered.forEach((n) => {
-        const t = (n.tema || 'General').trim();
-        if (!areasToShow.includes(t)) areasToShow.push(t);
-      });
-
-      if (areasToShow.length === 0 || (filtered.length === 0 && (q || pendFilter !== 'open' || temasList.length === 0))) {
-        let emptyTitle = 'Sin pendientes por mostrar';
-        let emptySub = 'Escribe arriba para agregar tu primer pendiente o crea una nueva área.';
-        if (q) {
-          emptyTitle = 'Sin coincidencias para "' + escapeHtml(pendSearch) + '"';
-          emptySub = 'Prueba con otra palabra o borra el filtro de búsqueda.';
-        } else if (pendFilter === 'high') {
-          emptyTitle = 'No hay pendientes urgentes abiertos';
-          emptySub = 'Marca "Alta" en el compositor para destacar tareas prioritarias.';
-        } else if (pendFilter === 'done') {
-          emptyTitle = 'Aún no hay pendientes completados';
-          emptySub = 'Toca el recuadro a la izquierda de cualquier tarea para marcarla como hecha.';
-        }
-        listContainer.innerHTML = '<div class="pend-empty-box"><strong>' + emptyTitle + '</strong><span>' + emptySub + '</span></div>';
+        bodyEl.innerHTML =
+          '<div class="agenda-hero">' +
+          '<div class="agenda-hero-top"><div class="agenda-hero-id"><div class="agenda-avatar">DT</div><div><div class="agenda-hero-brand">Mi Agenda Ejecutiva</div><div class="agenda-hero-date">' + escapeHtml(dateHeader) + '</div></div></div></div>' +
+          '<div class="agenda-hero-quote">“Planifica, enfoca, ejecuta y revisa. Así se construyen resultados.”</div>' +
+          '<div class="agenda-hero-stats">' +
+          '<div class="agenda-hero-stat"><strong>' + todayTasks.filter((t) => !t.completed).length + '</strong><span>Para hoy</span></div>' +
+          '<div class="agenda-hero-stat"><strong>' + openTasks.length + '</strong><span>Pendientes</span></div>' +
+          '<div class="agenda-hero-stat"><strong>' + overdueTasks.length + '</strong><span>Atrasadas</span></div>' +
+          '<div class="agenda-hero-stat"><strong>' + pct + '%</strong><span>Avance</span></div>' +
+          '</div></div>' +
+          '<div class="agenda-hub-grid">' +
+          '<button type="button" class="agenda-hub-card" onclick="agendaGo(\'dia\')">' + (openTasks.length > 0 ? '<span class="agenda-hub-badge" style="background:#1557d0;">' + openTasks.length + '</span>' : '') + '<div class="agenda-hub-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="agenda-hub-title">Mi Día</div><div class="agenda-hub-sub">(Plan y tareas)</div></button>' +
+          '<button type="button" class="agenda-hub-card" onclick="agendaGo(\'recordatorios\')">' + (activeRemCount > 0 ? '<span class="agenda-hub-badge">' + activeRemCount + '</span>' : '') + '<div class="agenda-hub-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div><div class="agenda-hub-title">Recordatorios</div><div class="agenda-hub-sub">(Inteligentes)</div></button>' +
+          '<button type="button" class="agenda-hub-card" onclick="agendaGo(\'apuntes\')"><div class="agenda-hub-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div class="agenda-hub-title">Apuntes</div><div class="agenda-hub-sub">(Notas e ideas)</div></button>' +
+          '<button type="button" class="agenda-hub-card" onclick="agendaGo(\'proyectos\')"><div class="agenda-hub-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="agenda-hub-title">Proyectos</div><div class="agenda-hub-sub">(Seguimiento)</div></button>' +
+          '<button type="button" class="agenda-hub-card" onclick="agendaGo(\'resumen\')"><div class="agenda-hub-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="agenda-hub-title">Resumen del Día</div><div class="agenda-hub-sub">(7:00 | 12:00 | 16:00)</div></button>' +
+          '<button type="button" class="agenda-hub-card" onclick="agendaGo(\'calendario\')"><div class="agenda-hub-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="22"/><line x1="15" y1="10" x2="15" y2="22"/></svg></div><div class="agenda-hub-title">Calendario</div><div class="agenda-hub-sub">(Vista semanal)</div></button>' +
+          '</div>';
         return;
       }
 
-      const checkSvg = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+      if (agendaSection === 'dia') {
+        const weekDates = getWeekDates(agendaWeekOffset);
+        const dowLabels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+        const daysHtml = weekDates.map((iso, idx) => {
+          const dom = Number(iso.split('-')[2]);
+          const hasT = allTasks.some((t) => !t.completed && (t.dueDate === iso || (!t.dueDate && iso === todayIso)));
+          return '<button type="button" class="agenda-day-pill' + (iso === agendaSelectedDate ? ' active' : '') + (iso === todayIso ? ' is-today' : '') + (hasT ? ' has-tasks' : '') + '" onclick="agendaPickDate(\'' + iso + '\')"><span class="dow">' + dowLabels[idx] + '</span><span class="dom">' + dom + '</span><span class="day-dot"></span></button>';
+        }).join('');
 
-      listContainer.innerHTML = areasToShow.map((tema) => {
-        const allInArea = allPend.filter((n) => (n.tema || 'General') === tema);
-        const doneInArea = allInArea.filter((n) => !!n.completed).length;
-        const items = filtered
-          .filter((n) => (n.tema || 'General') === tema)
-          .sort((a, b) => {
-            if (!!a.completed !== !!b.completed) return a.completed ? 1 : -1;
-            if ((a.priority === 'high') !== (b.priority === 'high')) return a.priority === 'high' ? -1 : 1;
-            return (b.id || 0) - (a.id || 0);
-          });
+        let visibleTasks = allTasks;
+        if (agendaDayTab === 'hoy') {
+          visibleTasks = allTasks.filter((t) => !t.completed && (agendaSelectedDate === todayIso ? !t.dueDate || t.dueDate === todayIso : t.dueDate === agendaSelectedDate));
+        } else if (agendaDayTab === 'pendientes') {
+          visibleTasks = allTasks.filter((t) => !t.completed);
+        } else {
+          visibleTasks = allTasks.filter((t) => !!t.completed);
+        }
 
-        const escapedAttr = tema.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        visibleTasks = [...visibleTasks].sort((a, b) => {
+          if (!!a.completed !== !!b.completed) return a.completed ? 1 : -1;
+          const tA = a.startTime || '99:99';
+          const tB = b.startTime || '99:99';
+          if (tA !== tB) return tA.localeCompare(tB);
+          const pRank = { high: 0, medium: 1, normal: 2 };
+          const pA = pRank[a.priority || 'normal'] ?? 2;
+          const pB = pRank[b.priority || 'normal'] ?? 2;
+          if (pA !== pB) return pA - pB;
+          return (b.id || 0) - (a.id || 0);
+        });
 
-        const rowsHtml = items.length === 0
-          ? '<div style="padding:12px 14px;font-size:0.78rem;color:var(--text-light);">Sin tareas en esta vista.</div>'
-          : items.map((n) => {
-              const obs = (n.observations || n.description || '').trim();
-              const dueMeta = getDueMeta(n.dueDate || '', !!n.completed);
-              const metaParts = [];
-              if (n.priority === 'high' && !n.completed) metaParts.push('<span class="pend-meta-high">Alta</span>');
-              if (dueMeta) metaParts.push('<span class="' + dueMeta.cls + '">' + escapeHtml(dueMeta.label) + '</span>');
-              if (obs) metaParts.push('<span>' + escapeHtml(obs) + '</span>');
-              if (n.googleTaskId) metaParts.push('<span class="pend-meta-gtasks">✓ Google Tasks</span>');
-              const metaHtml = metaParts.length > 0 ? '<div class="pend-item-meta">' + metaParts.join('<span aria-hidden="true">·</span>') + '</div>' : '';
-              const gTaskBtnSvg = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>';
+        const headingTitle = agendaDayTab === 'hoy' ? (agendaSelectedDate === todayIso ? 'Plan de Hoy' : 'Plan del Día') + ' (' + formatShortDayEs(agendaSelectedDate) + ')' : agendaDayTab === 'pendientes' ? 'Todos los Pendientes (' + visibleTasks.length + ')' : 'Tareas Finalizadas (' + visibleTasks.length + ')';
+        const listHtml = visibleTasks.length === 0 ? '<div class="pend-empty-box"><strong>Sin tareas en esta vista</strong><span>Toca "+ Nueva Tarea" para programar tu plan del día.</span></div>' : '<div class="agenda-task-list">' + visibleTasks.map(renderAgendaTaskCard).join('') + '</div>';
 
-              return '<div class="pend-item' + (n.completed ? ' is-done' : '') + '">' +
-                '<button type="button" class="pend-check' + (n.completed ? ' checked' : '') + '" onclick="toggleTaskDone(' + n.id + ')" title="' + (n.completed ? 'Marcar pendiente' : 'Marcar hecho') + '">' + (n.completed ? checkSvg : '') + '</button>' +
-                '<div class="pend-item-body">' +
-                '<div class="pend-item-text">' + escapeHtml(n.text) + '</div>' +
-                metaHtml +
-                '</div>' +
-                '<div class="pend-item-actions">' +
-                '<button type="button" class="pend-row-btn gtasks-send" onclick="syncSingleTaskToGoogleTasks(' + n.id + ')" title="' + (n.googleTaskId ? 'Actualizar en Google Tasks' : 'Enviar a Google Tasks') + '">' + gTaskBtnSvg + '</button>' +
-                '<button type="button" class="pend-row-btn" onclick="editTask(' + n.id + ')" title="Editar">✏️</button>' +
-                '<button type="button" class="pend-row-btn delete" onclick="deleteNote(' + n.id + ')" title="Eliminar">🗑️</button>' +
-                '</div>' +
-                '</div>';
-            }).join('');
-
-        return '<div class="pend-group">' +
-          '<div class="pend-group-header">' +
-          '<div class="pend-group-title-wrap">' +
-          '<span class="pend-group-title">' + escapeHtml(tema) + '</span>' +
-          '<span class="pend-group-progress">' + doneInArea + '/' + allInArea.length + '</span>' +
+        bodyEl.innerHTML =
+          renderAgendaSubnav('Mi Día', formatLongDayEs(agendaSelectedDate)) +
+          '<div class="agenda-week-strip"><button type="button" class="agenda-week-nav" onclick="agendaShiftWeek(-1)">‹</button><div class="agenda-week-days">' + daysHtml + '</div><button type="button" class="agenda-week-nav" onclick="agendaShiftWeek(1)">›</button></div>' +
+          '<div class="agenda-seg">' +
+          '<button type="button" class="agenda-seg-btn row-btn' + (agendaDayTab === 'hoy' ? ' active' : '') + '" onclick="agendaSetDayTab(\'hoy\')">Hoy</button>' +
+          '<button type="button" class="agenda-seg-btn row-btn' + (agendaDayTab === 'pendientes' ? ' active' : '') + '" onclick="agendaSetDayTab(\'pendientes\')">Pendientes</button>' +
+          '<button type="button" class="agenda-seg-btn row-btn' + (agendaDayTab === 'finalizadas' ? ' active' : '') + '" onclick="agendaSetDayTab(\'finalizadas\')">Finalizadas</button>' +
           '</div>' +
-          '<div class="pend-group-actions">' +
-          '<button type="button" class="pend-group-action-btn" onclick="quickFocusArea(\'' + escapedAttr + '\')">+ Agregar</button>' +
-          '<button type="button" class="pend-group-action-btn delete" onclick="deleteTema(\'' + escapedAttr + '\', event)" title="Eliminar área">✕</button>' +
-          '</div>' +
-          '</div>' +
-          rowsHtml +
-          '</div>';
+          '<div class="agenda-section-heading"><h3>' + escapeHtml(headingTitle) + '</h3><button type="button" class="agenda-primary-btn" onclick="agendaToggleTaskForm()">+ Nueva Tarea</button></div>' +
+          listHtml;
+        return;
+      }
+
+      if (agendaSection === 'resumen') {
+        const todayScheduled = allTasks.filter((t) => !t.dueDate || t.dueDate === todayIso);
+        const todayDone = todayScheduled.filter((t) => !!t.completed);
+        const todayProgress = todayScheduled.filter((t) => !t.completed && t.status === 'in_progress');
+        const todayOpen = todayScheduled.filter((t) => !t.completed && t.status !== 'in_progress');
+        const priorities = openTasks.filter((t) => t.priority === 'high' || !t.dueDate || t.dueDate === todayIso).slice(0, 3);
+        const timedToday = todayScheduled.filter((t) => !t.completed && t.startTime).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+        const allUnfinishedToday = openTasks.filter((t) => !t.dueDate || t.dueDate <= todayIso);
+        const pctToday = todayScheduled.length > 0 ? Math.round((todayDone.length / todayScheduled.length) * 100) : 0;
+
+        let slotHtml = '';
+        if (agendaResumenSlot === '7') {
+          slotHtml =
+            '<div class="agenda-brief-card">' +
+            '<div><div class="agenda-brief-title">📌 Resumen 7:00 a.m.</div><div class="agenda-brief-sub">Así arrancas tu día:</div></div>' +
+            '<div class="agenda-tone-box green"><div class="agenda-tone-heading">✅ Prioridades de hoy (' + priorities.length + ')</div>' + (priorities.length > 0 ? '<ul class="agenda-tone-list">' + priorities.map((t) => '<li>' + escapeHtml(t.text) + '</li>').join('') + '</ul>' : '<div style="font-size:0.78rem;">Aún no has definido prioridades para hoy.</div>') + '</div>' +
+            '<div class="agenda-tone-box rose"><div class="agenda-tone-heading">🕒 Pendientes de días anteriores (' + overdueTasks.length + ')</div>' + (overdueTasks.length > 0 ? '<ul class="agenda-tone-list">' + overdueTasks.map((t) => '<li>' + escapeHtml(t.text) + (t.rescheduleCount >= 3 ? ' <strong>(pospuesta ' + t.rescheduleCount + ' veces)</strong>' : '') + '</li>').join('') + '</ul>' : '<div style="font-size:0.78rem;">¡Excelente! No tienes tareas atrasadas.</div>') + '</div>' +
+            '<div class="agenda-tone-box blue"><div class="agenda-tone-heading">📅 Agenda y horarios de hoy (' + timedToday.length + ')</div>' + (timedToday.length > 0 ? '<ul class="agenda-tone-list">' + timedToday.map((t) => '<li>' + escapeHtml(t.text) + ' (' + escapeHtml(t.startTime + (t.endTime ? ' – ' + t.endTime : '')) + ')</li>').join('') + '</ul>' : '<div style="font-size:0.78rem;">Sin bloques horarios asignados hoy.</div>') + '</div>' +
+            '<button type="button" class="agenda-primary-btn full" onclick="agendaGo(\'dia\')">✓ Ver mi plan completo</button></div>';
+        } else if (agendaResumenSlot === '12') {
+          const recText = overdueTasks.length > 0 ? 'Prioriza cerrar primero las ' + overdueTasks.length + ' tarea(s) atrasada(s) antes de las 4:00 p.m.' : todayProgress.length > 0 ? 'Mantén el foco en cerrar "' + todayProgress[0].text + '" y prepara el cierre de la tarde.' : todayOpen.length > 0 ? 'Te quedan ' + todayOpen.length + ' pendiente(s) para la tarde. Enfócate en los de prioridad Alta.' : '¡Vas al día! Aprovecha la tarde para adelantar proyectos o revisar tus apuntes.';
+          slotHtml =
+            '<div class="agenda-brief-card">' +
+            '<div><div class="agenda-brief-title">📌 Resumen 12:00 p.m.</div><div class="agenda-brief-sub">Así vamos a medio día (' + pctToday + '% completado):</div></div>' +
+            '<div class="agenda-tone-box green"><div class="agenda-tone-heading">✅ Completadas (' + todayDone.length + ')</div>' + (todayDone.length > 0 ? todayDone.map((t) => '<div class="agenda-tone-row"><span>☑️</span><span>' + escapeHtml(t.text) + '</span></div>').join('') : '<div style="font-size:0.78rem;">Aún sin tareas marcadas como completadas hoy.</div>') + '</div>' +
+            '<div class="agenda-tone-box amber"><div class="agenda-tone-heading">⏳ En ejecución (' + todayProgress.length + ')</div>' + (todayProgress.length > 0 ? todayProgress.map((t) => '<div class="agenda-tone-row"><input type="checkbox" onclick="toggleTaskDone(' + t.id + ')" /><span>' + escapeHtml(t.text) + '</span></div>').join('') : '<div style="font-size:0.78rem;">Ninguna tarea marcada en ejecución.</div>') + '</div>' +
+            '<div class="agenda-tone-box rose"><div class="agenda-tone-heading">→ Pendientes (' + todayOpen.length + ')</div>' + (todayOpen.length > 0 ? todayOpen.map((t) => '<div class="agenda-tone-row"><input type="checkbox" onclick="toggleTaskDone(' + t.id + ')" /><span>' + escapeHtml(t.text) + '</span></div>').join('') : '<div style="font-size:0.78rem;">¡Sin pendientes abiertos!</div>') + '</div>' +
+            '<div class="agenda-tone-box blue"><div class="agenda-tone-heading">💡 Recomendación</div><div style="font-size:0.79rem;line-height:1.38;">' + escapeHtml(recText) + '</div></div></div>';
+        } else {
+          const repeated = allUnfinishedToday.filter((t) => (t.rescheduleCount || 0) >= 3);
+          slotHtml =
+            '<div class="agenda-brief-card">' +
+            '<div><div class="agenda-brief-title">📌 Cierre de Jornada — 4:00 p.m.</div><div class="agenda-brief-sub">Cumplimiento del día: <strong>' + pctToday + '%</strong> (' + todayDone.length + ' de ' + todayScheduled.length + ' tareas)</div></div>' +
+            '<div class="agenda-tone-box green"><div class="agenda-tone-heading">✅ Completadas hoy (' + todayDone.length + ')</div>' + (todayDone.length > 0 ? '<ul class="agenda-tone-list">' + todayDone.map((t) => '<li>' + escapeHtml(t.text) + '</li>').join('') + '</ul>' : '<div style="font-size:0.78rem;">No se marcaron tareas finalizadas hoy.</div>') + '</div>' +
+            '<div class="agenda-tone-box rose"><div class="agenda-tone-heading">📋 Pendientes que pasan a mañana (' + allUnfinishedToday.length + ')</div>' + (allUnfinishedToday.length > 0 ? allUnfinishedToday.map((t) => '<div class="agenda-tone-row" style="justify-content:space-between;"><span>• ' + escapeHtml(t.text) + '</span><button type="button" class="pend-subtle-btn" style="height:24px;font-size:0.68rem;" onclick="agendaOpenTaskAction(' + t.id + ')">Opciones</button></div>').join('') : '<div style="font-size:0.78rem;">¡Jornada cerrada al 100%! No quedan pendientes para trasladar.</div>') + '</div>' +
+            (repeated.length > 0 ? '<div class="agenda-tone-box amber"><div class="agenda-tone-heading">⚠️ Compromisos postergados (≥3 días)</div><div style="font-size:0.78rem;">Revisa prioridad o fecha de: ' + repeated.map((t) => escapeHtml(t.text)).join(', ') + '</div></div>' : '') +
+            (allUnfinishedToday.length > 0 ? '<button type="button" class="agenda-primary-btn full" onclick="agendaMoveAllPendingTomorrow()">📅 Mover pendientes para mañana (' + allUnfinishedToday.length + ')</button>' : '<button type="button" class="agenda-primary-btn full" onclick="agendaGo(\'dia\')">✓ Ver Mi Día</button>') +
+            '</div>';
+        }
+
+        bodyEl.innerHTML =
+          renderAgendaSubnav('Resumen del Día', formatLongDayEs(todayIso)) +
+          '<div class="agenda-seg">' +
+          '<button type="button" class="agenda-seg-btn' + (agendaResumenSlot === '7' ? ' active' : '') + '" onclick="agendaSetResumenSlot(\'7\')"><span>🌅</span><span>7:00 a.m.</span></button>' +
+          '<button type="button" class="agenda-seg-btn' + (agendaResumenSlot === '12' ? ' active' : '') + '" onclick="agendaSetResumenSlot(\'12\')"><span>☀️</span><span>12:00 p.m.</span></button>' +
+          '<button type="button" class="agenda-seg-btn' + (agendaResumenSlot === '16' ? ' active' : '') + '" onclick="agendaSetResumenSlot(\'16\')"><span>🌇</span><span>4:00 p.m.</span></button>' +
+          '</div>' + slotHtml;
+        return;
+      }
+
+      if (agendaSection === 'apuntes') {
+        const q = agendaApuntesSearch.trim().toLowerCase();
+        const formHtml = agendaShowApunteForm
+          ? '<div class="agenda-form-card visible"><div class="agenda-form-header"><span>Nuevo Apunte</span><button type="button" class="pend-subtle-btn" style="height:24px;" onclick="agendaToggleApunteForm(false)">✕</button></div><select id="agendaApunteFolder" class="agenda-select-input">' + APUNTE_FOLDERS.map((f) => '<option value="' + escapeHtml(f.id) + '"' + (agendaActiveFolder === f.id ? ' selected' : '') + '>' + escapeHtml(f.id) + '</option>').join('') + '</select><textarea id="agendaApunteText" class="agenda-input" rows="3" placeholder="Escribe tu apunte, idea o aprendizaje..."></textarea><button type="button" class="agenda-primary-btn full" onclick="agendaSaveApunte()">Guardar Apunte</button></div>'
+          : '';
+        let contentHtml = '';
+        if (!agendaActiveFolder && !q) {
+          contentHtml = '<div class="agenda-folder-list">' + APUNTE_FOLDERS.map((f) => {
+            const cnt = agendaApuntes.filter((a) => a.folder === f.id).length;
+            const escapedF = f.id.replace(/'/g, "\\'");
+            return '<button type="button" class="agenda-folder-row" onclick="agendaOpenFolder(\'' + escapedF + '\')"><div class="agenda-folder-left"><span class="agenda-folder-icon" style="background:' + f.bg + ';color:' + f.color + ';">📁</span><span class="agenda-folder-name">' + escapeHtml(f.id) + '</span></div><span class="agenda-folder-count">' + cnt + '</span></button>';
+          }).join('') + '</div>';
+        } else {
+          const matching = agendaApuntes.filter((a) => (!agendaActiveFolder || a.folder === agendaActiveFolder) && (!q || (a.text || '').toLowerCase().includes(q) || (a.folder || '').toLowerCase().includes(q)));
+          contentHtml =
+            (agendaActiveFolder ? '<div class="agenda-section-heading"><h3>📁 ' + escapeHtml(agendaActiveFolder) + '</h3><button type="button" class="pend-subtle-btn" onclick="agendaOpenFolder(\'\')">← Carpetas</button></div>' : '') +
+            (matching.length === 0 ? '<div class="pend-empty-box"><strong>Sin apuntes aún</strong><span>Toca "+ Nuevo Apunte" para registrar ideas o aprendizajes.</span></div>' : '<div class="agenda-task-list">' + matching.map((a) => '<div class="agenda-task-card prio-normal"><div class="agenda-task-main"><div class="agenda-task-title">' + escapeHtml(a.text) + '</div><div class="agenda-task-sub"><span>' + escapeHtml(a.folder) + '</span><span>·</span><span>' + escapeHtml(a.dateLabel || '') + '</span></div></div><div style="display:flex;gap:4px;"><button type="button" class="pend-subtle-btn" style="height:26px;font-size:0.68rem;" onclick="agendaConvertApunteToTask(' + a.id + ')">→ Tarea</button><button type="button" class="pend-row-btn delete" onclick="agendaDeleteApunte(' + a.id + ')">🗑️</button></div></div>').join('') + '</div>');
+        }
+        bodyEl.innerHTML =
+          renderAgendaSubnav('Mis Apuntes', agendaApuntes.length + ' apuntes guardados') +
+          '<input type="text" id="agendaApuntesSearchInput" class="agenda-input" placeholder="🔍 Buscar apuntes..." value="' + escapeHtml(agendaApuntesSearch) + '" oninput="agendaOnApuntesSearch()" />' +
+          formHtml + contentHtml +
+          '<div class="agenda-cta-row"><button type="button" class="agenda-primary-btn" onclick="agendaToggleApunteForm()">+ Nuevo Apunte</button></div>';
+        return;
+      }
+
+      if (agendaSection === 'recordatorios') {
+        const autoDefs = [
+          { key: 'resumen7', title: 'Resumen diario — 7:00 a.m.', sub: 'Plan del día, pendientes y prioridad' },
+          { key: 'resumen12', title: 'Resumen medio día — 12:00 p.m.', sub: 'Avance, tareas completadas y ajustes' },
+          { key: 'resumen16', title: 'Resumen tarde — 4:00 p.m.', sub: 'Cierre de ejecución, pendientes y plan del siguiente día' },
+          { key: 'tareasAlert', title: 'Recordatorios de tareas', sub: 'Alertas según tu agenda y Google Tasks' },
+        ];
+        const remFormHtml = agendaShowRemForm
+          ? '<div class="agenda-form-card visible"><div class="agenda-form-header"><span>Nuevo Recordatorio</span><button type="button" class="pend-subtle-btn" style="height:24px;" onclick="agendaToggleRemForm(false)">✕</button></div><input type="text" id="agendaRemTitle" class="agenda-input" placeholder="Ej: Enviar informe de merma" /><div class="agenda-form-grid"><input type="date" id="agendaRemDate" class="agenda-input" value="' + todayIso + '" /><input type="time" id="agendaRemTime" class="agenda-input" value="09:00" /></div><select id="agendaRemRepeat" class="agenda-select-input"><option value="Único">Único</option><option value="Diario">Diario</option><option value="Semanal">Semanal</option></select><button type="button" class="agenda-primary-btn full" onclick="agendaSaveReminder()">Guardar Recordatorio</button></div>'
+          : '';
+        const autoListHtml = autoDefs.map((r) => '<div class="agenda-rem-card"><div class="agenda-rem-left"><div class="agenda-rem-bell">🔔</div><div><div class="agenda-rem-title">' + escapeHtml(r.title) + '</div><div class="agenda-rem-sub">' + escapeHtml(r.sub) + '</div></div></div><button type="button" class="agenda-switch' + (agendaAutoSchedules[r.key] ? ' on' : '') + '" onclick="agendaToggleAutoSchedule(\'' + r.key + '\')"></button></div>').join('');
+        const customListHtml = agendaRecordatorios.map((r) => '<div class="agenda-rem-card"><div class="agenda-rem-left"><div class="agenda-rem-bell">⏰</div><div><div class="agenda-rem-title">' + escapeHtml(r.title) + '</div><div class="agenda-rem-sub">' + escapeHtml((r.date ? formatShortDayEs(r.date) : '') + (r.time ? ' · ' + r.time : '') + ' · ' + (r.repeat || 'Único')) + '</div></div></div><div style="display:flex;align-items:center;gap:6px;"><button type="button" class="agenda-switch' + (r.enabled ? ' on' : '') + '" onclick="agendaToggleReminder(' + r.id + ')"></button><button type="button" class="pend-row-btn delete" onclick="agendaDeleteReminder(' + r.id + ')">🗑️</button></div></div>').join('');
+
+        bodyEl.innerHTML =
+          renderAgendaSubnav('Recordatorios', 'Alertas e informes diarios') +
+          '<div class="agenda-seg two-col"><button type="button" class="agenda-seg-btn row-btn' + (agendaRemTab === 'activos' ? ' active' : '') + '" onclick="agendaSetRemTab(\'activos\')">Activos</button><button type="button" class="agenda-seg-btn row-btn' + (agendaRemTab === 'automaticos' ? ' active' : '') + '" onclick="agendaSetRemTab(\'automaticos\')">Automáticos</button></div>' +
+          remFormHtml +
+          '<div class="agenda-task-list">' + (agendaRemTab === 'automaticos' ? autoListHtml : autoListHtml + customListHtml) + '</div>' +
+          '<button type="button" class="agenda-primary-btn full" onclick="agendaToggleRemForm()">+ Nuevo recordatorio</button>';
+        return;
+      }
+
+      if (agendaSection === 'proyectos') {
+        const projFormHtml = agendaShowProjectForm
+          ? '<div class="agenda-form-card visible"><div class="agenda-form-header"><span>Nuevo Proyecto</span><button type="button" class="pend-subtle-btn" style="height:24px;" onclick="agendaToggleProjectForm(false)">✕</button></div><input type="text" id="agendaProjName" class="agenda-input" placeholder="Nombre del proyecto (ej. MegaStock)" /><input type="text" id="agendaProjDesc" class="agenda-input" placeholder="Objetivo o descripción breve..." /><div class="agenda-form-grid"><input type="date" id="agendaProjTarget" class="agenda-input" /><select id="agendaProjPrio" class="agenda-select-input"><option value="high">Prioridad Alta</option><option value="medium" selected>Prioridad Media</option><option value="normal">Prioridad Normal</option></select></div><button type="button" class="agenda-primary-btn full" onclick="agendaSaveProject()">Guardar Proyecto</button></div>'
+          : '';
+        const projListHtml = agendaProyectos.length === 0
+          ? '<div class="pend-empty-box"><strong>Sin proyectos creados</strong><span>Crea proyectos para agrupar tus tareas y medir el avance porcentual.</span></div>'
+          : '<div class="agenda-task-list">' + agendaProyectos.map((p) => {
+              const linked = allTasks.filter((t) => String(t.projectId) === String(p.id));
+              const doneL = linked.filter((t) => !!t.completed).length;
+              const lateL = linked.filter((t) => !t.completed && t.dueDate && t.dueDate < todayIso).length;
+              const pct = linked.length > 0 ? Math.round((doneL / linked.length) * 100) : 0;
+              return '<div class="agenda-proj-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><div class="agenda-rem-title">🎯 ' + escapeHtml(p.name) + '</div>' + (p.desc ? '<div class="agenda-rem-sub">' + escapeHtml(p.desc) + '</div>' : '') + '</div><span style="font-size:0.82rem;font-weight:800;color:var(--primary);">' + pct + '%</span></div><div class="agenda-proj-bar-bg"><div class="agenda-proj-bar-fill" style="width:' + pct + '%;"></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:var(--text-light);"><span>' + (linked.length - doneL) + ' abiertas · ' + doneL + ' hechas' + (lateL > 0 ? ' · <strong style="color:#ef4444;">' + lateL + ' atrasadas</strong>' : '') + (p.targetDate ? ' · Meta ' + formatShortDayEs(p.targetDate) : '') + '</span><div style="display:flex;gap:4px;"><button type="button" class="pend-subtle-btn primary" style="height:24px;font-size:0.68rem;" onclick="agendaAddTaskForProject(' + p.id + ')">+ Tarea</button><button type="button" class="pend-row-btn delete" onclick="agendaDeleteProject(' + p.id + ')">🗑️</button></div></div></div>';
+            }).join('') + '</div>';
+
+        bodyEl.innerHTML = renderAgendaSubnav('Proyectos', agendaProyectos.length + ' proyecto(s) en seguimiento') + projFormHtml + projListHtml + '<div class="agenda-cta-row"><button type="button" class="agenda-primary-btn" onclick="agendaToggleProjectForm()">+ Nuevo Proyecto</button></div>';
+        return;
+      }
+
+      const weekDates = getWeekDates(agendaWeekOffset);
+      const weekCardsHtml = weekDates.map((iso) => {
+        const dayTasks = allTasks.filter((t) => t.dueDate === iso || (!t.dueDate && iso === todayIso));
+        return '<div class="agenda-proj-card" style="cursor:pointer;' + (iso === todayIso ? 'border-color:var(--primary);' : '') + '" onclick="agendaPickDate(\'' + iso + '\');agendaGo(\'dia\')"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:0.84rem;text-transform:capitalize;">' + escapeHtml(formatLongDayEs(iso)) + (iso === todayIso ? ' · Hoy' : '') + '</strong><span style="font-size:0.72rem;color:var(--text-light);font-weight:700;">' + dayTasks.filter((t) => !t.completed).length + ' abiertas</span></div>' + (dayTasks.length === 0 ? '<div style="font-size:0.74rem;color:var(--text-light);">Sin tareas programadas</div>' : dayTasks.map((t) => '<div style="font-size:0.78rem;display:flex;align-items:center;gap:6px;' + (t.completed ? 'opacity:0.55;text-decoration:line-through;' : '') + '"><span>' + (t.completed ? '✅' : t.priority === 'high' ? '🔴' : t.priority === 'medium' ? '🟡' : '🔵') + '</span><span>' + (t.startTime ? '<strong>' + escapeHtml(t.startTime) + '</strong> ' : '') + escapeHtml(t.text) + '</span></div>').join('')) + '</div>';
       }).join('');
+
+      bodyEl.innerHTML =
+        renderAgendaSubnav('Calendario', 'Vista semanal') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(-1)">‹ Semana anterior</button><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(0)">Hoy</button><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(1)">Semana siguiente ›</button></div>' +
+        '<div class="agenda-task-list">' + weekCardsHtml + '</div>';
     }
+
+    window.agendaGo = function (section) { agendaSection = section; if (section !== 'dia') agendaShowTaskForm = false; renderPendientesView(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    window.agendaShiftWeek = function (delta) { if (delta === 0) { agendaWeekOffset = 0; agendaSelectedDate = getLocalTodayIso(); } else { agendaWeekOffset += delta; } renderPendientesView(); };
+    window.agendaPickDate = function (iso) { agendaSelectedDate = iso; agendaDayTab = 'hoy'; renderPendientesView(); };
+    window.agendaSetDayTab = function (tab) { agendaDayTab = tab; renderPendientesView(); };
+    window.agendaSetResumenSlot = function (slot) { agendaResumenSlot = slot; renderPendientesView(); };
+    window.agendaSetRemTab = function (tab) { agendaRemTab = tab; renderPendientesView(); };
+    window.agendaToggleTaskForm = function (force) {
+      agendaShowTaskForm = typeof force === 'boolean' ? force : !agendaShowTaskForm;
+      if (!agendaShowTaskForm) { editingTaskId = null; clearTaskForm(); }
+      else { const d = document.getElementById('taskDueDate'); if (d && !d.value) d.value = agendaSelectedDate; }
+      renderPendientesView();
+      if (agendaShowTaskForm) setTimeout(() => document.getElementById('taskName')?.focus(), 40);
+    };
+    window.agendaOpenTaskAction = function (id) {
+      const note = notes.find((n) => n.id === id);
+      if (!note) return;
+      agendaActionTaskId = id;
+      agendaActionChoice = 'tomorrow';
+      const tomorrowIso = addDaysIso(getLocalTodayIso(), 1);
+      const titleEl = document.getElementById('taskActionTitle');
+      const metaEl = document.getElementById('taskActionMeta');
+      const tomorrowSubEl = document.getElementById('taskActionTomorrowSub');
+      const reschedInput = document.getElementById('taskActionReschedDate');
+      if (titleEl) titleEl.textContent = note.text || '';
+      if (metaEl) metaEl.textContent = 'Programada: ' + (note.dueDate ? formatLongDayEs(note.dueDate) : 'Hoy') + (note.startTime ? ', ' + note.startTime : '');
+      if (tomorrowSubEl) tomorrowSubEl.textContent = formatLongDayEs(tomorrowIso);
+      if (reschedInput) { reschedInput.value = note.dueDate || tomorrowIso; reschedInput.style.display = 'none'; }
+      document.querySelectorAll('.agenda-action-option').forEach((el) => el.classList.toggle('selected', el.dataset.choice === 'tomorrow'));
+      document.getElementById('taskActionOverlay')?.classList.add('visible');
+    };
+    window.agendaCloseTaskAction = function () { agendaActionTaskId = null; document.getElementById('taskActionOverlay')?.classList.remove('visible'); };
+    window.agendaSelectTaskAction = function (choice) {
+      agendaActionChoice = choice;
+      document.querySelectorAll('.agenda-action-option').forEach((el) => el.classList.toggle('selected', el.dataset.choice === choice));
+      const r = document.getElementById('taskActionReschedDate');
+      if (r) r.style.display = choice === 'reschedule' ? 'block' : 'none';
+    };
+    window.agendaConfirmTaskAction = function () {
+      const id = agendaActionTaskId;
+      if (!id) return;
+      const note = notes.find((n) => n.id === id);
+      if (!note) return;
+      const choice = agendaActionChoice;
+      window.agendaCloseTaskAction();
+      if (choice === 'tomorrow') {
+        const nextIso = addDaysIso(getLocalTodayIso(), 1);
+        if (!note.originalDueDate) note.originalDueDate = note.dueDate || getLocalTodayIso();
+        note.dueDate = nextIso; note.completed = false; note.rescheduleCount = (note.rescheduleCount || 0) + 1;
+        renderPendientesView(); saveNotes(); showToast('📅 Movida para mañana (' + formatShortDayEs(nextIso) + ')');
+      } else if (choice === 'reschedule') {
+        const newDate = document.getElementById('taskActionReschedDate')?.value;
+        if (!newDate) { showToast('⚠️ Elige una fecha válida'); return; }
+        if (!note.originalDueDate) note.originalDueDate = note.dueDate || getLocalTodayIso();
+        note.dueDate = newDate; note.completed = false; note.rescheduleCount = (note.rescheduleCount || 0) + 1;
+        renderPendientesView(); saveNotes(); showToast('📅 Reprogramada para ' + formatShortDayEs(newDate));
+      } else if (choice === 'in_progress') {
+        note.status = note.status === 'in_progress' ? 'pending' : 'in_progress'; note.completed = false;
+        renderPendientesView(); saveNotes(); showToast(note.status === 'in_progress' ? '⏳ Marcada en ejecución' : '📋 Mantenida en pendientes');
+      } else if (choice === 'gtasks') {
+        window.syncSingleTaskToGoogleTasks(id);
+      } else if (choice === 'edit') {
+        agendaSection = 'dia'; agendaShowTaskForm = true; renderPendientesView(); window.editTask(id);
+      } else if (choice === 'delete') {
+        showConfirm('¿Eliminar la tarea "' + (note.text || '').slice(0, 60) + '"?', () => window.deleteNote(id));
+      }
+    };
+    window.agendaMoveAllPendingTomorrow = function () {
+      const todayIso = getLocalTodayIso();
+      const tomorrowIso = addDaysIso(todayIso, 1);
+      const pendingToday = notes.filter((n) => n.mode === 'pendientes' && !n.completed && (!n.dueDate || n.dueDate <= todayIso));
+      if (pendingToday.length === 0) { showToast('ℹ️ No hay pendientes por trasladar'); return; }
+      const preview = pendingToday.slice(0, 5).map((t) => '• ' + (t.text || '').slice(0, 50)).join('\n');
+      const extra = pendingToday.length > 5 ? '\n… y ' + (pendingToday.length - 5) + ' más.' : '';
+      showConfirm('¿Trasladar ' + pendingToday.length + ' tarea(s) pendiente(s) para mañana (' + formatLongDayEs(tomorrowIso) + ')?\n\n' + preview + extra, () => {
+        pendingToday.forEach((t) => {
+          if (!t.originalDueDate) t.originalDueDate = t.dueDate || todayIso;
+          t.dueDate = tomorrowIso;
+          t.rescheduleCount = (t.rescheduleCount || 0) + 1;
+        });
+        renderPendientesView(); saveNotes(); showToast('📅 ' + pendingToday.length + ' tarea(s) movidas para mañana');
+      }, { okText: 'Confirmar traslado', okColor: 'var(--primary)' });
+    };
+    window.agendaOpenFolder = function (folder) { agendaActiveFolder = folder; renderPendientesView(); };
+    window.agendaOnApuntesSearch = function () {
+      const inp = document.getElementById('agendaApuntesSearchInput');
+      agendaApuntesSearch = inp ? inp.value : '';
+      renderPendientesView();
+      const restored = document.getElementById('agendaApuntesSearchInput');
+      if (restored) { restored.focus(); restored.setSelectionRange(restored.value.length, restored.value.length); }
+    };
+    window.agendaToggleApunteForm = function (force) { agendaShowApunteForm = typeof force === 'boolean' ? force : !agendaShowApunteForm; renderPendientesView(); if (agendaShowApunteForm) setTimeout(() => document.getElementById('agendaApunteText')?.focus(), 40); };
+    window.agendaSaveApunte = function () {
+      const text = document.getElementById('agendaApunteText')?.value.trim() || '';
+      if (!text) { showToast('⚠️ Escribe el contenido del apunte'); return; }
+      const folder = document.getElementById('agendaApunteFolder')?.value || APUNTE_FOLDERS[0].id;
+      agendaApuntes.unshift({ id: Date.now(), folder, text, dateLabel: formatShortDayEs(getLocalTodayIso()) });
+      agendaShowApunteForm = false; renderPendientesView(); saveNotes(); showToast('✅ Apunte guardado en ' + folder);
+    };
+    window.agendaDeleteApunte = function (id) { agendaApuntes = agendaApuntes.filter((a) => a.id !== id); renderPendientesView(); saveNotes(); showToast('🗑️ Apunte eliminado'); };
+    window.agendaConvertApunteToTask = function (id) {
+      const ap = agendaApuntes.find((a) => a.id === id);
+      if (!ap) return;
+      notes.push({ id: Date.now(), tema: ap.folder || 'General', text: ap.text, observations: 'Creado desde Mis Apuntes', description: 'Creado desde Mis Apuntes', dueDate: getLocalTodayIso(), startTime: '', endTime: '', priority: 'normal', status: 'pending', completed: false, mode: 'pendientes', cls: 'neutral', time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) });
+      saveNotes(); updateStats(); showToast('✅ Convertido en tarea para hoy en Mi Día');
+    };
+    window.agendaToggleAutoSchedule = function (key) { agendaAutoSchedules[key] = !agendaAutoSchedules[key]; renderPendientesView(); saveNotes(); };
+    window.agendaToggleRemForm = function (force) { agendaShowRemForm = typeof force === 'boolean' ? force : !agendaShowRemForm; renderPendientesView(); if (agendaShowRemForm) setTimeout(() => document.getElementById('agendaRemTitle')?.focus(), 40); };
+    window.agendaSaveReminder = function () {
+      const title = document.getElementById('agendaRemTitle')?.value.trim() || '';
+      if (!title) { showToast('⚠️ Escribe el recordatorio'); return; }
+      const date = document.getElementById('agendaRemDate')?.value || getLocalTodayIso();
+      const time = document.getElementById('agendaRemTime')?.value || '09:00';
+      const repeat = document.getElementById('agendaRemRepeat')?.value || 'Único';
+      agendaRecordatorios.unshift({ id: Date.now(), title, date, time, repeat, enabled: true });
+      agendaShowRemForm = false; renderPendientesView(); saveNotes(); showToast('🔔 Recordatorio guardado');
+    };
+    window.agendaToggleReminder = function (id) { const r = agendaRecordatorios.find((x) => x.id === id); if (!r) return; r.enabled = !r.enabled; renderPendientesView(); saveNotes(); };
+    window.agendaDeleteReminder = function (id) { agendaRecordatorios = agendaRecordatorios.filter((x) => x.id !== id); renderPendientesView(); saveNotes(); showToast('🗑️ Recordatorio eliminado'); };
+    window.agendaToggleProjectForm = function (force) { agendaShowProjectForm = typeof force === 'boolean' ? force : !agendaShowProjectForm; renderPendientesView(); if (agendaShowProjectForm) setTimeout(() => document.getElementById('agendaProjName')?.focus(), 40); };
+    window.agendaSaveProject = function () {
+      const name = document.getElementById('agendaProjName')?.value.trim() || '';
+      if (!name) { showToast('⚠️ Escribe el nombre del proyecto'); return; }
+      const desc = document.getElementById('agendaProjDesc')?.value.trim() || '';
+      const targetDate = document.getElementById('agendaProjTarget')?.value || '';
+      const priority = document.getElementById('agendaProjPrio')?.value || 'medium';
+      agendaProyectos.unshift({ id: Date.now(), name, desc, targetDate, priority });
+      agendaShowProjectForm = false; renderPendientesView(); saveNotes(); showToast('🎯 Proyecto creado: ' + name);
+    };
+    window.agendaDeleteProject = function (id) { agendaProyectos = agendaProyectos.filter((p) => p.id !== id); renderPendientesView(); saveNotes(); showToast('🗑️ Proyecto eliminado'); };
+    window.agendaAddTaskForProject = function (projectId) {
+      agendaSection = 'dia'; agendaShowTaskForm = true; renderPendientesView();
+      const projSel = document.getElementById('agendaTaskProject');
+      if (projSel) projSel.value = String(projectId);
+      setTimeout(() => document.getElementById('taskName')?.focus(), 50);
+    };
 
     window.selectPendArea = function (tema) { activeTema = tema; renderPendientesView(); };
     window.setPendFilter = function (filter) { pendFilter = filter; renderPendientesView(); };
@@ -1619,7 +2927,11 @@
     };
 
     function saveLocalBackup() {
-      try { localStorage.setItem('opsnotes_backup', JSON.stringify({ notes, temasList, updatedAt: Date.now() })); } catch (e) {}
+      try {
+        localStorage.setItem('opsnotes_backup', JSON.stringify({
+          notes, temasList, agendaApuntes, agendaProyectos, agendaRecordatorios, agendaAutoSchedules, updatedAt: Date.now()
+        }));
+      } catch (e) {}
     }
 
     async function saveNotes() {
@@ -1628,7 +2940,9 @@
       try {
         isLocalWritePending = true;
         updateSyncUI('syncing');
-        await setDoc(doc(db, 'opsnotes', 'notes'), { notes, temasList, updatedAt: Date.now() });
+        await setDoc(doc(db, 'opsnotes', 'notes'), {
+          notes, temasList, agendaApuntes, agendaProyectos, agendaRecordatorios, agendaAutoSchedules, updatedAt: Date.now()
+        });
         updateSyncUI('online');
       } catch (e) {
         updateSyncUI('error');
@@ -1646,39 +2960,47 @@
       const nameEl = document.getElementById('taskName');
       const obsEl = document.getElementById('taskObs');
       const dateEl = document.getElementById('taskDueDate');
-      const editBar = document.getElementById('pendComposerEditBar');
-      const prioBtn = document.getElementById('taskPriorityBtn');
-      const obsToggleBtn = document.getElementById('taskObsToggleBtn');
-
-      nameEl.value = '';
-      nameEl.style.height = 'auto';
-      obsEl.value = '';
-      obsEl.classList.remove('visible');
-      dateEl.value = '';
-      editBar.classList.remove('visible');
+      const startEl = document.getElementById('agendaStartTime');
+      const endEl = document.getElementById('agendaEndTime');
+      const prioEl = document.getElementById('agendaTaskPriority');
+      const statusEl = document.getElementById('agendaTaskStatus');
+      const projEl = document.getElementById('agendaTaskProject');
+      const headerEl = document.getElementById('agendaTaskFormTitle');
+      if (nameEl) { nameEl.value = ''; nameEl.style.height = 'auto'; }
+      if (obsEl) obsEl.value = '';
+      if (dateEl) dateEl.value = agendaSelectedDate;
+      if (startEl) startEl.value = '';
+      if (endEl) endEl.value = '';
+      if (prioEl) prioEl.value = 'normal';
+      if (statusEl) statusEl.value = 'pending';
+      if (projEl) projEl.value = '';
+      if (headerEl) headerEl.textContent = 'Nueva Tarea';
       taskPriority = 'normal';
-      showObsField = false;
-      prioBtn.classList.remove('active-high');
-      prioBtn.textContent = 'Prioridad: Normal';
-      obsToggleBtn.classList.remove('active-obs');
     }
 
     window.cancelEditTask = function () {
       editingTaskId = null;
+      agendaShowTaskForm = false;
       clearTaskForm();
+      renderPendientesView();
     };
 
     window.addTask = function () {
       const taskNameEl = document.getElementById('taskName');
-      const taskName = taskNameEl.value.trim();
-      if (!taskName) { showToast('⚠️ Escribe el pendiente primero'); taskNameEl.focus(); return; }
+      const taskName = taskNameEl ? taskNameEl.value.trim() : '';
+      if (!taskName) { showToast('⚠️ Escribe el título de la tarea'); taskNameEl?.focus(); return; }
 
       const areaSel = document.getElementById('taskAreaSelect');
-      const targetTema = (areaSel && areaSel.value ? areaSel.value : activeTema || 'General').trim();
+      const targetTema = (areaSel && areaSel.value ? areaSel.value : 'Operaciones').trim();
       if (!temasList.includes(targetTema)) temasList.push(targetTema);
 
-      const dueDateVal = document.getElementById('taskDueDate').value || '';
-      const obsVal = document.getElementById('taskObs').value.trim() || '';
+      const dueDateVal = document.getElementById('taskDueDate')?.value || agendaSelectedDate;
+      const startTimeVal = document.getElementById('agendaStartTime')?.value || '';
+      const endTimeVal = document.getElementById('agendaEndTime')?.value || '';
+      const prioVal = document.getElementById('agendaTaskPriority')?.value || 'normal';
+      const statusVal = document.getElementById('agendaTaskStatus')?.value || 'pending';
+      const projVal = document.getElementById('agendaTaskProject')?.value || '';
+      const obsVal = document.getElementById('taskObs')?.value.trim() || '';
 
       if (editingTaskId) {
         const existing = notes.find((n) => n.id === editingTaskId);
@@ -1688,14 +3010,20 @@
           existing.observations = obsVal;
           existing.description = obsVal;
           existing.dueDate = dueDateVal;
-          existing.priority = taskPriority;
+          existing.startTime = startTimeVal;
+          existing.endTime = endTimeVal;
+          existing.dueTime = startTimeVal;
+          existing.priority = prioVal;
+          existing.status = statusVal;
+          existing.projectId = projVal;
         }
         editingTaskId = null;
+        agendaShowTaskForm = false;
         clearTaskForm();
         renderPendientesView();
         updateStats();
         saveNotes();
-        showToast('✅ Pendiente actualizado');
+        showToast('✅ Tarea actualizada');
         return;
       }
 
@@ -1708,8 +3036,14 @@
         observations: obsVal,
         description: obsVal,
         dueDate: dueDateVal,
-        dueTime: '',
-        priority: taskPriority,
+        originalDueDate: dueDateVal,
+        startTime: startTimeVal,
+        endTime: endTimeVal,
+        dueTime: startTimeVal,
+        priority: prioVal,
+        status: statusVal,
+        projectId: projVal,
+        rescheduleCount: 0,
         completed: false,
         responsible: '',
         store: '',
@@ -1719,48 +3053,53 @@
         time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }),
       });
 
+      agendaShowTaskForm = false;
       clearTaskForm();
-      if (pendFilter === 'done') pendFilter = 'open';
+      if (agendaDayTab === 'finalizadas') agendaDayTab = 'hoy';
+      agendaSelectedDate = dueDateVal || agendaSelectedDate;
       renderPendientesView();
       updateStats();
       saveNotes();
-      showToast('✅ Agregado a ' + targetTema);
-      taskNameEl.focus();
+      showToast('✅ Tarea agregada a Mi Agenda');
     };
 
     window.editTask = function (id) {
       const note = notes.find((n) => n.id === id);
       if (!note) return;
       editingTaskId = id;
+      agendaSection = 'dia';
+      agendaShowTaskForm = true;
+      renderPendientesView();
 
       const taskNameEl = document.getElementById('taskName');
       const obsEl = document.getElementById('taskObs');
       const dateEl = document.getElementById('taskDueDate');
+      const startEl = document.getElementById('agendaStartTime');
+      const endEl = document.getElementById('agendaEndTime');
       const areaSel = document.getElementById('taskAreaSelect');
-      const editBar = document.getElementById('pendComposerEditBar');
-      const prioBtn = document.getElementById('taskPriorityBtn');
-      const obsToggleBtn = document.getElementById('taskObsToggleBtn');
+      const prioEl = document.getElementById('agendaTaskPriority');
+      const statusEl = document.getElementById('agendaTaskStatus');
+      const projEl = document.getElementById('agendaTaskProject');
+      const headerEl = document.getElementById('agendaTaskFormTitle');
 
       const obs = (note.observations || note.description || '').trim();
-      taskNameEl.value = note.text || '';
-      taskNameEl.style.height = 'auto';
-      taskNameEl.style.height = Math.min(taskNameEl.scrollHeight, 130) + 'px';
+      if (taskNameEl) {
+        taskNameEl.value = note.text || '';
+        taskNameEl.style.height = 'auto';
+        taskNameEl.style.height = Math.min(taskNameEl.scrollHeight, 130) + 'px';
+      }
       if (areaSel && note.tema) areaSel.value = note.tema;
-      dateEl.value = note.dueDate || '';
+      if (dateEl) dateEl.value = note.dueDate || agendaSelectedDate;
+      if (startEl) startEl.value = note.startTime || note.dueTime || '';
+      if (endEl) endEl.value = note.endTime || '';
+      if (prioEl) prioEl.value = note.priority || 'normal';
+      if (statusEl) statusEl.value = note.status || 'pending';
+      if (projEl) projEl.value = note.projectId ? String(note.projectId) : '';
+      if (obsEl) obsEl.value = obs;
+      if (headerEl) headerEl.textContent = 'Editando Tarea';
 
-      taskPriority = note.priority === 'high' ? 'high' : 'normal';
-      prioBtn.classList.toggle('active-high', taskPriority === 'high');
-      prioBtn.textContent = taskPriority === 'high' ? 'Prioridad: Alta' : 'Prioridad: Normal';
-
-      showObsField = !!obs;
-      obsEl.value = obs;
-      obsEl.classList.toggle('visible', showObsField);
-      obsToggleBtn.classList.toggle('active-obs', showObsField);
-      editBar.classList.add('visible');
-
-      taskNameEl.focus();
+      taskNameEl?.focus();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('✏️ Editando — modifica y toca el botón azul para guardar');
     };
 
     window.toggleTaskDone = function (id) {
@@ -2520,15 +3859,18 @@
       document.getElementById('darkModeBtn').textContent = isDark ? '☀️' : '🌙';
     };
 
-    document.getElementById('taskName').addEventListener('keydown', (e) => {
+    document.getElementById('taskName')?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.addTask(); }
     });
-    document.getElementById('taskName').addEventListener('input', function () {
+    document.getElementById('taskName')?.addEventListener('input', function () {
       this.style.height = 'auto';
       this.style.height = Math.min(this.scrollHeight, 130) + 'px';
     });
-    document.getElementById('newTemaInput').addEventListener('keydown', (e) => {
+    document.getElementById('newTemaInput')?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); window.addTema(); }
+    });
+    document.getElementById('taskActionOverlay')?.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('taskActionOverlay')) window.agendaCloseTaskAction();
     });
 
     try {
@@ -2537,6 +3879,12 @@
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.notes)) notes = parsed.notes;
         if (Array.isArray(parsed.temasList)) temasList = parsed.temasList;
+        if (Array.isArray(parsed.agendaApuntes)) agendaApuntes = parsed.agendaApuntes;
+        if (Array.isArray(parsed.agendaProyectos)) agendaProyectos = parsed.agendaProyectos;
+        if (Array.isArray(parsed.agendaRecordatorios)) agendaRecordatorios = parsed.agendaRecordatorios;
+        if (parsed.agendaAutoSchedules && typeof parsed.agendaAutoSchedules === 'object') {
+          agendaAutoSchedules = { ...agendaAutoSchedules, ...parsed.agendaAutoSchedules };
+        }
       }
     } catch (e) {}
 
@@ -2565,6 +3913,12 @@
           const data = snap.data();
           notes = Array.isArray(data.notes) ? data.notes : [];
           if (Array.isArray(data.temasList)) temasList = data.temasList;
+          if (Array.isArray(data.agendaApuntes)) agendaApuntes = data.agendaApuntes;
+          if (Array.isArray(data.agendaProyectos)) agendaProyectos = data.agendaProyectos;
+          if (Array.isArray(data.agendaRecordatorios)) agendaRecordatorios = data.agendaRecordatorios;
+          if (data.agendaAutoSchedules && typeof data.agendaAutoSchedules === 'object') {
+            agendaAutoSchedules = { ...agendaAutoSchedules, ...data.agendaAutoSchedules };
+          }
           syncTemasFromNotes();
           saveLocalBackup();
           if (currentMode === 'pendientes') renderPendientesView();
