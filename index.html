@@ -1655,14 +1655,27 @@ body.dark-mode .agenda-action-option.selected {
   </style>
 </head>
 <body class="dark-mode">
-  <div id="lockScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#0754C5,#0875FF);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;">
-    <div style="background:white;border-radius:20px;padding:32px 28px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
-      <div style="font-size:2.5rem;margin-bottom:8px;">🔒</div>
-      <h2 style="font-size:1.2rem;font-weight:700;color:#1e293b;margin-bottom:6px;">OpsNotes</h2>
-      <p style="font-size:0.85rem;color:#64748b;margin-bottom:20px;">Ingresa el PIN para continuar</p>
-      <input type="password" inputmode="numeric" pattern="[0-9]*" id="pinInput" maxlength="6" placeholder="••••••" style="width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:12px;font-size:1.4rem;text-align:center;letter-spacing:8px;font-family:inherit;margin-bottom:14px;background:#fff;color:#1e293b;" />
-      <button onclick="checkPin()" style="width:100%;padding:14px;background:#0875FF;color:white;border:none;border-radius:12px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;">Entrar</button>
-      <p id="pinError" style="font-size:0.8rem;color:#dc2626;margin-top:12px;display:none;">PIN incorrecto, intenta de nuevo</p>
+  <div id="authGateScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#0754C5,#0875FF);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;">
+    <div style="background:white;border-radius:20px;padding:32px 28px;max-width:360px;width:100%;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,0.28);">
+      <div style="font-size:2.4rem;margin-bottom:8px;">🛡️</div>
+      <h2 style="font-size:1.25rem;font-weight:700;color:#1e293b;margin-bottom:6px;">OpsNotes — Mi Agenda Ejecutiva</h2>
+      <p style="font-size:0.84rem;color:#64748b;margin-bottom:22px;line-height:1.45;">Inicia sesión con tu cuenta de Google para acceder a tus notas, agenda y sincronización segura en tiempo real.</p>
+      <button type="button" id="authGateSignInBtn" class="gsi-material-button" onclick="signInOpsNotes()" style="width:100%;height:44px;justify-content:center;">
+        <div class="gsi-material-button-state"></div>
+        <div class="gsi-material-button-content-wrapper">
+          <div class="gsi-material-button-icon">
+            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display:block;">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+              <path fill="none" d="M0 0h48v48H0z"></path>
+            </svg>
+          </div>
+          <span class="gsi-material-button-contents" id="authGateSignInText">Sign in with Google</span>
+        </div>
+      </button>
+      <p id="authGateError" style="font-size:0.8rem;color:#dc2626;margin-top:12px;display:none;"></p>
     </div>
   </div>
 
@@ -1683,11 +1696,12 @@ body.dark-mode .agenda-action-option.selected {
         <div class="note-count" id="noteCount">0 notas</div>
       </div>
     </div>
-    <div style="margin-top:8px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;">
       <a id="notionLinkBtn" href="https://app.notion.com/d421793e076540878625f7c2dc2e8fc3" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.15);border-radius:8px;color:white;text-decoration:none;font-size:0.75rem;font-weight:600;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.213.98l14.523-.84c.84-.046.933-.56.933-1.166V6.354c0-.606-.233-.933-.746-.887l-15.177.887c-.56.047-.746.327-.746.933zm14.337.746c.093.42 0 .84-.42.887l-.7.14v10.264c-.606.327-1.166.514-1.633.514-.746 0-.933-.234-1.492-.933l-4.577-7.186v6.952l1.446.327s0 .84-1.166.84l-3.22.187c-.093-.187 0-.653.327-.746l.84-.233V9.854l-1.166-.093c-.093-.42.14-1.026.793-1.073l3.454-.233 4.764 7.279V9.34l-1.213-.14c-.093-.514.28-.887.746-.933z"/></svg>
         <span id="notionLinkLabel">Ver en Notion</span>
       </a>
+      <button type="button" onclick="openAccountModal()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.15);border:none;border-radius:8px;color:white;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;">👤 Cuenta y Nube</button>
     </div>
   </div>
 
@@ -1922,27 +1936,48 @@ body.dark-mode .agenda-action-option.selected {
     </div>
   </div>
 
+  <div class="modal-overlay" id="accountModalOverlay" style="z-index:1090;">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-header">
+        <h2>☁️ Cuenta y Nube</h2>
+        <button class="modal-close" onclick="closeAccountModal()">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+        <p style="font-size:0.84rem;"><strong>👤 Cuenta:</strong> <span id="modalUserEmail">Verificando...</span></p>
+        <p style="font-size:0.82rem;color:var(--text-light);"><strong>🗄️ Base segura:</strong> <code>smart-momentum-389616</code> → <code>users/{uid}/...</code></p>
+        <button type="button" id="modalImportLegacyBtn" onclick="importLegacyData()" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;">📥 Importar registros históricos desde opsnotes-mega (solo lectura)</button>
+        <button type="button" onclick="signOutOpsNotes()" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(220,38,38,0.35);background:transparent;color:#ef4444;font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;">🚪 Cerrar sesión de Google</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import {
+      getFirestore,
+      doc,
+      collection,
+      query,
+      where,
+      limit,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+      writeBatch,
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
     import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-
-    const FIREBASE_CONFIG = {
-      apiKey: 'AIzaSyB7UqxGynm7oPVZlczmD8IARYnST8haENk',
-      authDomain: 'opsnotes-mega.firebaseapp.com',
-      projectId: 'opsnotes-mega',
-      storageBucket: 'opsnotes-mega.firebasestorage.app',
-      messagingSenderId: '483608190779',
-      appId: '1:483608190779:web:40dcb3202626c12de9e11e',
-    };
 
     const WORKSPACE_FIREBASE_CONFIG = {
       projectId: 'smart-momentum-389616',
       appId: '1:731289145957:web:ca125796d3a7978d636c8c',
       apiKey: 'AIzaSyCrmoZW0QSTj9aCP6N_sUrbMV5PbIQbvW4',
       authDomain: 'smart-momentum-389616.firebaseapp.com',
+      firestoreDatabaseId: 'ai-studio-opsnotesnotasdeo-029f9990-58fb-4e55-8ce7-c83aa0ea459d',
       storageBucket: 'smart-momentum-389616.firebasestorage.app',
       messagingSenderId: '731289145957',
     };
@@ -1955,13 +1990,22 @@ body.dark-mode .agenda-action-option.selected {
     GTASKS_SCOPES.forEach((s) => googleTasksProvider.addScope(s));
 
     try {
-      const app = initializeApp(FIREBASE_CONFIG);
-      db = getFirestore(app);
-      const workspaceApp = initializeApp(WORKSPACE_FIREBASE_CONFIG, 'opsnotes-google-workspace');
-      workspaceAuth = getAuth(workspaceApp);
+      const app = initializeApp(WORKSPACE_FIREBASE_CONFIG);
+      db = getFirestore(app, WORKSPACE_FIREBASE_CONFIG.firestoreDatabaseId);
+      workspaceAuth = getAuth(app);
     } catch (e) {
       console.error('Error Firebase:', e);
     }
+
+    // Remove legacy PIN bypass key if present
+    try { localStorage.removeItem('opsnotes_unlocked'); } catch (e) {}
+
+    let currentUser = null;
+    let currentUserUid = null;
+    let workspaceUnsub = null;
+    let migratedFromLegacy = false;
+    let legacyImportBusy = false;
+    let authGateBusy = false;
 
     // Strictly in-memory token cache (never stored in localStorage/sessionStorage)
     let gTasksAccessToken = null;
@@ -1973,30 +2017,180 @@ body.dark-mode .agenda-action-option.selected {
     let gTasksBusy = false;
     try { gTasksSelectedListId = localStorage.getItem('opsnotes_gtasks_list_id') || ''; } catch (e) {}
 
-    const APP_PIN = '110505';
-    try {
-      if (localStorage.getItem('opsnotes_unlocked') === 'true') {
-        document.getElementById('lockScreen').style.display = 'none';
-      }
-    } catch (e) {}
+    function clampStr(v, maxLen) { return String(v ?? '').trim().slice(0, maxLen); }
+    function sanitizeDocId(prefix, id) { return (prefix + '_' + String(id).replace(/[^a-zA-Z0-9_-]/g, '_')).slice(0, 128); }
 
-    window.checkPin = function () {
-      const input = document.getElementById('pinInput');
-      const lockEl = document.getElementById('lockScreen');
-      const errEl = document.getElementById('pinError');
-      if (input.value === APP_PIN) {
-        try { localStorage.setItem('opsnotes_unlocked', 'true'); } catch (e) {}
-        lockEl.style.display = 'none';
-      } else {
-        errEl.style.display = 'block';
-        input.value = '';
-        input.focus();
+    function updateAuthGateUI(user, errorMsg) {
+      const gate = document.getElementById('authGateScreen');
+      const errEl = document.getElementById('authGateError');
+      const btn = document.getElementById('authGateSignInBtn');
+      const btnText = document.getElementById('authGateSignInText');
+      const modalEmail = document.getElementById('modalUserEmail');
+      const importBtn = document.getElementById('modalImportLegacyBtn');
+      if (gate) gate.style.display = user && user.emailVerified ? 'none' : 'flex';
+      if (errEl) {
+        if (errorMsg) { errEl.textContent = errorMsg; errEl.style.display = 'block'; }
+        else errEl.style.display = 'none';
+      }
+      if (btn) btn.disabled = authGateBusy;
+      if (btnText) btnText.textContent = authGateBusy ? 'Conectando...' : 'Sign in with Google';
+      if (modalEmail) modalEmail.textContent = user?.email || 'No autenticado';
+      if (importBtn) {
+        importBtn.disabled = legacyImportBusy || !user;
+        importBtn.textContent = legacyImportBusy
+          ? '⏳ Importando respaldo desde opsnotes-mega...'
+          : '📥 Importar registros históricos desde opsnotes-mega (solo lectura)';
+      }
+    }
+
+    window.openAccountModal = function () {
+      updateAuthGateUI(currentUser);
+      document.getElementById('accountModalOverlay')?.classList.add('visible');
+    };
+    window.closeAccountModal = function () {
+      document.getElementById('accountModalOverlay')?.classList.remove('visible');
+    };
+
+    window.signInOpsNotes = async function () {
+      if (!workspaceAuth || authGateBusy) return;
+      authGateBusy = true;
+      gTasksIsSigningIn = true;
+      updateAuthGateUI(currentUser);
+      try {
+        const result = await signInWithPopup(workspaceAuth, googleTasksProvider);
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        if (credential && credential.accessToken) {
+          gTasksAccessToken = credential.accessToken;
+          gTasksConnected = true;
+          gTasksUserEmail = result.user.email || result.user.displayName || 'Google conectado';
+          await loadGoogleTaskLists();
+        }
+        showToast('✅ Sesión iniciada con Google');
+      } catch (err) {
+        let msg = 'No se pudo iniciar sesión con Google. Intenta de nuevo.';
+        if (err && err.code === 'auth/popup-closed-by-user') msg = 'Ventana cerrada antes de completar el acceso.';
+        else if (err && err.code === 'auth/unauthorized-domain') msg = 'Dominio no autorizado en Firebase Auth.';
+        updateAuthGateUI(currentUser, msg);
+      } finally {
+        gTasksIsSigningIn = false;
+        authGateBusy = false;
+        updateAuthGateUI(currentUser);
       }
     };
 
-    document.getElementById('pinInput').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') window.checkPin();
-    });
+    window.signOutOpsNotes = async function () {
+      if (workspaceUnsub) { workspaceUnsub(); workspaceUnsub = null; }
+      currentUser = null; currentUserUid = null; migratedFromLegacy = false;
+      notes = []; temasList = []; agendaApuntes = []; agendaProyectos = []; agendaRecordatorios = [];
+      gTasksAccessToken = null; gTasksConnected = false; gTasksUserEmail = ''; gTasksLists = [];
+      try { localStorage.removeItem('opsnotes_backup'); } catch (e) {}
+      try { if (workspaceAuth) await workspaceAuth.signOut(); } catch (e) {}
+      window.closeAccountModal();
+      renderNotes(); updateStats(); updateAuthGateUI(null);
+      showToast('👋 Sesión cerrada correctamente');
+    };
+
+    function parseFsValue(val) {
+      if (!val || typeof val !== 'object') return null;
+      if ('stringValue' in val) return val.stringValue;
+      if ('integerValue' in val) return Number(val.integerValue);
+      if ('doubleValue' in val) return Number(val.doubleValue);
+      if ('booleanValue' in val) return Boolean(val.booleanValue);
+      if ('nullValue' in val) return null;
+      if ('arrayValue' in val) return Array.isArray(val.arrayValue?.values) ? val.arrayValue.values.map(parseFsValue) : [];
+      if ('mapValue' in val) {
+        const out = {};
+        const fields = val.mapValue?.fields || {};
+        Object.keys(fields).forEach((k) => { out[k] = parseFsValue(fields[k]); });
+        return out;
+      }
+      return null;
+    }
+
+    window.importLegacyData = async function () {
+      if (!db || !currentUserUid || legacyImportBusy) return;
+      legacyImportBusy = true;
+      updateAuthGateUI(currentUser);
+      try {
+        const res = await fetch('https://firestore.googleapis.com/v1/projects/opsnotes-mega/databases/(default)/documents/opsnotes/notes', { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.json();
+        const parsed = parseFsValue({ mapValue: { fields: raw.fields || {} } }) || {};
+        const legacyNotes = Array.isArray(parsed.notes) ? parsed.notes : [];
+        const legacyTemas = Array.isArray(parsed.temasList) ? parsed.temasList : [];
+        const legacyApuntes = Array.isArray(parsed.agendaApuntes) ? parsed.agendaApuntes : [];
+        const legacyProyectos = Array.isArray(parsed.agendaProyectos) ? parsed.agendaProyectos : [];
+        const legacyReminders = Array.isArray(parsed.agendaRecordatorios) ? parsed.agendaRecordatorios : [];
+        const legacyAuto = parsed.agendaAutoSchedules && typeof parsed.agendaAutoSchedules === 'object'
+          ? parsed.agendaAutoSchedules : { resumen7: true, resumen12: true, resumen16: true, tareasAlert: true };
+        const batch = writeBatch(db);
+        const uid = currentUserUid;
+        let imported = 0;
+        for (const item of legacyNotes) {
+          const legacyId = Number(item.id) || Date.now() + imported;
+          if (item.mode === 'pendientes') {
+            batch.set(doc(db, 'users', uid, 'tasks', sanitizeDocId('task', legacyId)), {
+              ownerId: uid, legacyId, text: clampStr(item.text || '(sin título)', 1000), tema: clampStr(item.tema || 'General', 100),
+              observations: clampStr(item.observations || item.description || '', 2000), dueDate: clampStr(item.dueDate || '', 20),
+              originalDueDate: clampStr(item.originalDueDate || item.dueDate || '', 20), startTime: clampStr(item.startTime || item.dueTime || '', 16),
+              endTime: clampStr(item.endTime || '', 16), priority: ['high', 'medium', 'normal'].includes(item.priority) ? item.priority : 'normal',
+              status: item.completed ? 'completed' : item.status === 'in_progress' ? 'in_progress' : 'pending', completed: !!item.completed,
+              projectId: clampStr(item.projectId || '', 128), rescheduleCount: Math.max(0, Math.min(1000, Number(item.rescheduleCount) || 0)),
+              googleTaskId: clampStr(item.googleTaskId || '', 256), googleTaskListId: clampStr(item.googleTaskListId || '', 256),
+              time: clampStr(item.time || '', 32), createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+            });
+          } else {
+            batch.set(doc(db, 'users', uid, 'recorridos', sanitizeDocId('rec', legacyId)), {
+              ownerId: uid, legacyId, text: clampStr(item.text || '(sin texto)', 2000),
+              category: ['positive', 'negative', 'temas', 'general'].includes(item.category) ? item.category : 'general',
+              cls: ['positive', 'negative', 'neutral'].includes(item.cls) ? item.cls : 'neutral',
+              mode: ['recorrido', 'reunion', 'proyecto_nota'].includes(item.mode) ? item.mode : 'recorrido',
+              store: clampStr(item.store || '', 100), manager: clampStr(item.manager || '', 100),
+              time: clampStr(item.time || '', 32), createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+            });
+          }
+          imported++;
+        }
+        for (const ap of legacyApuntes) {
+          const legacyId = Number(ap.id) || Date.now() + imported;
+          batch.set(doc(db, 'users', uid, 'notes', sanitizeDocId('ap', legacyId)), {
+            ownerId: uid, legacyId, folder: clampStr(ap.folder || 'Operaciones Retail', 100), text: clampStr(ap.text || '(vacío)', 4000),
+            dateLabel: clampStr(ap.dateLabel || '', 40), createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+          });
+          imported++;
+        }
+        for (const p of legacyProyectos) {
+          const legacyId = Number(p.id) || Date.now() + imported;
+          batch.set(doc(db, 'users', uid, 'projects', sanitizeDocId('proj', legacyId)), {
+            ownerId: uid, legacyId, name: clampStr(p.name || 'Proyecto', 150), desc: clampStr(p.desc || '', 1000),
+            targetDate: clampStr(p.targetDate || '', 20), priority: ['high', 'medium', 'normal'].includes(p.priority) ? p.priority : 'medium',
+            createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+          });
+          imported++;
+        }
+        for (const r of legacyReminders) {
+          const legacyId = Number(r.id) || Date.now() + imported;
+          batch.set(doc(db, 'users', uid, 'reminders', sanitizeDocId('rem', legacyId)), {
+            ownerId: uid, legacyId, title: clampStr(r.title || 'Recordatorio', 200), date: clampStr(r.date || '', 20),
+            time: clampStr(r.time || '09:00', 16), repeat: ['Único', 'Diario', 'Semanal'].includes(r.repeat) ? r.repeat : 'Único',
+            enabled: !!r.enabled, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+          });
+          imported++;
+        }
+        await batch.commit();
+        migratedFromLegacy = true;
+        temasList = Array.from(new Set([...temasList, ...legacyTemas]));
+        agendaAutoSchedules = { ...agendaAutoSchedules, ...legacyAuto };
+        await saveAgendaSettingsDoc(uid);
+        showToast('✅ Importados ' + imported + ' registros sin alterar producción');
+      } catch (err) {
+        console.error('Error importando opsnotes-mega:', err);
+        showToast('⚠️ No se pudo importar el respaldo histórico');
+      } finally {
+        legacyImportBusy = false;
+        updateAuthGateUI(currentUser);
+      }
+    };
 
     let notes = [];
     let temasList = [];
@@ -2674,16 +2868,16 @@ body.dark-mode .agenda-action-option.selected {
         const nextIso = addDaysIso(getLocalTodayIso(), 1);
         if (!note.originalDueDate) note.originalDueDate = note.dueDate || getLocalTodayIso();
         note.dueDate = nextIso; note.completed = false; note.rescheduleCount = (note.rescheduleCount || 0) + 1;
-        renderPendientesView(); saveNotes(); showToast('📅 Movida para mañana (' + formatShortDayEs(nextIso) + ')');
+        renderPendientesView(); persistCloud((uid) => rescheduleTaskDoc(uid, note)); showToast('📅 Movida para mañana (' + formatShortDayEs(nextIso) + ')');
       } else if (choice === 'reschedule') {
         const newDate = document.getElementById('taskActionReschedDate')?.value;
         if (!newDate) { showToast('⚠️ Elige una fecha válida'); return; }
         if (!note.originalDueDate) note.originalDueDate = note.dueDate || getLocalTodayIso();
         note.dueDate = newDate; note.completed = false; note.rescheduleCount = (note.rescheduleCount || 0) + 1;
-        renderPendientesView(); saveNotes(); showToast('📅 Reprogramada para ' + formatShortDayEs(newDate));
+        renderPendientesView(); persistCloud((uid) => rescheduleTaskDoc(uid, note)); showToast('📅 Reprogramada para ' + formatShortDayEs(newDate));
       } else if (choice === 'in_progress') {
         note.status = note.status === 'in_progress' ? 'pending' : 'in_progress'; note.completed = false;
-        renderPendientesView(); saveNotes(); showToast(note.status === 'in_progress' ? '⏳ Marcada en ejecución' : '📋 Mantenida en pendientes');
+        renderPendientesView(); persistCloud((uid) => updateTaskStatusDoc(uid, note)); showToast(note.status === 'in_progress' ? '⏳ Marcada en ejecución' : '📋 Mantenida en pendientes');
       } else if (choice === 'gtasks') {
         window.syncSingleTaskToGoogleTasks(id);
       } else if (choice === 'edit') {
@@ -2705,7 +2899,7 @@ body.dark-mode .agenda-action-option.selected {
           t.dueDate = tomorrowIso;
           t.rescheduleCount = (t.rescheduleCount || 0) + 1;
         });
-        renderPendientesView(); saveNotes(); showToast('📅 ' + pendingToday.length + ' tarea(s) movidas para mañana');
+        renderPendientesView(); persistCloud((uid) => Promise.all(pendingToday.map((t) => rescheduleTaskDoc(uid, t)))); showToast('📅 ' + pendingToday.length + ' tarea(s) movidas para mañana');
       }, { okText: 'Confirmar traslado', okColor: 'var(--primary)' });
     };
     window.agendaOpenFolder = function (folder) { agendaActiveFolder = folder; renderPendientesView(); };
@@ -2721,17 +2915,19 @@ body.dark-mode .agenda-action-option.selected {
       const text = document.getElementById('agendaApunteText')?.value.trim() || '';
       if (!text) { showToast('⚠️ Escribe el contenido del apunte'); return; }
       const folder = document.getElementById('agendaApunteFolder')?.value || APUNTE_FOLDERS[0].id;
-      agendaApuntes.unshift({ id: Date.now(), folder, text, dateLabel: formatShortDayEs(getLocalTodayIso()) });
-      agendaShowApunteForm = false; renderPendientesView(); saveNotes(); showToast('✅ Apunte guardado en ' + folder);
+      const newAp = { id: Date.now(), folder, text, dateLabel: formatShortDayEs(getLocalTodayIso()) };
+      agendaApuntes.unshift(newAp);
+      agendaShowApunteForm = false; renderPendientesView(); persistCloud((uid) => upsertApunteDoc(uid, newAp)); showToast('✅ Apunte guardado en ' + folder);
     };
-    window.agendaDeleteApunte = function (id) { agendaApuntes = agendaApuntes.filter((a) => a.id !== id); renderPendientesView(); saveNotes(); showToast('🗑️ Apunte eliminado'); };
+    window.agendaDeleteApunte = function (id) { const t = agendaApuntes.find((a) => a.id === id); agendaApuntes = agendaApuntes.filter((a) => a.id !== id); renderPendientesView(); persistCloud((uid) => deleteApunteDoc(uid, id, t?.docId)); showToast('🗑️ Apunte eliminado'); };
     window.agendaConvertApunteToTask = function (id) {
       const ap = agendaApuntes.find((a) => a.id === id);
       if (!ap) return;
-      notes.push({ id: Date.now(), tema: ap.folder || 'General', text: ap.text, observations: 'Creado desde Mis Apuntes', description: 'Creado desde Mis Apuntes', dueDate: getLocalTodayIso(), startTime: '', endTime: '', priority: 'normal', status: 'pending', completed: false, mode: 'pendientes', cls: 'neutral', time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) });
-      saveNotes(); updateStats(); showToast('✅ Convertido en tarea para hoy en Mi Día');
+      const newTask = { id: Date.now(), tema: ap.folder || 'General', text: ap.text, observations: 'Creado desde Mis Apuntes', description: 'Creado desde Mis Apuntes', dueDate: getLocalTodayIso(), originalDueDate: getLocalTodayIso(), startTime: '', endTime: '', priority: 'normal', status: 'pending', completed: false, mode: 'pendientes', cls: 'neutral', time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) };
+      notes.push(newTask);
+      persistCloud((uid) => upsertTaskDoc(uid, newTask)); updateStats(); showToast('✅ Convertido en tarea para hoy en Mi Día');
     };
-    window.agendaToggleAutoSchedule = function (key) { agendaAutoSchedules[key] = !agendaAutoSchedules[key]; renderPendientesView(); saveNotes(); };
+    window.agendaToggleAutoSchedule = function (key) { agendaAutoSchedules[key] = !agendaAutoSchedules[key]; renderPendientesView(); persistCloud((uid) => saveAgendaSettingsDoc(uid)); };
     window.agendaToggleRemForm = function (force) { agendaShowRemForm = typeof force === 'boolean' ? force : !agendaShowRemForm; renderPendientesView(); if (agendaShowRemForm) setTimeout(() => document.getElementById('agendaRemTitle')?.focus(), 40); };
     window.agendaSaveReminder = function () {
       const title = document.getElementById('agendaRemTitle')?.value.trim() || '';
@@ -2739,11 +2935,12 @@ body.dark-mode .agenda-action-option.selected {
       const date = document.getElementById('agendaRemDate')?.value || getLocalTodayIso();
       const time = document.getElementById('agendaRemTime')?.value || '09:00';
       const repeat = document.getElementById('agendaRemRepeat')?.value || 'Único';
-      agendaRecordatorios.unshift({ id: Date.now(), title, date, time, repeat, enabled: true });
-      agendaShowRemForm = false; renderPendientesView(); saveNotes(); showToast('🔔 Recordatorio guardado');
+      const newRem = { id: Date.now(), title, date, time, repeat, enabled: true };
+      agendaRecordatorios.unshift(newRem);
+      agendaShowRemForm = false; renderPendientesView(); persistCloud((uid) => upsertReminderDoc(uid, newRem)); showToast('🔔 Recordatorio guardado');
     };
-    window.agendaToggleReminder = function (id) { const r = agendaRecordatorios.find((x) => x.id === id); if (!r) return; r.enabled = !r.enabled; renderPendientesView(); saveNotes(); };
-    window.agendaDeleteReminder = function (id) { agendaRecordatorios = agendaRecordatorios.filter((x) => x.id !== id); renderPendientesView(); saveNotes(); showToast('🗑️ Recordatorio eliminado'); };
+    window.agendaToggleReminder = function (id) { const r = agendaRecordatorios.find((x) => x.id === id); if (!r) return; r.enabled = !r.enabled; renderPendientesView(); persistCloud((uid) => upsertReminderDoc(uid, r)); };
+    window.agendaDeleteReminder = function (id) { const t = agendaRecordatorios.find((x) => x.id === id); agendaRecordatorios = agendaRecordatorios.filter((x) => x.id !== id); renderPendientesView(); persistCloud((uid) => deleteReminderDoc(uid, id, t?.docId)); showToast('🗑️ Recordatorio eliminado'); };
     window.agendaToggleProjectForm = function (force) { agendaShowProjectForm = typeof force === 'boolean' ? force : !agendaShowProjectForm; renderPendientesView(); if (agendaShowProjectForm) setTimeout(() => document.getElementById('agendaProjName')?.focus(), 40); };
     window.agendaSaveProject = function () {
       const name = document.getElementById('agendaProjName')?.value.trim() || '';
@@ -2751,10 +2948,11 @@ body.dark-mode .agenda-action-option.selected {
       const desc = document.getElementById('agendaProjDesc')?.value.trim() || '';
       const targetDate = document.getElementById('agendaProjTarget')?.value || '';
       const priority = document.getElementById('agendaProjPrio')?.value || 'medium';
-      agendaProyectos.unshift({ id: Date.now(), name, desc, targetDate, priority });
-      agendaShowProjectForm = false; renderPendientesView(); saveNotes(); showToast('🎯 Proyecto creado: ' + name);
+      const newProj = { id: Date.now(), name, desc, targetDate, priority };
+      agendaProyectos.unshift(newProj);
+      agendaShowProjectForm = false; renderPendientesView(); persistCloud((uid) => upsertProjectDoc(uid, newProj)); showToast('🎯 Proyecto creado: ' + name);
     };
-    window.agendaDeleteProject = function (id) { agendaProyectos = agendaProyectos.filter((p) => p.id !== id); renderPendientesView(); saveNotes(); showToast('🗑️ Proyecto eliminado'); };
+    window.agendaDeleteProject = function (id) { const t = agendaProyectos.find((p) => p.id === id); agendaProyectos = agendaProyectos.filter((p) => p.id !== id); renderPendientesView(); persistCloud((uid) => deleteProjectDoc(uid, id, t?.docId)); showToast('🗑️ Proyecto eliminado'); };
     window.agendaAddTaskForProject = function (projectId) {
       agendaSection = 'dia'; agendaShowTaskForm = true; renderPendientesView();
       const projSel = document.getElementById('agendaTaskProject');
@@ -2809,7 +3007,7 @@ body.dark-mode .agenda-action-option.selected {
         notes = notes.filter((n) => !(n.mode === 'pendientes' && !!n.completed && (!activeTema || (n.tema || 'General') === activeTema)));
         renderPendientesView();
         updateStats();
-        saveNotes();
+        persistCloud((uid) => Promise.all(scopedDone.map((t) => deleteTaskDoc(uid, t.id, t.docId))));
         showToast('🗑️ Tareas completadas limpiadas');
       });
     };
@@ -2831,14 +3029,15 @@ body.dark-mode .agenda-action-option.selected {
       showNewAreaDrawer = false;
       inp.value = '';
       renderPendientesView();
-      saveNotes();
+      persistCloud((uid) => saveAgendaSettingsDoc(uid));
       showToast('✅ Área creada: ' + val);
       document.getElementById('taskName').focus();
     };
 
     window.deleteTema = function (tema, ev) {
       if (ev) ev.stopPropagation();
-      const count = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === tema).length;
+      const removed = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === tema);
+      const count = removed.length;
       const msg = count > 0 ? '¿Eliminar el área "' + tema + '" y sus ' + count + ' pendiente(s)?' : '¿Eliminar el área "' + tema + '"?';
       showConfirm(msg, () => {
         temasList = temasList.filter((t) => t !== tema);
@@ -2846,7 +3045,10 @@ body.dark-mode .agenda-action-option.selected {
         if (activeTema === tema) activeTema = '';
         renderPendientesView();
         updateStats();
-        saveNotes();
+        persistCloud(async (uid) => {
+          await Promise.all(removed.map((t) => deleteTaskDoc(uid, t.id, t.docId)));
+          await saveAgendaSettingsDoc(uid);
+        });
         showToast('🗑️ Área eliminada');
       });
     };
@@ -2934,25 +3136,106 @@ body.dark-mode .agenda-action-option.selected {
       } catch (e) {}
     }
 
-    async function saveNotes() {
+    async function ensureUserProfile(user) {
+      if (!db) return;
+      const ref = doc(db, 'users', user.uid);
+      const snap = await getDoc(ref);
+      const displayName = clampStr(user.displayName || user.email || 'Usuario', 120);
+      const email = clampStr(user.email || '', 180);
+      if (!snap.exists()) {
+        await setDoc(ref, { ownerId: user.uid, displayName, email, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      } else {
+        await updateDoc(ref, { displayName, email, updatedAt: serverTimestamp() });
+      }
+    }
+
+    async function upsertRecorridoDoc(uid, note) {
+      const docId = note.docId || sanitizeDocId('rec', note.id);
+      const ref = doc(db, 'users', uid, 'recorridos', docId);
+      const category = ['positive', 'negative', 'temas', 'general'].includes(note.category) ? note.category : 'positive';
+      const cls = ['positive', 'negative', 'neutral'].includes(note.cls) ? note.cls : 'positive';
+      const mode = ['recorrido', 'reunion', 'proyecto_nota'].includes(note.mode) ? note.mode : 'recorrido';
+      const existing = await getDoc(ref);
+      if (!existing.exists()) {
+        await setDoc(ref, { ownerId: uid, legacyId: Number(note.id) || Date.now(), text: clampStr(note.text || '(sin texto)', 2000), category, cls, mode, store: clampStr(note.store || '', 100), manager: clampStr(note.manager || '', 100), time: clampStr(note.time || '', 32), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      } else {
+        await updateDoc(ref, { text: clampStr(note.text || '(sin texto)', 2000), category, cls, store: clampStr(note.store || '', 100), manager: clampStr(note.manager || '', 100), updatedAt: serverTimestamp() });
+      }
+    }
+    async function deleteRecorridoDoc(uid, id, docId) { await deleteDoc(doc(db, 'users', uid, 'recorridos', docId || sanitizeDocId('rec', id))); }
+
+    async function upsertTaskDoc(uid, task) {
+      const docId = task.docId || sanitizeDocId('task', task.id);
+      const ref = doc(db, 'users', uid, 'tasks', docId);
+      const priority = ['high', 'medium', 'normal'].includes(task.priority) ? task.priority : 'normal';
+      const status = task.completed ? 'completed' : ['pending', 'in_progress', 'completed', 'cancelled'].includes(task.status) ? task.status : 'pending';
+      const existing = await getDoc(ref);
+      if (!existing.exists()) {
+        await setDoc(ref, { ownerId: uid, legacyId: Number(task.id) || Date.now(), text: clampStr(task.text || '(sin título)', 1000), tema: clampStr(task.tema || 'General', 100), observations: clampStr(task.observations || task.description || '', 2000), dueDate: clampStr(task.dueDate || '', 20), originalDueDate: clampStr(task.originalDueDate || task.dueDate || '', 20), startTime: clampStr(task.startTime || task.dueTime || '', 16), endTime: clampStr(task.endTime || '', 16), priority, status, completed: !!task.completed, projectId: clampStr(task.projectId || '', 128), rescheduleCount: Math.max(0, Math.min(1000, Number(task.rescheduleCount) || 0)), googleTaskId: clampStr(task.googleTaskId || '', 256), googleTaskListId: clampStr(task.googleTaskListId || '', 256), time: clampStr(task.time || '', 32), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      } else {
+        await updateDoc(ref, { text: clampStr(task.text || '(sin título)', 1000), tema: clampStr(task.tema || 'General', 100), observations: clampStr(task.observations || task.description || '', 2000), dueDate: clampStr(task.dueDate || '', 20), originalDueDate: clampStr(task.originalDueDate || task.dueDate || '', 20), startTime: clampStr(task.startTime || task.dueTime || '', 16), endTime: clampStr(task.endTime || '', 16), priority, status, completed: !!task.completed, projectId: clampStr(task.projectId || '', 128), updatedAt: serverTimestamp() });
+      }
+    }
+    async function updateTaskStatusDoc(uid, task) {
+      await updateDoc(doc(db, 'users', uid, 'tasks', task.docId || sanitizeDocId('task', task.id)), { completed: !!task.completed, status: task.completed ? 'completed' : task.status === 'in_progress' ? 'in_progress' : 'pending', updatedAt: serverTimestamp() });
+    }
+    async function rescheduleTaskDoc(uid, task) {
+      await updateDoc(doc(db, 'users', uid, 'tasks', task.docId || sanitizeDocId('task', task.id)), { dueDate: clampStr(task.dueDate || '', 20), originalDueDate: clampStr(task.originalDueDate || task.dueDate || '', 20), completed: false, status: task.status === 'in_progress' ? 'in_progress' : 'pending', rescheduleCount: Math.max(0, Math.min(1000, Number(task.rescheduleCount) || 0)), updatedAt: serverTimestamp() });
+    }
+    async function updateTaskGoogleLinkDoc(uid, task) {
+      await updateDoc(doc(db, 'users', uid, 'tasks', task.docId || sanitizeDocId('task', task.id)), { googleTaskId: clampStr(task.googleTaskId || '', 256), googleTaskListId: clampStr(task.googleTaskListId || '', 256), completed: !!task.completed, status: task.completed ? 'completed' : task.status === 'in_progress' ? 'in_progress' : 'pending', updatedAt: serverTimestamp() });
+    }
+    async function deleteTaskDoc(uid, id, docId) { await deleteDoc(doc(db, 'users', uid, 'tasks', docId || sanitizeDocId('task', id))); }
+
+    async function upsertApunteDoc(uid, ap) {
+      await setDoc(doc(db, 'users', uid, 'notes', ap.docId || sanitizeDocId('ap', ap.id)), { ownerId: uid, legacyId: Number(ap.id) || Date.now(), folder: clampStr(ap.folder || 'Operaciones Retail', 100), text: clampStr(ap.text || '(vacío)', 4000), dateLabel: clampStr(ap.dateLabel || '', 40), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+    async function deleteApunteDoc(uid, id, docId) { await deleteDoc(doc(db, 'users', uid, 'notes', docId || sanitizeDocId('ap', id))); }
+
+    async function upsertProjectDoc(uid, proj) {
+      await setDoc(doc(db, 'users', uid, 'projects', proj.docId || sanitizeDocId('proj', proj.id)), { ownerId: uid, legacyId: Number(proj.id) || Date.now(), name: clampStr(proj.name || 'Proyecto', 150), desc: clampStr(proj.desc || '', 1000), targetDate: clampStr(proj.targetDate || '', 20), priority: ['high', 'medium', 'normal'].includes(proj.priority) ? proj.priority : 'medium', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+    async function deleteProjectDoc(uid, id, docId) { await deleteDoc(doc(db, 'users', uid, 'projects', docId || sanitizeDocId('proj', id))); }
+
+    async function upsertReminderDoc(uid, rem) {
+      const ref = doc(db, 'users', uid, 'reminders', rem.docId || sanitizeDocId('rem', rem.id));
+      const existing = await getDoc(ref);
+      if (!existing.exists()) {
+        await setDoc(ref, { ownerId: uid, legacyId: Number(rem.id) || Date.now(), title: clampStr(rem.title || 'Recordatorio', 200), date: clampStr(rem.date || '', 20), time: clampStr(rem.time || '09:00', 16), repeat: ['Único', 'Diario', 'Semanal'].includes(rem.repeat) ? rem.repeat : 'Único', enabled: !!rem.enabled, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      } else {
+        await updateDoc(ref, { enabled: !!rem.enabled, updatedAt: serverTimestamp() });
+      }
+    }
+    async function deleteReminderDoc(uid, id, docId) { await deleteDoc(doc(db, 'users', uid, 'reminders', docId || sanitizeDocId('rem', id))); }
+
+    async function saveAgendaSettingsDoc(uid) {
+      const ref = doc(db, 'users', uid, 'settings', 'agenda');
+      const safeTemas = temasList.map((t) => clampStr(t, 80)).filter(Boolean).slice(0, 50);
+      const existing = await getDoc(ref);
+      const payload = { temasList: safeTemas, resumen7: agendaAutoSchedules.resumen7 !== false, resumen12: agendaAutoSchedules.resumen12 !== false, resumen16: agendaAutoSchedules.resumen16 !== false, tareasAlert: agendaAutoSchedules.tareasAlert !== false, migratedFromLegacy: !!migratedFromLegacy, updatedAt: serverTimestamp() };
+      if (!existing.exists()) await setDoc(ref, { ownerId: uid, ...payload, createdAt: serverTimestamp() });
+      else await updateDoc(ref, payload);
+    }
+
+    async function persistCloud(op) {
       saveLocalBackup();
-      if (!db) { updateSyncUI('error'); return; }
+      if (!db || !currentUserUid) { updateSyncUI('error'); return; }
+      const uid = currentUserUid;
       try {
         isLocalWritePending = true;
         updateSyncUI('syncing');
-        await setDoc(doc(db, 'opsnotes', 'notes'), {
-          notes, temasList, agendaApuntes, agendaProyectos, agendaRecordatorios, agendaAutoSchedules, updatedAt: Date.now()
-        });
+        await op(uid);
         updateSyncUI('online');
       } catch (e) {
+        console.error('Error guardando en Firestore:', e);
         updateSyncUI('error');
       } finally {
-        setTimeout(() => { isLocalWritePending = false; }, 300);
+        setTimeout(() => { isLocalWritePending = false; }, 250);
       }
     }
 
     window.forceCloudSync = async function () {
-      await saveNotes();
+      await persistCloud((uid) => saveAgendaSettingsDoc(uid));
       showToast('☁️ Sincronización con Firebase completada');
     };
 
@@ -2992,7 +3275,8 @@ body.dark-mode .agenda-action-option.selected {
 
       const areaSel = document.getElementById('taskAreaSelect');
       const targetTema = (areaSel && areaSel.value ? areaSel.value : 'Operaciones').trim();
-      if (!temasList.includes(targetTema)) temasList.push(targetTema);
+      let addedNewTema = false;
+      if (!temasList.includes(targetTema)) { temasList.push(targetTema); addedNewTema = true; }
 
       const dueDateVal = document.getElementById('taskDueDate')?.value || agendaSelectedDate;
       const startTimeVal = document.getElementById('agendaStartTime')?.value || '';
@@ -3016,19 +3300,22 @@ body.dark-mode .agenda-action-option.selected {
           existing.priority = prioVal;
           existing.status = statusVal;
           existing.projectId = projVal;
+          persistCloud(async (uid) => {
+            await upsertTaskDoc(uid, existing);
+            if (addedNewTema) await saveAgendaSettingsDoc(uid);
+          });
         }
         editingTaskId = null;
         agendaShowTaskForm = false;
         clearTaskForm();
         renderPendientesView();
         updateStats();
-        saveNotes();
         showToast('✅ Tarea actualizada');
         return;
       }
 
       const areaCount = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === targetTema).length;
-      notes.push({
+      const newTask = {
         id: Date.now(),
         tema: targetTema,
         itemNumber: areaCount + 1,
@@ -3051,7 +3338,8 @@ body.dark-mode .agenda-action-option.selected {
         mode: 'pendientes',
         cls: 'neutral',
         time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }),
-      });
+      };
+      notes.push(newTask);
 
       agendaShowTaskForm = false;
       clearTaskForm();
@@ -3059,7 +3347,10 @@ body.dark-mode .agenda-action-option.selected {
       agendaSelectedDate = dueDateVal || agendaSelectedDate;
       renderPendientesView();
       updateStats();
-      saveNotes();
+      persistCloud(async (uid) => {
+        await upsertTaskDoc(uid, newTask);
+        if (addedNewTema) await saveAgendaSettingsDoc(uid);
+      });
       showToast('✅ Tarea agregada a Mi Agenda');
     };
 
@@ -3106,9 +3397,10 @@ body.dark-mode .agenda-action-option.selected {
       const note = notes.find((n) => n.id === id);
       if (!note) return;
       note.completed = !note.completed;
+      note.status = note.completed ? 'completed' : 'pending';
       renderPendientesView();
       updateStats();
-      saveNotes();
+      persistCloud((uid) => updateTaskStatusDoc(uid, note));
 
       if (gTasksConnected && note.googleTaskId && note.googleTaskListId) {
         const nextStatusLabel = note.completed ? 'completada' : 'pendiente';
@@ -3140,7 +3432,9 @@ body.dark-mode .agenda-action-option.selected {
       if (currentMode === 'pendientes') renderPendientesView();
       renderNotes();
       updateStats();
-      saveNotes();
+      if (target) {
+        persistCloud((uid) => target.mode === 'pendientes' ? deleteTaskDoc(uid, id, target.docId) : deleteRecorridoDoc(uid, id, target.docId));
+      }
       showToast('🗑️ Eliminado');
 
       if (target && target.mode === 'pendientes' && gTasksConnected && target.googleTaskId && target.googleTaskListId) {
@@ -3383,7 +3677,7 @@ body.dark-mode .agenda-action-option.selected {
             note.googleTaskId = res.id;
             note.googleTaskListId = res.listId;
             renderPendientesView();
-            saveNotes();
+            await persistCloud((uid) => updateTaskGoogleLinkDoc(uid, note));
             showToast('✅ Guardado en Google Tasks');
           } catch (err) {
             if (err && err.message === 'AUTH_EXPIRED') handleGoogleTasksAuthExpired();
@@ -3429,7 +3723,7 @@ body.dark-mode .agenda-action-option.selected {
               count++;
             }
             renderPendientesView();
-            saveNotes();
+            await persistCloud((uid) => Promise.all(openTasks.map((n) => updateTaskGoogleLinkDoc(uid, n))));
             showToast('✅ ' + count + ' pendiente(s) enviados a Google Tasks');
           } catch (err) {
             if (err && err.message === 'AUTH_EXPIRED') handleGoogleTasksAuthExpired();
@@ -3457,18 +3751,22 @@ body.dark-mode .agenda-action-option.selected {
         const data = await res.json();
         const items = Array.isArray(data.items) ? data.items : [];
         const byId = new Map(items.map((t) => [t.id, t]));
-        let updatedCount = 0;
+        const updatedTasks = [];
         notes.forEach((n) => {
           if (n.mode === 'pendientes' && n.googleTaskId && byId.has(n.googleTaskId)) {
             const remoteDone = byId.get(n.googleTaskId).status === 'completed';
-            if (!!n.completed !== remoteDone) { n.completed = remoteDone; updatedCount++; }
+            if (!!n.completed !== remoteDone) {
+              n.completed = remoteDone;
+              n.status = remoteDone ? 'completed' : 'pending';
+              updatedTasks.push(n);
+            }
           }
         });
-        if (updatedCount > 0) {
+        if (updatedTasks.length > 0) {
           renderPendientesView();
           updateStats();
-          saveNotes();
-          showToast('🔄 ' + updatedCount + ' estado(s) actualizados desde Google Tasks');
+          await persistCloud((uid) => Promise.all(updatedTasks.map((n) => updateTaskStatusDoc(uid, n))));
+          showToast('🔄 ' + updatedTasks.length + ' estado(s) actualizados desde Google Tasks');
         } else {
           showToast('✅ Todo está al día con Google Tasks');
         }
@@ -3483,6 +3781,8 @@ body.dark-mode .agenda-action-option.selected {
 
     function addNoteInternal(text) {
       const meta = getCategoryMeta(currentMode, currentSentiment);
+      const storeVal = getStoreName();
+      const mgrVal = document.getElementById('managerName')?.value.trim() || '';
 
       if (editingNoteId) {
         const existing = notes.find((n) => n.id === editingNoteId);
@@ -3490,11 +3790,13 @@ body.dark-mode .agenda-action-option.selected {
           existing.text = text;
           existing.category = currentSentiment;
           existing.cls = meta.cls;
+          if (storeVal) existing.store = storeVal;
+          if (mgrVal) existing.manager = mgrVal;
+          persistCloud((uid) => upsertRecorridoDoc(uid, existing));
         }
         editingNoteId = null;
         renderNotes();
         updateStats();
-        saveNotes();
         showToast('✅ Nota actualizada');
         return;
       }
@@ -3504,13 +3806,15 @@ body.dark-mode .agenda-action-option.selected {
         text,
         category: currentSentiment,
         cls: meta.cls,
+        store: storeVal,
+        manager: mgrVal,
         mode: currentMode,
         time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }),
       };
       notes.push(note);
       renderNotes();
       updateStats();
-      saveNotes();
+      persistCloud((uid) => upsertRecorridoDoc(uid, note));
       showToast('✅ ' + meta.label + ' agregado');
     }
 
@@ -3559,20 +3863,29 @@ body.dark-mode .agenda-action-option.selected {
 
     window.clearAll = function () {
       if (currentMode === 'pendientes' && activeTema) {
+        const areaNotes = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === activeTema);
         showConfirm('¿Borrar todos los pendientes del área "' + activeTema + '"?', () => {
           notes = notes.filter((n) => !(n.mode === 'pendientes' && (n.tema || 'General') === activeTema));
           renderPendientesView();
           updateStats();
-          saveNotes();
+          persistCloud((uid) => Promise.all(areaNotes.map((t) => deleteTaskDoc(uid, t.id, t.docId))));
         });
         return;
       }
+      const modeNotes = notes.filter((n) => n.mode === currentMode);
       showConfirm('¿Borrar todos los registros de "' + modeLabels[currentMode] + '"?', () => {
         notes = notes.filter((n) => n.mode !== currentMode);
         if (currentMode === 'pendientes') { temasList = []; activeTema = ''; renderPendientesView(); }
         renderNotes();
         updateStats();
-        saveNotes();
+        persistCloud(async (uid) => {
+          if (currentMode === 'pendientes') {
+            await Promise.all(modeNotes.map((t) => deleteTaskDoc(uid, t.id, t.docId)));
+            await saveAgendaSettingsDoc(uid);
+          } else {
+            await Promise.all(modeNotes.map((n) => deleteRecorridoDoc(uid, n.id, n.docId)));
+          }
+        });
       });
     };
 
@@ -3888,8 +4201,80 @@ body.dark-mode .agenda-action-option.selected {
       }
     } catch (e) {}
 
+    function startAuthenticatedWorkspace(user) {
+      if (!db) return;
+      if (workspaceUnsub) { workspaceUnsub(); workspaceUnsub = null; }
+      currentUser = user;
+      currentUserUid = user.uid;
+      updateAuthGateUI(user);
+      ensureUserProfile(user).catch((e) => console.error('Profile sync:', e));
+
+      const state = { recorridos: [], tasks: [], apuntes: [], proyectos: [], recordatorios: [] };
+      const apply = () => {
+        if (isLocalWritePending) return;
+        notes = [...state.recorridos, ...state.tasks];
+        agendaApuntes = state.apuntes;
+        agendaProyectos = state.proyectos;
+        agendaRecordatorios = state.recordatorios;
+        syncTemasFromNotes();
+        saveLocalBackup();
+        if (currentMode === 'pendientes') renderPendientesView();
+        renderNotes();
+        updateStats();
+        updateSyncUI('online');
+      };
+
+      const uid = user.uid;
+      const unsubs = [
+        onSnapshot(query(collection(db, 'users', uid, 'recorridos'), where('ownerId', '==', uid), limit(250)), (snap) => {
+          state.recorridos = snap.docs.map((d) => { const v = d.data(); return { id: Number(v.legacyId) || Date.now(), docId: d.id, text: v.text || '', category: v.category || 'positive', cls: v.cls || 'positive', store: v.store || '', manager: v.manager || '', mode: v.mode || 'recorrido', time: v.time || '' }; });
+          apply();
+        }, () => updateSyncUI('error')),
+        onSnapshot(query(collection(db, 'users', uid, 'tasks'), where('ownerId', '==', uid), limit(300)), (snap) => {
+          state.tasks = snap.docs.map((d) => { const v = d.data(); return { id: Number(v.legacyId) || Date.now(), docId: d.id, text: v.text || '', tema: v.tema || 'General', observations: v.observations || '', description: v.observations || '', dueDate: v.dueDate || '', originalDueDate: v.originalDueDate || '', startTime: v.startTime || '', endTime: v.endTime || '', dueTime: v.startTime || '', priority: v.priority || 'normal', status: v.status || 'pending', completed: !!v.completed, projectId: v.projectId || '', rescheduleCount: Number(v.rescheduleCount) || 0, googleTaskId: v.googleTaskId || '', googleTaskListId: v.googleTaskListId || '', time: v.time || '', mode: 'pendientes', cls: 'neutral' }; });
+          apply();
+        }, () => updateSyncUI('error')),
+        onSnapshot(query(collection(db, 'users', uid, 'notes'), where('ownerId', '==', uid), limit(300)), (snap) => {
+          state.apuntes = snap.docs.map((d) => { const v = d.data(); return { id: Number(v.legacyId) || Date.now(), docId: d.id, folder: v.folder || 'Operaciones Retail', text: v.text || '', dateLabel: v.dateLabel || '' }; }).sort((a, b) => b.id - a.id);
+          apply();
+        }, () => updateSyncUI('error')),
+        onSnapshot(query(collection(db, 'users', uid, 'projects'), where('ownerId', '==', uid), limit(100)), (snap) => {
+          state.proyectos = snap.docs.map((d) => { const v = d.data(); return { id: Number(v.legacyId) || Date.now(), docId: d.id, name: v.name || '', desc: v.desc || '', targetDate: v.targetDate || '', priority: v.priority || 'medium' }; }).sort((a, b) => b.id - a.id);
+          apply();
+        }, () => updateSyncUI('error')),
+        onSnapshot(query(collection(db, 'users', uid, 'reminders'), where('ownerId', '==', uid), limit(150)), (snap) => {
+          state.recordatorios = snap.docs.map((d) => { const v = d.data(); return { id: Number(v.legacyId) || Date.now(), docId: d.id, title: v.title || '', date: v.date || '', time: v.time || '', repeat: v.repeat || 'Único', enabled: !!v.enabled }; }).sort((a, b) => b.id - a.id);
+          apply();
+        }, () => updateSyncUI('error')),
+        onSnapshot(doc(db, 'users', uid, 'settings', 'agenda'), (snap) => {
+          if (snap.exists()) {
+            const v = snap.data();
+            if (Array.isArray(v.temasList)) temasList = [...v.temasList];
+            agendaAutoSchedules = { resumen7: v.resumen7 !== false, resumen12: v.resumen12 !== false, resumen16: v.resumen16 !== false, tareasAlert: v.tareasAlert !== false };
+            migratedFromLegacy = !!v.migratedFromLegacy;
+            apply();
+          }
+        }, () => updateSyncUI('error')),
+      ];
+      workspaceUnsub = () => unsubs.forEach((u) => u());
+    }
+
+    document.getElementById('accountModalOverlay')?.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('accountModalOverlay')) window.closeAccountModal();
+    });
+
+    window.setMode('recorrido');
+
     if (workspaceAuth) {
       onAuthStateChanged(workspaceAuth, (user) => {
+        if (user && user.emailVerified) {
+          if (currentUserUid !== user.uid) startAuthenticatedWorkspace(user);
+          else { currentUser = user; updateAuthGateUI(user); }
+        } else {
+          if (workspaceUnsub) { workspaceUnsub(); workspaceUnsub = null; }
+          currentUser = null; currentUserUid = null;
+          updateAuthGateUI(null, user && !user.emailVerified ? 'Tu cuenta requiere correo verificado.' : undefined);
+        }
         if (user && gTasksAccessToken) {
           gTasksConnected = true;
           gTasksUserEmail = user.email || user.displayName || 'Google conectado';
@@ -3902,31 +4287,6 @@ body.dark-mode .agenda-action-option.selected {
           renderGoogleTasksBar();
         }
       });
-    }
-
-    window.setMode('recorrido');
-
-    if (db) {
-      onSnapshot(doc(db, 'opsnotes', 'notes'), (snap) => {
-        if (isLocalWritePending) return;
-        if (snap.exists()) {
-          const data = snap.data();
-          notes = Array.isArray(data.notes) ? data.notes : [];
-          if (Array.isArray(data.temasList)) temasList = data.temasList;
-          if (Array.isArray(data.agendaApuntes)) agendaApuntes = data.agendaApuntes;
-          if (Array.isArray(data.agendaProyectos)) agendaProyectos = data.agendaProyectos;
-          if (Array.isArray(data.agendaRecordatorios)) agendaRecordatorios = data.agendaRecordatorios;
-          if (data.agendaAutoSchedules && typeof data.agendaAutoSchedules === 'object') {
-            agendaAutoSchedules = { ...agendaAutoSchedules, ...data.agendaAutoSchedules };
-          }
-          syncTemasFromNotes();
-          saveLocalBackup();
-          if (currentMode === 'pendientes') renderPendientesView();
-          renderNotes();
-          updateStats();
-          updateSyncUI('online');
-        }
-      }, () => updateSyncUI('error'));
     }
   </script>
 </body>
