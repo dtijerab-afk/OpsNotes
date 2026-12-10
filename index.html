@@ -676,6 +676,49 @@
       .bottom-bar { padding: 5px 8px; gap: 5px; }
       .bottom-bar .btn { padding: 7px 6px; font-size: 0.74rem; border-radius: 7px; gap: 4px; }
     }
+
+    /* GOOGLE TASKS BAR & OFFICIAL SIGN IN WITH GOOGLE BUTTON */
+    .gtasks-bar { display: flex; flex-direction: column; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .gtasks-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .gtasks-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .gtasks-icon-box { width: 28px; height: 28px; border-radius: 7px; background: rgba(8, 117, 255, 0.14); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    body.dark-mode .gtasks-icon-box { background: rgba(8, 117, 255, 0.22); color: #60a5fa; }
+    .gtasks-brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .gtasks-brand-text strong { font-size: 0.82rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .gtasks-brand-text span { font-size: 0.72rem; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gtasks-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; }
+    .gtasks-select { flex: 1; min-width: 130px; height: 30px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .gtasks-btn { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font-family: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .gtasks-btn:disabled { opacity: 0.55; cursor: wait; }
+    .gtasks-btn.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .gtasks-btn.danger-text { color: var(--text-light); }
+    .pend-meta-gtasks { color: #16a34a; font-weight: 700; }
+    body.dark-mode .pend-meta-gtasks { color: #4ade80; }
+    .pend-row-btn.gtasks-send { color: var(--primary); }
+    body.dark-mode .pend-row-btn.gtasks-send { color: #60a5fa; }
+    .share-gtasks { background: #2563eb; color: white; }
+
+    .gsi-material-button {
+      -webkit-user-select: none; user-select: none; -webkit-appearance: none;
+      background-color: #ffffff; border: 1px solid #747775; border-radius: 8px; box-sizing: border-box;
+      color: #1f1f1f; cursor: pointer; font-family: 'Roboto', 'Inter', arial, sans-serif;
+      font-size: 13px; height: 36px; letter-spacing: 0.25px; outline: none; overflow: hidden;
+      padding: 0 12px; position: relative; text-align: center; white-space: nowrap; width: auto; flex-shrink: 0;
+    }
+    .gsi-material-button .gsi-material-button-icon { height: 18px; margin-right: 8px; min-width: 18px; width: 18px; }
+    .gsi-material-button .gsi-material-button-content-wrapper { align-items: center; display: flex; flex-direction: row; flex-wrap: nowrap; height: 100%; justify-content: space-between; width: 100%; }
+    .gsi-material-button .gsi-material-button-contents { flex-grow: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+    .gsi-material-button:disabled { opacity: 0.6; cursor: default; }
+
+    @media (max-width: 600px) {
+      .gtasks-bar { padding: 7px 9px; border-radius: 9px; gap: 6px; }
+      .gtasks-icon-box { width: 24px; height: 24px; border-radius: 6px; }
+      .gtasks-brand-text strong { font-size: 0.76rem; }
+      .gtasks-brand-text span { font-size: 0.67rem; }
+      .gtasks-select { height: 27px; font-size: 0.72rem; padding: 0 7px; }
+      .gtasks-btn { height: 27px; padding: 0 8px; font-size: 0.7rem; }
+      .gsi-material-button { height: 32px; padding: 0 10px; font-size: 12px; }
+    }
   </style>
 </head>
 <body class="dark-mode">
@@ -779,6 +822,8 @@
           </button>
         </div>
       </div>
+
+      <div class="gtasks-bar" id="gtasksBar"></div>
 
       <div class="pend-inline-drawer" id="pendNewAreaDrawer">
         <input type="text" class="pend-inline-input" id="newTemaInput" placeholder="Nueva área (ej. Mantenimiento, Personal, Proyectos)..." />
@@ -898,15 +943,16 @@
       <div class="share-btns">
         <button class="share-btn share-email" onclick="shareEmail()">Correo</button>
         <button class="share-btn share-native" id="nativeShareBtn" onclick="shareNative()" style="display:none;">Compartir</button>
+        <button class="share-btn share-gtasks" id="gtasksSummaryBtn" onclick="syncAllToGoogleTasks()">Google Tasks</button>
         <button class="share-btn share-notion" id="notionBtn" onclick="sendToNotion()">Notion</button>
         <button class="share-btn share-copy" onclick="copySummary()">Copiar Texto</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-overlay" id="confirmOverlay">
-    <div class="modal" style="max-width:340px;padding:24px;text-align:center;">
-      <p id="confirmMessage" style="font-size:0.95rem;color:var(--text);margin-bottom:20px;line-height:1.5;"></p>
+  <div class="modal-overlay" id="confirmOverlay" style="z-index:1100;">
+    <div class="modal" style="max-width:360px;padding:22px;text-align:center;">
+      <p id="confirmMessage" style="font-size:0.9rem;color:var(--text);margin-bottom:18px;line-height:1.5;white-space:pre-line;text-align:left;"></p>
       <div style="display:flex;gap:10px;">
         <button onclick="closeConfirm()" style="flex:1;padding:12px;border-radius:10px;border:2px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-family:inherit;cursor:pointer;">Cancelar</button>
         <button id="confirmOkBtn" style="flex:1;padding:12px;border-radius:10px;border:none;background:var(--danger);color:white;font-weight:700;font-family:inherit;cursor:pointer;">Borrar</button>
@@ -919,6 +965,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyB7UqxGynm7oPVZlczmD8IARYnST8haENk',
@@ -929,13 +976,40 @@
       appId: '1:483608190779:web:40dcb3202626c12de9e11e',
     };
 
+    const WORKSPACE_FIREBASE_CONFIG = {
+      projectId: 'smart-momentum-389616',
+      appId: '1:731289145957:web:ca125796d3a7978d636c8c',
+      apiKey: 'AIzaSyCrmoZW0QSTj9aCP6N_sUrbMV5PbIQbvW4',
+      authDomain: 'smart-momentum-389616.firebaseapp.com',
+      storageBucket: 'smart-momentum-389616.firebasestorage.app',
+      messagingSenderId: '731289145957',
+    };
+
+    const GTASKS_SCOPES = ['https://www.googleapis.com/auth/tasks'];
+
     let db = null;
+    let workspaceAuth = null;
+    const googleTasksProvider = new GoogleAuthProvider();
+    GTASKS_SCOPES.forEach((s) => googleTasksProvider.addScope(s));
+
     try {
       const app = initializeApp(FIREBASE_CONFIG);
       db = getFirestore(app);
+      const workspaceApp = initializeApp(WORKSPACE_FIREBASE_CONFIG, 'opsnotes-google-workspace');
+      workspaceAuth = getAuth(workspaceApp);
     } catch (e) {
       console.error('Error Firebase:', e);
     }
+
+    // Strictly in-memory token cache (never stored in localStorage/sessionStorage)
+    let gTasksAccessToken = null;
+    let gTasksIsSigningIn = false;
+    let gTasksConnected = false;
+    let gTasksUserEmail = '';
+    let gTasksLists = [];
+    let gTasksSelectedListId = '';
+    let gTasksBusy = false;
+    try { gTasksSelectedListId = localStorage.getItem('opsnotes_gtasks_list_id') || ''; } catch (e) {}
 
     const APP_PIN = '110505';
     try {
@@ -1249,6 +1323,7 @@
 
       document.getElementById('pendNewAreaDrawer').classList.toggle('visible', showNewAreaDrawer);
       document.getElementById('pendSearchDrawer').classList.toggle('visible', showPendSearch);
+      renderGoogleTasksBar();
 
       const stripEl = document.getElementById('pendAreasStrip');
       if (stripEl) {
@@ -1345,7 +1420,9 @@
               if (n.priority === 'high' && !n.completed) metaParts.push('<span class="pend-meta-high">Alta</span>');
               if (dueMeta) metaParts.push('<span class="' + dueMeta.cls + '">' + escapeHtml(dueMeta.label) + '</span>');
               if (obs) metaParts.push('<span>' + escapeHtml(obs) + '</span>');
+              if (n.googleTaskId) metaParts.push('<span class="pend-meta-gtasks">✓ Google Tasks</span>');
               const metaHtml = metaParts.length > 0 ? '<div class="pend-item-meta">' + metaParts.join('<span aria-hidden="true">·</span>') + '</div>' : '';
+              const gTaskBtnSvg = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>';
 
               return '<div class="pend-item' + (n.completed ? ' is-done' : '') + '">' +
                 '<button type="button" class="pend-check' + (n.completed ? ' checked' : '') + '" onclick="toggleTaskDone(' + n.id + ')" title="' + (n.completed ? 'Marcar pendiente' : 'Marcar hecho') + '">' + (n.completed ? checkSvg : '') + '</button>' +
@@ -1354,6 +1431,7 @@
                 metaHtml +
                 '</div>' +
                 '<div class="pend-item-actions">' +
+                '<button type="button" class="pend-row-btn gtasks-send" onclick="syncSingleTaskToGoogleTasks(' + n.id + ')" title="' + (n.googleTaskId ? 'Actualizar en Google Tasks' : 'Enviar a Google Tasks') + '">' + gTaskBtnSvg + '</button>' +
                 '<button type="button" class="pend-row-btn" onclick="editTask(' + n.id + ')" title="Editar">✏️</button>' +
                 '<button type="button" class="pend-row-btn delete" onclick="deleteNote(' + n.id + ')" title="Eliminar">🗑️</button>' +
                 '</div>' +
@@ -1692,9 +1770,31 @@
       renderPendientesView();
       updateStats();
       saveNotes();
+
+      if (gTasksConnected && note.googleTaskId && note.googleTaskListId) {
+        const nextStatusLabel = note.completed ? 'completada' : 'pendiente';
+        showConfirm(
+          '¿Actualizar también el estado de "' + (note.text || '').slice(0, 70) + '" como ' + nextStatusLabel + ' en Google Tasks?',
+          async () => {
+            if (!gTasksAccessToken) { handleGoogleTasksAuthExpired(); return; }
+            try {
+              await gTasksFetch('/lists/' + encodeURIComponent(note.googleTaskListId) + '/tasks/' + encodeURIComponent(note.googleTaskId), {
+                method: 'PATCH',
+                body: JSON.stringify({ status: note.completed ? 'completed' : 'needsAction', completed: note.completed ? new Date().toISOString() : null }),
+              });
+              showToast('✅ Estado actualizado en Google Tasks');
+            } catch (err) {
+              if (err && err.message === 'AUTH_EXPIRED') handleGoogleTasksAuthExpired();
+              else showToast('⚠️ No se pudo actualizar en Google Tasks');
+            }
+          },
+          { okText: 'Actualizar', okColor: 'var(--primary)' }
+        );
+      }
     };
 
     window.deleteNote = function (id) {
+      const target = notes.find((n) => n.id === id);
       notes = notes.filter((n) => n.id !== id);
       if (editingNoteId === id) editingNoteId = null;
       if (editingTaskId === id) { editingTaskId = null; clearTaskForm(); }
@@ -1703,6 +1803,343 @@
       updateStats();
       saveNotes();
       showToast('🗑️ Eliminado');
+
+      if (target && target.mode === 'pendientes' && gTasksConnected && target.googleTaskId && target.googleTaskListId) {
+        const taskId = target.googleTaskId;
+        const listId = target.googleTaskListId;
+        showConfirm(
+          'Este pendiente estaba sincronizado con Google Tasks:\n\n"' + (target.text || '').slice(0, 70) + '"\n\n¿Deseas eliminarlo también de tu lista en Google Tasks?',
+          async () => {
+            if (!gTasksAccessToken) { handleGoogleTasksAuthExpired(); return; }
+            try {
+              await gTasksFetch('/lists/' + encodeURIComponent(listId) + '/tasks/' + encodeURIComponent(taskId), { method: 'DELETE' });
+              showToast('🗑️ Eliminado también en Google Tasks');
+            } catch (err) {
+              if (err && err.message === 'AUTH_EXPIRED') handleGoogleTasksAuthExpired();
+              else showToast('⚠️ No se pudo eliminar en Google Tasks');
+            }
+          },
+          { okText: 'Eliminar en Tasks', okColor: 'var(--danger)' }
+        );
+      }
+    };
+
+    // GOOGLE TASKS REST API V1 + AUTH
+    const GTASKS_API = 'https://tasks.googleapis.com/tasks/v1';
+
+    async function gTasksFetch(path, init = {}) {
+      const res = await fetch(GTASKS_API + path, {
+        ...init,
+        headers: {
+          Authorization: 'Bearer ' + gTasksAccessToken,
+          'Content-Type': 'application/json',
+          ...(init.headers || {}),
+        },
+      });
+      if (res.status === 401) {
+        gTasksAccessToken = null;
+        throw new Error('AUTH_EXPIRED');
+      }
+      return res;
+    }
+
+    function handleGoogleTasksAuthExpired() {
+      gTasksAccessToken = null;
+      gTasksConnected = false;
+      gTasksUserEmail = '';
+      gTasksLists = [];
+      gTasksBusy = false;
+      renderGoogleTasksBar();
+      showToast('🔑 Tu sesión de Google Tasks expiró. Conéctate de nuevo.');
+    }
+
+    function getSelectedGoogleTaskListName() {
+      if (gTasksSelectedListId === '__new_opsnotes__') return 'OpsNotes (nueva lista)';
+      const found = gTasksLists.find((l) => l.id === gTasksSelectedListId);
+      return found ? found.title : (gTasksLists[0] ? gTasksLists[0].title : 'Mis tareas');
+    }
+
+    async function loadGoogleTaskLists() {
+      if (!gTasksAccessToken) return;
+      try {
+        const res = await gTasksFetch('/users/@me/lists?maxResults=50', { method: 'GET' });
+        if (!res.ok) throw new Error('status ' + res.status);
+        const data = await res.json();
+        gTasksLists = Array.isArray(data.items) ? data.items.map((i) => ({ id: i.id, title: i.title || 'Sin título' })) : [];
+        if (gTasksLists.length > 0 && !gTasksLists.some((l) => l.id === gTasksSelectedListId)) {
+          const opsList = gTasksLists.find((l) => l.title.toLowerCase().includes('opsnotes'));
+          gTasksSelectedListId = opsList ? opsList.id : gTasksLists[0].id;
+          try { localStorage.setItem('opsnotes_gtasks_list_id', gTasksSelectedListId); } catch (e) {}
+        }
+      } catch (err) {
+        if (err && err.message === 'AUTH_EXPIRED') handleGoogleTasksAuthExpired();
+        else showToast('⚠️ No se pudieron leer tus listas de Google Tasks');
+      }
+      renderGoogleTasksBar();
+    }
+
+    function buildGoogleTaskBody(note) {
+      const tema = (note.tema || 'General').trim();
+      const obs = (note.observations || note.description || '').trim();
+      const isHigh = note.priority === 'high';
+      const title = '[' + tema + '] ' + (isHigh ? '[ALTA] ' : '') + (note.text || '').trim();
+      const noteLines = ['Área: ' + tema];
+      if (isHigh) noteLines.push('Prioridad: Alta');
+      if (obs) noteLines.push('Nota: ' + obs);
+      noteLines.push('Enviado desde OpsNotes');
+      const body = {
+        title,
+        notes: noteLines.join('\n'),
+        status: note.completed ? 'completed' : 'needsAction',
+        completed: note.completed ? new Date().toISOString() : null,
+      };
+      if (note.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(note.dueDate)) {
+        body.due = note.dueDate + 'T00:00:00.000Z';
+      }
+      return body;
+    }
+
+    async function ensureTargetGoogleTaskList() {
+      if (gTasksSelectedListId === '__new_opsnotes__' || !gTasksSelectedListId) {
+        const res = await gTasksFetch('/users/@me/lists', { method: 'POST', body: JSON.stringify({ title: 'OpsNotes' }) });
+        if (!res.ok) throw new Error('create list failed');
+        const created = await res.json();
+        gTasksLists.push({ id: created.id, title: created.title });
+        gTasksSelectedListId = created.id;
+        try { localStorage.setItem('opsnotes_gtasks_list_id', gTasksSelectedListId); } catch (e) {}
+        return created.id;
+      }
+      return gTasksSelectedListId;
+    }
+
+    async function upsertGoogleTaskRemote(listId, note) {
+      const body = buildGoogleTaskBody(note);
+      if (note.googleTaskId && note.googleTaskListId === listId) {
+        const patchRes = await gTasksFetch('/lists/' + encodeURIComponent(listId) + '/tasks/' + encodeURIComponent(note.googleTaskId), {
+          method: 'PATCH',
+          body: JSON.stringify(body),
+        });
+        if (patchRes.ok) {
+          const updated = await patchRes.json();
+          return { id: updated.id, listId };
+        }
+        if (patchRes.status !== 404) throw new Error('patch failed');
+      }
+      const postRes = await gTasksFetch('/lists/' + encodeURIComponent(listId) + '/tasks', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      if (!postRes.ok) throw new Error('post failed');
+      const created = await postRes.json();
+      return { id: created.id, listId };
+    }
+
+    function renderGoogleTasksBar() {
+      const bar = document.getElementById('gtasksBar');
+      if (!bar) return;
+      const tasksIconSvg = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>';
+
+      if (!gTasksConnected) {
+        bar.innerHTML =
+          '<div class="gtasks-bar-row">' +
+          '<div class="gtasks-brand"><div class="gtasks-icon-box">' + tasksIconSvg + '</div>' +
+          '<div class="gtasks-brand-text"><strong>Google Tasks</strong><span>Envía tus pendientes para recibir avisos en tu teléfono</span></div></div>' +
+          '<button type="button" class="gsi-material-button" onclick="connectGoogleTasks()"' + (gTasksBusy ? ' disabled' : '') + '>' +
+          '<div class="gsi-material-button-content-wrapper">' +
+          '<div class="gsi-material-button-icon"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display:block;">' +
+          '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>' +
+          '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>' +
+          '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>' +
+          '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>' +
+          '<path fill="none" d="M0 0h48v48H0z"></path></svg></div>' +
+          '<span class="gsi-material-button-contents">' + (gTasksBusy ? 'Conectando…' : 'Sign in with Google') + '</span>' +
+          '</div></button></div>';
+        return;
+      }
+
+      const openScope = notes.filter((n) => n.mode === 'pendientes' && !n.completed && (!activeTema || (n.tema || 'General') === activeTema));
+      const listOptions = gTasksLists.map((l) => '<option value="' + escapeHtml(l.id) + '"' + (l.id === gTasksSelectedListId ? ' selected' : '') + '>' + escapeHtml(l.title) + '</option>').join('');
+
+      bar.innerHTML =
+        '<div class="gtasks-bar-row">' +
+        '<div class="gtasks-brand"><div class="gtasks-icon-box">' + tasksIconSvg + '</div>' +
+        '<div class="gtasks-brand-text"><strong>Google Tasks</strong><span>' + escapeHtml(gTasksUserEmail || 'Cuenta conectada') + '</span></div></div>' +
+        '<button type="button" class="gtasks-btn danger-text" onclick="disconnectGoogleTasks()">Desconectar</button>' +
+        '</div>' +
+        '<div class="gtasks-controls">' +
+        '<select id="gtasksListSelect" class="gtasks-select" onchange="onGoogleTaskListChange()">' + listOptions +
+        '<option value="__new_opsnotes__"' + (gTasksSelectedListId === '__new_opsnotes__' ? ' selected' : '') + '>+ Crear lista "OpsNotes"</option>' +
+        '</select>' +
+        '<button type="button" class="gtasks-btn primary" onclick="syncAllToGoogleTasks()"' + (gTasksBusy ? ' disabled' : '') + '>' + (gTasksBusy ? 'Enviando…' : 'Enviar a Tasks (' + openScope.length + ')') + '</button>' +
+        '<button type="button" class="gtasks-btn" onclick="pullStatusFromGoogleTasks()"' + (gTasksBusy ? ' disabled' : '') + '>↻ Estado</button>' +
+        '</div>';
+    }
+
+    window.connectGoogleTasks = async function () {
+      if (!workspaceAuth || gTasksBusy) return;
+      gTasksBusy = true;
+      gTasksIsSigningIn = true;
+      renderGoogleTasksBar();
+      try {
+        const result = await signInWithPopup(workspaceAuth, googleTasksProvider);
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        if (!credential || !credential.accessToken) throw new Error('no token');
+        gTasksAccessToken = credential.accessToken;
+        gTasksConnected = true;
+        gTasksUserEmail = result.user.email || result.user.displayName || 'Google conectado';
+        await loadGoogleTaskLists();
+        showToast('✅ Conectado a Google Tasks');
+      } catch (err) {
+        gTasksConnected = false;
+        gTasksAccessToken = null;
+        if (err && err.code === 'auth/popup-closed-by-user') showToast('ℹ️ Inicio de sesión cancelado');
+        else if (err && err.code === 'auth/unauthorized-domain') showToast('⚠️ Agrega este dominio en Firebase Auth');
+        else showToast('⚠️ No se pudo conectar con Google Tasks');
+      } finally {
+        gTasksIsSigningIn = false;
+        gTasksBusy = false;
+        renderGoogleTasksBar();
+      }
+    };
+
+    window.disconnectGoogleTasks = async function () {
+      gTasksAccessToken = null;
+      gTasksConnected = false;
+      gTasksUserEmail = '';
+      gTasksLists = [];
+      try { if (workspaceAuth) await workspaceAuth.signOut(); } catch (e) {}
+      renderGoogleTasksBar();
+      showToast('👋 Sesión de Google Tasks cerrada');
+    };
+
+    window.onGoogleTaskListChange = function () {
+      const sel = document.getElementById('gtasksListSelect');
+      if (!sel) return;
+      gTasksSelectedListId = sel.value;
+      if (gTasksSelectedListId && gTasksSelectedListId !== '__new_opsnotes__') {
+        try { localStorage.setItem('opsnotes_gtasks_list_id', gTasksSelectedListId); } catch (e) {}
+      }
+    };
+
+    window.syncSingleTaskToGoogleTasks = function (id) {
+      const note = notes.find((n) => n.id === id);
+      if (!note) return;
+      if (!gTasksConnected || !gTasksAccessToken) {
+        showToast('🔑 Conecta Google Tasks arriba primero');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const listName = getSelectedGoogleTaskListName();
+      const actionVerb = note.googleTaskId ? 'Actualizar' : 'Enviar';
+      const dueLine = note.dueDate ? '\n📅 Fecha: ' + formatDateEs(note.dueDate) : '';
+      showConfirm(
+        '¿' + actionVerb + ' este pendiente en Google Tasks (lista "' + listName + '")?\n\n• [' + (note.tema || 'General') + '] ' + note.text + dueLine,
+        async () => {
+          if (!gTasksAccessToken) { handleGoogleTasksAuthExpired(); return; }
+          gTasksBusy = true;
+          renderGoogleTasksBar();
+          try {
+            const listId = await ensureTargetGoogleTaskList();
+            const res = await upsertGoogleTaskRemote(listId, note);
+            note.googleTaskId = res.id;
+            note.googleTaskListId = res.listId;
+            renderPendientesView();
+            saveNotes();
+            showToast('✅ Guardado en Google Tasks');
+          } catch (err) {
+            if (err && err.message === 'AUTH_EXPIRED') handleGoogleTasksAuthExpired();
+            else showToast('⚠️ Error al enviar a Google Tasks');
+          } finally {
+            gTasksBusy = false;
+            renderGoogleTasksBar();
+          }
+        },
+        { okText: actionVerb, okColor: 'var(--primary)' }
+      );
+    };
+
+    window.syncAllToGoogleTasks = function () {
+      const modalOverlay = document.getElementById('modalOverlay');
+      if (modalOverlay && modalOverlay.classList.contains('visible')) window.closeModal();
+      if (!gTasksConnected || !gTasksAccessToken) {
+        showToast('🔑 Conecta Google Tasks en la barra superior primero');
+        if (currentMode !== 'pendientes') window.setMode('pendientes');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const openTasks = notes.filter((n) => n.mode === 'pendientes' && !n.completed && (!activeTema || (n.tema || 'General') === activeTema));
+      if (openTasks.length === 0) { showToast('ℹ️ No hay pendientes abiertos para enviar'); return; }
+      const listName = getSelectedGoogleTaskListName();
+      const previewLines = openTasks.slice(0, 5).map((n) => '• [' + (n.tema || 'General') + '] ' + (n.text || '').slice(0, 48)).join('\n');
+      const moreLine = openTasks.length > 5 ? '\n… y ' + (openTasks.length - 5) + ' más.' : '';
+      const prefix = gTasksSelectedListId === '__new_opsnotes__' ? 'Se creará la lista "OpsNotes" y se enviarán ' : '¿Enviar/actualizar ';
+
+      showConfirm(
+        prefix + openTasks.length + ' pendiente(s) en Google Tasks (lista "' + listName + '")?\n\n' + previewLines + moreLine,
+        async () => {
+          if (!gTasksAccessToken) { handleGoogleTasksAuthExpired(); return; }
+          gTasksBusy = true;
+          renderGoogleTasksBar();
+          try {
+            const listId = await ensureTargetGoogleTaskList();
+            let count = 0;
+            for (const note of openTasks) {
+              const res = await upsertGoogleTaskRemote(listId, note);
+              note.googleTaskId = res.id;
+              note.googleTaskListId = res.listId;
+              count++;
+            }
+            renderPendientesView();
+            saveNotes();
+            showToast('✅ ' + count + ' pendiente(s) enviados a Google Tasks');
+          } catch (err) {
+            if (err && err.message === 'AUTH_EXPIRED') handleGoogleTasksAuthExpired();
+            else showToast('⚠️ Error al sincronizar con Google Tasks');
+          } finally {
+            gTasksBusy = false;
+            renderGoogleTasksBar();
+          }
+        },
+        { okText: 'Enviar a Tasks', okColor: 'var(--primary)' }
+      );
+    };
+
+    window.pullStatusFromGoogleTasks = async function () {
+      if (!gTasksConnected || !gTasksAccessToken) { handleGoogleTasksAuthExpired(); return; }
+      if (!gTasksSelectedListId || gTasksSelectedListId === '__new_opsnotes__') {
+        showToast('ℹ️ Selecciona una lista existente primero');
+        return;
+      }
+      gTasksBusy = true;
+      renderGoogleTasksBar();
+      try {
+        const res = await gTasksFetch('/lists/' + encodeURIComponent(gTasksSelectedListId) + '/tasks?showCompleted=true&showHidden=true&maxResults=100', { method: 'GET' });
+        if (!res.ok) throw new Error('get failed');
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        const byId = new Map(items.map((t) => [t.id, t]));
+        let updatedCount = 0;
+        notes.forEach((n) => {
+          if (n.mode === 'pendientes' && n.googleTaskId && byId.has(n.googleTaskId)) {
+            const remoteDone = byId.get(n.googleTaskId).status === 'completed';
+            if (!!n.completed !== remoteDone) { n.completed = remoteDone; updatedCount++; }
+          }
+        });
+        if (updatedCount > 0) {
+          renderPendientesView();
+          updateStats();
+          saveNotes();
+          showToast('🔄 ' + updatedCount + ' estado(s) actualizados desde Google Tasks');
+        } else {
+          showToast('✅ Todo está al día con Google Tasks');
+        }
+      } catch (err) {
+        if (err && err.message === 'AUTH_EXPIRED') handleGoogleTasksAuthExpired();
+        else showToast('⚠️ Error al consultar Google Tasks');
+      } finally {
+        gTasksBusy = false;
+        renderGoogleTasksBar();
+      }
     };
 
     function addNoteInternal(text) {
@@ -1767,11 +2204,13 @@
       currentSentiment = note.category;
     };
 
-    function showConfirm(message, onConfirm) {
+    function showConfirm(message, onConfirm, options) {
       document.getElementById('confirmMessage').textContent = message;
       document.getElementById('confirmOverlay').classList.add('visible');
       const btn = document.getElementById('confirmOkBtn');
       const newBtn = btn.cloneNode(true);
+      newBtn.textContent = (options && options.okText) || 'Borrar';
+      newBtn.style.background = (options && options.okColor) || 'var(--danger)';
       btn.parentNode.replaceChild(newBtn, btn);
       newBtn.addEventListener('click', () => { window.closeConfirm(); onConfirm(); });
     }
@@ -2100,6 +2539,22 @@
         if (Array.isArray(parsed.temasList)) temasList = parsed.temasList;
       }
     } catch (e) {}
+
+    if (workspaceAuth) {
+      onAuthStateChanged(workspaceAuth, (user) => {
+        if (user && gTasksAccessToken) {
+          gTasksConnected = true;
+          gTasksUserEmail = user.email || user.displayName || 'Google conectado';
+          loadGoogleTaskLists();
+        } else if (!gTasksIsSigningIn) {
+          gTasksAccessToken = null;
+          gTasksConnected = false;
+          gTasksUserEmail = '';
+          gTasksLists = [];
+          renderGoogleTasksBar();
+        }
+      });
+    }
 
     window.setMode('recorrido');
 
