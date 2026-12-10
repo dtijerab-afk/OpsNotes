@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "OpsNotes — Agenda Ejecutiva",
+  "short_name": "OpsNotes",
+  "description": "Notas de operaciones, recorridos de tienda y agenda ejecutiva de Megatiendas con sincronización segura.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0875FF",
+  "background_color": "#0754C5",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
