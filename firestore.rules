@@ -23,12 +23,14 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+    function isAuthorizedAccount() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'dtijerab@gmail.com';
     }
 
     function isOwner(userId) {
-      return isVerifiedUser() && request.auth.uid == userId;
+      return isAuthorizedAccount() && request.auth.uid == userId;
     }
 
     function isValidId(id) {
@@ -193,7 +195,7 @@ service cloud.firestore {
     // CONNECTION CHECK DOCUMENT (Non-PII, read-only get for signed-in users)
     // =========================================================================
     match /test/connection {
-      allow get: if isSignedIn();
+      allow get: if isAuthorizedAccount();
     }
 
     // =========================================================================
