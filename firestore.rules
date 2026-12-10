@@ -1,0 +1,367 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL PRIMITIVES
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // =========================================================================
+    // VALIDATION BLUEPRINTS (Anti-Update-Gap — synced with firebase-blueprint.json)
+    // =========================================================================
+    function isValidUserProfile(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() <= 180
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecorrido(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.legacyId is number
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 2000
+        && data.category is string
+        && data.category.size() <= 20
+        && data.category in ['positive', 'negative', 'temas', 'general']
+        && data.cls is string
+        && data.cls.size() <= 20
+        && data.cls in ['positive', 'negative', 'neutral']
+        && data.mode is string
+        && data.mode.size() <= 30
+        && data.mode in ['recorrido', 'reunion', 'proyecto_nota']
+        && data.time is string
+        && data.time.size() <= 32
+        && isOptString(data, 'store', 100)
+        && isOptString(data, 'manager', 100)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.legacyId is number
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 1000
+        && data.tema is string
+        && data.tema.size() <= 100
+        && data.priority is string
+        && data.priority.size() <= 16
+        && data.priority in ['high', 'medium', 'normal']
+        && data.status is string
+        && data.status.size() <= 20
+        && data.status in ['pending', 'in_progress', 'completed', 'cancelled']
+        && data.completed is bool
+        && data.rescheduleCount is number
+        && data.rescheduleCount >= 0
+        && data.rescheduleCount <= 1000
+        && isOptString(data, 'observations', 2000)
+        && isOptString(data, 'dueDate', 20)
+        && isOptString(data, 'originalDueDate', 20)
+        && isOptString(data, 'startTime', 16)
+        && isOptString(data, 'endTime', 16)
+        && isOptString(data, 'projectId', 128)
+        && isOptString(data, 'googleTaskId', 256)
+        && isOptString(data, 'googleTaskListId', 256)
+        && isOptString(data, 'time', 32)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApunte(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.legacyId is number
+        && data.folder is string
+        && data.folder.size() >= 1
+        && data.folder.size() <= 100
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 4000
+        && data.dateLabel is string
+        && data.dateLabel.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.legacyId is number
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 150
+        && data.priority is string
+        && data.priority.size() <= 16
+        && data.priority in ['high', 'medium', 'normal']
+        && isOptString(data, 'desc', 1000)
+        && isOptString(data, 'targetDate', 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReminder(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.legacyId is number
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.date is string
+        && data.date.size() <= 20
+        && data.time is string
+        && data.time.size() <= 16
+        && data.repeat is string
+        && data.repeat.size() <= 24
+        && data.repeat in ['Único', 'Diario', 'Semanal']
+        && data.enabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.temasList is list
+        && data.temasList.size() <= 50
+        && (data.temasList.size() == 0 || (data.temasList[0] is string && data.temasList[0].size() <= 80))
+        && data.resumen7 is bool
+        && data.resumen12 is bool
+        && data.resumen16 is bool
+        && data.tareasAlert is bool
+        && data.migratedFromLegacy is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // CONNECTION CHECK DOCUMENT (Non-PII, read-only get for signed-in users)
+    // =========================================================================
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // =========================================================================
+    // USER WORKSPACE & SUBCOLLECTIONS (Strict Owner Isolation)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && incoming().keys().hasAll(['ownerId', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+
+      // 1. RECORRIDOS DE TIENDA & NOTAS HISTÓRICAS
+      match /recorridos/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(itemId)
+          && incoming().keys().hasAll(['ownerId', 'legacyId', 'text', 'category', 'cls', 'mode', 'time', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'legacyId', 'text', 'category', 'cls', 'mode', 'time', 'store', 'manager', 'createdAt', 'updatedAt'])
+          && isValidRecorrido(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(itemId)
+          && isValidRecorrido(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().legacyId == existing().legacyId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'category', 'cls', 'store', 'manager', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 2. TAREAS DE MI AGENDA
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(taskId)
+          && incoming().keys().hasAll(['ownerId', 'legacyId', 'text', 'tema', 'priority', 'status', 'completed', 'rescheduleCount', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly([
+            'ownerId', 'legacyId', 'text', 'tema', 'observations', 'dueDate', 'originalDueDate',
+            'startTime', 'endTime', 'priority', 'status', 'completed', 'projectId',
+            'rescheduleCount', 'googleTaskId', 'googleTaskListId', 'time', 'createdAt', 'updatedAt'
+          ])
+          && isValidTask(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(taskId)
+          && isValidTask(incoming(), userId)
+          && existing().status != 'cancelled'
+          && incoming().ownerId == existing().ownerId
+          && incoming().legacyId == existing().legacyId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'text', 'tema', 'observations', 'dueDate', 'originalDueDate',
+              'startTime', 'endTime', 'priority', 'status', 'completed', 'projectId', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'status', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['dueDate', 'originalDueDate', 'completed', 'status', 'rescheduleCount', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['googleTaskId', 'googleTaskListId', 'completed', 'status', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 3. MIS APUNTES
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(noteId)
+          && incoming().keys().hasAll(['ownerId', 'legacyId', 'folder', 'text', 'dateLabel', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'legacyId', 'folder', 'text', 'dateLabel', 'createdAt', 'updatedAt'])
+          && isValidApunte(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(noteId)
+          && isValidApunte(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().legacyId == existing().legacyId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['folder', 'text', 'dateLabel', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 4. PROYECTOS
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(projectId)
+          && incoming().keys().hasAll(['ownerId', 'legacyId', 'name', 'priority', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'legacyId', 'name', 'desc', 'targetDate', 'priority', 'createdAt', 'updatedAt'])
+          && isValidProject(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidProject(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().legacyId == existing().legacyId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'desc', 'targetDate', 'priority', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 5. RECORDATORIOS
+      match /reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(reminderId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(reminderId)
+          && incoming().keys().hasAll(['ownerId', 'legacyId', 'title', 'date', 'time', 'repeat', 'enabled', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'legacyId', 'title', 'date', 'time', 'repeat', 'enabled', 'createdAt', 'updatedAt'])
+          && isValidReminder(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(reminderId)
+          && isValidReminder(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().legacyId == existing().legacyId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'date', 'time', 'repeat', 'enabled', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(reminderId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 6. CONFIGURACIÓN DE AGENDA
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(settingId)
+          && settingId == 'agenda'
+          && incoming().keys().hasAll(['ownerId', 'temasList', 'resumen7', 'resumen12', 'resumen16', 'tareasAlert', 'migratedFromLegacy', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'temasList', 'resumen7', 'resumen12', 'resumen16', 'tareasAlert', 'migratedFromLegacy', 'createdAt', 'updatedAt'])
+          && isValidSettings(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(settingId)
+          && settingId == 'agenda'
+          && isValidSettings(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['temasList', 'resumen7', 'resumen12', 'resumen16', 'tareasAlert', 'migratedFromLegacy', 'updatedAt']);
+      }
+    }
+  }
+}
