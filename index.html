@@ -2324,57 +2324,118 @@ body.dark-mode .agenda-action-option.selected {
       }
     };
 
+    const ALLOWED_OWNER_EMAIL = 'dtijerab@gmail.com';
+    const DAILY_HISTORY_KEY = 'opsnotes_auto_history_v1';
+
+    function isAuthorizedOwnerUser(user) {
+      return Boolean(user && user.emailVerified && String(user.email || '').toLowerCase() === ALLOWED_OWNER_EMAIL);
+    }
+
+    function getAutomationHistoryList() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(DAILY_HISTORY_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordAutomationHistory(entry) {
+      const current = getAutomationHistoryList();
+      const updated = [entry, ...current.filter((x) => x.id !== entry.id)].slice(0, 30);
+      try { localStorage.setItem(DAILY_HISTORY_KEY, JSON.stringify(updated)); } catch (e) {}
+      return updated;
+    }
+
     window.testDailySummaryNotification = async function (slot) {
       const targetSlot = slot || agendaResumenSlot || '7';
       if (getNotificationPermissionState() !== 'granted') {
         await window.enableBrowserNotifications();
-        if (getNotificationPermissionState() !== 'granted') return;
       }
       const msg = buildDailySummaryNotification(targetSlot);
-      await showLocalBrowserNotification(msg.title, msg.body, 'opsnotes-test-' + targetSlot);
-      showToast('🔔 Notificación de prueba enviada (' + targetSlot + ':00)');
+      const sent = await showLocalBrowserNotification(msg.title, msg.body, 'opsnotes-test-' + targetSlot);
+      const clock = getBogotaClock();
+      const hhmm = String(clock.hour).padStart(2, '0') + ':' + String(clock.minute).padStart(2, '0');
+      recordAutomationHistory({
+        id: 'manual_' + targetSlot + '_' + Date.now(),
+        dateIso: clock.dateIso,
+        slot: targetSlot,
+        label: targetSlot === '7' ? 'Resumen 7:00 a. m.' : targetSlot === '12' ? 'Corte 12:00 m.' : 'Cierre 4:00 p. m.',
+        triggeredAtBogota: clock.dateIso + ' ' + hhmm + ' COT',
+        mode: 'manual',
+        notified: sent,
+        summary: msg.body,
+      });
+      showToast(sent ? '🔔 Notificación de prueba enviada (' + targetSlot + ':00)' : 'ℹ️ ' + msg.body);
+      if (currentMode === 'pendientes') renderPendientesView();
     };
 
     function runDailyAutomationTick() {
-      if (!currentUserUid || getNotificationPermissionState() !== 'granted') return;
+      if (!currentUserUid) return;
       const clock = getBogotaClock();
+      const hhmm = String(clock.hour).padStart(2, '0') + ':' + String(clock.minute).padStart(2, '0');
       let firedMap = {};
       try { firedMap = JSON.parse(localStorage.getItem(DAILY_FIRED_KEY) || '{}') || {}; } catch (e) {}
       let changed = false;
 
       const slots = [
-        { slot: '7', key: 'resumen7', targetHour: 7 },
-        { slot: '12', key: 'resumen12', targetHour: 12 },
-        { slot: '16', key: 'resumen16', targetHour: 16 },
+        { slot: '7', key: 'resumen7', startHour: 7, endHour: 12, label: 'Resumen 7:00 a. m.' },
+        { slot: '12', key: 'resumen12', startHour: 12, endHour: 16, label: 'Corte 12:00 m.' },
+        { slot: '16', key: 'resumen16', startHour: 16, endHour: 24, label: 'Cierre 4:00 p. m.' },
       ];
       slots.forEach((s) => {
         if (!agendaAutoSchedules[s.key]) return;
         const fireId = clock.dateIso + '_slot_' + s.slot;
         if (firedMap[fireId]) return;
-        if (clock.hour === s.targetHour && clock.minute >= 0 && clock.minute <= 14) {
+        if (clock.hour >= s.startHour && clock.hour < s.endHour) {
+          const mode = clock.hour === s.startHour && clock.minute < 15 ? 'scheduled' : 'catchup';
           const msg = buildDailySummaryNotification(s.slot);
-          void showLocalBrowserNotification(msg.title, msg.body, fireId);
           firedMap[fireId] = new Date().toISOString();
           changed = true;
+          agendaResumenSlot = s.slot;
+          recordAutomationHistory({
+            id: fireId,
+            dateIso: clock.dateIso,
+            slot: s.slot,
+            label: s.label,
+            triggeredAtBogota: clock.dateIso + ' ' + hhmm + ' COT',
+            mode,
+            notified: getNotificationPermissionState() === 'granted',
+            summary: msg.body,
+          });
+          void showLocalBrowserNotification(msg.title, msg.body, fireId);
+          showToast(mode === 'catchup' ? '📌 Al reabrir: ' + msg.title : msg.title);
         }
       });
 
       if (agendaAutoSchedules.tareasAlert && Array.isArray(agendaRecordatorios)) {
-        const hhmm = String(clock.hour).padStart(2, '0') + ':' + String(clock.minute).padStart(2, '0');
         agendaRecordatorios.forEach((r) => {
           if (!r.enabled || !r.time) return;
           const dateMatch = !r.date || r.date === clock.dateIso || r.repeat === 'Diario';
           const fireId = clock.dateIso + '_rem_' + r.id + '_' + r.time;
-          if (dateMatch && r.time === hhmm && !firedMap[fireId]) {
-            void showLocalBrowserNotification('⏰ Recordatorio OpsNotes', r.title || 'Recordatorio programado', fireId);
+          if (dateMatch && hhmm >= r.time && !firedMap[fireId]) {
+            const mode = hhmm === r.time ? 'scheduled' : 'catchup';
             firedMap[fireId] = new Date().toISOString();
             changed = true;
+            recordAutomationHistory({
+              id: fireId,
+              dateIso: clock.dateIso,
+              slot: 'reminder',
+              label: 'Recordatorio (' + r.time + ')',
+              triggeredAtBogota: clock.dateIso + ' ' + hhmm + ' COT',
+              mode,
+              notified: getNotificationPermissionState() === 'granted',
+              summary: r.title || 'Recordatorio programado',
+            });
+            void showLocalBrowserNotification('⏰ Recordatorio OpsNotes', r.title || 'Recordatorio programado', fireId);
+            showToast('🔔 Recordatorio: ' + (r.title || 'Recordatorio programado'));
           }
         });
       }
 
       if (changed) {
         try { localStorage.setItem(DAILY_FIRED_KEY, JSON.stringify(firedMap)); } catch (e) {}
+        if (currentMode === 'pendientes') renderPendientesView();
       }
     }
 
@@ -2397,16 +2458,17 @@ body.dark-mode .agenda-action-option.selected {
       const btnText = document.getElementById('authGateSignInText');
       const modalEmail = document.getElementById('modalUserEmail');
       const importBtn = document.getElementById('modalImportLegacyBtn');
-      if (gate) gate.style.display = user && user.emailVerified ? 'none' : 'flex';
+      const authorized = isAuthorizedOwnerUser(user);
+      if (gate) gate.style.display = authorized ? 'none' : 'flex';
       if (errEl) {
         if (errorMsg) { errEl.textContent = errorMsg; errEl.style.display = 'block'; }
         else errEl.style.display = 'none';
       }
       if (btn) btn.disabled = authGateBusy;
       if (btnText) btnText.textContent = authGateBusy ? 'Conectando...' : 'Sign in with Google';
-      if (modalEmail) modalEmail.textContent = user?.email || 'No autenticado';
+      if (modalEmail) modalEmail.textContent = authorized ? (user?.email || ALLOWED_OWNER_EMAIL) : 'No autenticado';
       if (importBtn) {
-        importBtn.disabled = legacyImportBusy || !user;
+        importBtn.disabled = legacyImportBusy || !authorized;
         importBtn.textContent = legacyImportBusy
           ? '⏳ Importando respaldo desde opsnotes-mega...'
           : '📥 Importar registros históricos desde opsnotes-mega (solo lectura)';
@@ -2430,6 +2492,13 @@ body.dark-mode .agenda-action-option.selected {
       updateAuthGateUI(currentUser);
       try {
         const result = await signInWithPopup(workspaceAuth, googleTasksProvider);
+        if (!isAuthorizedOwnerUser(result.user)) {
+          await workspaceAuth.signOut();
+          gTasksAccessToken = null;
+          gTasksConnected = false;
+          updateAuthGateUI(null, 'Acceso restringido exclusivamente a la cuenta autorizada (' + ALLOWED_OWNER_EMAIL + ').');
+          return;
+        }
         const credential = GoogleAuthProvider.credentialFromResult(result);
         if (credential && credential.accessToken) {
           gTasksAccessToken = credential.accessToken;
@@ -3175,12 +3244,22 @@ body.dark-mode .agenda-action-option.selected {
             : '<button type="button" class="agenda-primary-btn" style="padding:8px 12px;font-size:0.75rem;" onclick="enableBrowserNotifications()">Activar</button>') +
           '</div></div>';
 
+        const autoHistory = getAutomationHistoryList();
+        const historyCardHtml =
+          '<div class="agenda-proj-card" style="gap:6px;">' +
+          '<div class="agenda-rem-title">📜 Historial reciente de cortes (' + autoHistory.length + ')</div>' +
+          (autoHistory.length === 0
+            ? '<div class="agenda-rem-sub">Aún no se han ejecutado cortes hoy. Se registran a las 7:00 a. m., 12:00 m. y 4:00 p. m. o al reabrir la app.</div>'
+            : autoHistory.slice(0, 6).map((h) => '<div style="font-size:0.74rem;padding:6px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--border);"><div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;"><span>' + escapeHtml(h.label) + ' · ' + (h.mode === 'catchup' ? 'al reabrir' : h.mode === 'manual' ? 'prueba' : 'en hora') + '</span><span style="color:var(--text-light);font-weight:600;">' + escapeHtml(h.triggeredAtBogota) + '</span></div><div style="color:var(--text-light);margin-top:2px;">' + escapeHtml(h.summary) + '</div></div>').join('')) +
+          '</div>';
+
         bodyEl.innerHTML =
           renderAgendaSubnav('Recordatorios', 'Alertas e informes diarios') +
           notifBannerHtml +
           '<div class="agenda-seg two-col"><button type="button" class="agenda-seg-btn row-btn' + (agendaRemTab === 'activos' ? ' active' : '') + '" onclick="agendaSetRemTab(\'activos\')">Activos</button><button type="button" class="agenda-seg-btn row-btn' + (agendaRemTab === 'automaticos' ? ' active' : '') + '" onclick="agendaSetRemTab(\'automaticos\')">Automáticos</button></div>' +
           remFormHtml +
           '<div class="agenda-task-list">' + (agendaRemTab === 'automaticos' ? autoListHtml : autoListHtml + customListHtml) + '</div>' +
+          historyCardHtml +
           '<button type="button" class="agenda-primary-btn full" onclick="agendaToggleRemForm()">+ Nuevo recordatorio</button>';
         return;
       }
@@ -4672,15 +4751,21 @@ body.dark-mode .agenda-action-option.selected {
 
     if (workspaceAuth) {
       onAuthStateChanged(workspaceAuth, (user) => {
-        if (user && user.emailVerified) {
+        if (isAuthorizedOwnerUser(user)) {
           if (currentUserUid !== user.uid) startAuthenticatedWorkspace(user);
           else { currentUser = user; updateAuthGateUI(user); }
+          runDailyAutomationTick();
         } else {
           if (workspaceUnsub) { workspaceUnsub(); workspaceUnsub = null; }
           currentUser = null; currentUserUid = null;
-          updateAuthGateUI(null, user && !user.emailVerified ? 'Tu cuenta requiere correo verificado.' : undefined);
+          if (user) {
+            void workspaceAuth.signOut();
+            updateAuthGateUI(null, 'Acceso restringido exclusivamente a la cuenta autorizada (' + ALLOWED_OWNER_EMAIL + ').');
+          } else {
+            updateAuthGateUI(null);
+          }
         }
-        if (user && gTasksAccessToken) {
+        if (isAuthorizedOwnerUser(user) && gTasksAccessToken) {
           gTasksConnected = true;
           gTasksUserEmail = user.email || user.displayName || 'Google conectado';
           loadGoogleTaskLists();
@@ -4698,7 +4783,7 @@ body.dark-mode .agenda-action-option.selected {
       });
     }
 
-    // PWA Service Worker, Install prompt, Offline banner & Daily 7/12/4 PM scheduler
+    // PWA Service Worker, Install prompt, Offline banner & Daily 7/12/4 PM scheduler ($0 COP)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW register:', e));
@@ -4731,6 +4816,10 @@ body.dark-mode .agenda-action-option.selected {
 
     setInterval(runDailyAutomationTick, 30000);
     setTimeout(runDailyAutomationTick, 4000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') runDailyAutomationTick();
+    });
+    window.addEventListener('focus', () => runDailyAutomationTick());
   </script>
 </body>
 </html>
