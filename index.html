@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpsNotes — Notas de Operaciones</title>
-  <meta name="description" content="Aplicación de notas de operaciones para Recorridos en Tienda, Reuniones y Pendientes organizados por Áreas y Temas con sincronización en tiempo real en Firebase." />
+  <meta name="description" content="Aplicación de notas de operaciones para Recorridos en Tienda y Pendientes organizados por Áreas con checklist, prioridades y sincronización en tiempo real en Firebase." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@
     .header-subtitle { font-size: 0.75rem; opacity: 0.8; margin-top: 2px; }
     .note-count { background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
     .container { max-width: 640px; margin: 0 auto; padding: 16px; }
-    .mode-selector { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .mode-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
     .mode-btn { padding: 12px 8px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); cursor: pointer; text-align: center; transition: all 0.2s; font-size: 0.75rem; font-weight: 600; color: var(--text-light); font-family: inherit; }
     .mode-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
     .mode-btn svg { display: block; margin: 0 auto 6px; width: 28px; height: 28px; }
@@ -235,271 +235,371 @@
     .sync-dot.syncing { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
     .sync-dot.error { background: #f87171; box-shadow: 0 0 6px #f87171; }
 
-    /* MÓDULO DE PENDIENTES: PENDIENTES -> ÁREAS / TEMAS -> PUNTOS */
-    .pendientes-view-card {
-      display: none;
-      background: var(--card);
-      border-radius: 18px;
-      padding: 22px 20px;
-      box-shadow: var(--shadow-lg);
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .pendientes-view-card.visible { display: flex; }
-    .pendientes-top-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-    .pendientes-top-title { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.2; }
-    .pendientes-top-subtitle { font-size: 0.86rem; color: var(--text-light); margin-top: 4px; }
-    .areas-section-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
-    .areas-section-subtitle { font-size: 0.82rem; color: var(--text-light); margin-top: 3px; margin-bottom: 14px; }
-    .areas-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (max-width: 420px) { .areas-grid { grid-template-columns: 1fr; } }
-    .area-card {
-      background: var(--card-secondary);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 118px;
-    }
-    .area-card:hover {
-      border-color: #0875FF;
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
-    }
-    .area-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .area-folder-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: rgba(8, 117, 255, 0.16);
-      color: #0875FF;
+    /* =========================================================================
+       MÓDULO DE PENDIENTES V2 — TABLERO ÁGIL POR ÁREAS, CHECKLIST Y PRIORIDADES
+       ========================================================================= */
+    .pend-v2 { display: none; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .pend-v2.visible { display: flex; }
+    .pend-summary-bar {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
     }
-    .area-delete-btn {
+    .pend-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-light);
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+    .pend-metrics strong { color: var(--text); font-weight: 700; }
+    .pend-metric-sep { opacity: 0.45; }
+    .pend-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pend-subtle-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-secondary);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .pend-subtle-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pend-subtle-btn.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .pend-subtle-btn.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: #ffffff; }
+
+    .pend-inline-drawer {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .pend-inline-drawer.visible { display: flex; }
+    .pend-inline-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: var(--card-secondary);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .pend-inline-input:focus { outline: none; border-color: var(--primary); }
+
+    .pend-areas-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pend-areas-strip::-webkit-scrollbar { display: none; }
+    .pend-area-tab {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-light);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .pend-area-tab:hover { border-color: var(--primary); color: var(--text); }
+    .pend-area-tab.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .pend-area-tab-count { font-size: 0.74rem; opacity: 0.8; font-variant-numeric: tabular-nums; }
+
+    .pend-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pend-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .pend-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .pend-seg-btn:hover { color: var(--text); }
+    .pend-seg-btn.active { background: var(--card-secondary); color: var(--text); }
+    body.dark-mode .pend-seg-btn.active { background: rgba(8, 117, 255, 0.22); color: #ffffff; }
+    .pend-clear-done-link {
       background: none;
       border: none;
       color: var(--text-light);
-      font-size: 1rem;
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 6px;
-      opacity: 0.55;
-      transition: all 0.2s;
-      line-height: 1;
-    }
-    .area-delete-btn:hover { opacity: 1; color: var(--danger); background: var(--danger-bg); }
-    .area-card-name { font-size: 1.02rem; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 4px; word-break: break-word; }
-    .area-card-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .area-card-count { font-size: 0.8rem; font-weight: 600; color: var(--text-light); }
-    .area-enter-indicator { font-size: 0.78rem; font-weight: 700; color: #0875FF; display: inline-flex; align-items: center; gap: 4px; }
-    .create-area-pill-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
-    @media (max-width: 420px) { .create-area-pill-row { flex-direction: column; align-items: stretch; } }
-    .create-area-pill-input {
-      flex: 1;
-      padding: 12px 16px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      color: var(--text);
-      background: var(--card-secondary);
-      transition: border-color 0.2s;
-    }
-    .create-area-pill-input:focus { outline: none; border-color: #0875FF; }
-    .create-area-pill-btn {
-      padding: 12px 20px;
-      border-radius: 12px;
-      border: none;
-      background: #0875FF;
-      color: #FFFFFF;
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 600;
       font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      padding: 4px 6px;
     }
-    .create-area-pill-btn:hover { background: #0754C5; }
+    .pend-clear-done-link:hover { color: var(--danger); text-decoration: underline; }
 
-    /* PANTALLA B: PUNTOS Y NOTAS DEL ÁREA */
-    .back-to-areas-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--card-secondary);
-      color: var(--text);
-      font-size: 0.84rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      align-self: flex-start;
-    }
-    .back-to-areas-btn:hover { border-color: #0875FF; color: #0875FF; }
-    .active-area-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    .active-area-header-left { display: flex; align-items: center; gap: 12px; }
-    .active-area-folder-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(8, 117, 255, 0.16);
-      color: #0875FF;
+    .pend-composer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
       display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      flex-direction: column;
+      gap: 9px;
     }
-    .active-area-title { font-size: 1.25rem; font-weight: 800; color: var(--text); line-height: 1.2; }
-    .active-area-subtitle { font-size: 0.82rem; color: var(--text-light); margin-top: 2px; }
-    .puntos-count-badge {
-      background: rgba(8, 117, 255, 0.16);
-      color: #60a5fa;
+    .pend-composer-edit-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
       font-size: 0.78rem;
       font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
+      color: var(--primary);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
-    .workspace-composer {
+    .pend-composer-edit-bar.visible { display: flex; }
+    .pend-composer-main { display: flex; align-items: flex-end; gap: 8px; }
+    .pend-composer-textarea {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
       background: var(--card-secondary);
-      border-radius: 14px;
-      padding: 16px;
-      border: 1.5px solid var(--border);
-    }
-    .workspace-composer-label {
-      font-size: 0.9rem;
-      font-weight: 700;
       color: var(--text);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .workspace-textarea {
-      width: 100%;
-      padding: 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      line-height: 1.55;
-      resize: vertical;
-      min-height: 96px;
-      color: var(--text);
-      background: var(--card);
-    }
-    .workspace-textarea:focus { outline: none; border-color: #0875FF; }
-    .add-punto-btn {
-      width: 100%;
-      height: 46px;
-      border-radius: 12px;
-      border: none;
-      background: #0875FF;
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-weight: 700;
       font-size: 0.92rem;
       font-family: inherit;
-      cursor: pointer;
-      margin-top: 12px;
+      line-height: 1.4;
+      resize: none;
+      min-height: 44px;
+      max-height: 130px;
+      transition: border-color 0.15s;
     }
-    .add-punto-btn:hover { background: #0754C5; }
-    .puntos-list-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .puntos-list-title { font-size: 1.02rem; font-weight: 800; color: var(--text); }
-    .punto-card {
-      background: var(--card-secondary);
+    .pend-composer-textarea:focus { outline: none; border-color: var(--primary); }
+    .pend-composer-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pend-icon-btn {
+      width: 42px;
+      height: 42px;
       border-radius: 10px;
-      padding: 9px 12px;
-      border: 1.5px solid var(--border);
-      border-left: 4px solid #0875FF;
-      transition: all 0.2s;
-    }
-    .punto-card-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .punto-number-badge {
-      min-width: 24px;
-      height: 24px;
-      padding: 0 6px;
-      border-radius: 6px;
-      background: #0875FF;
-      color: #FFFFFF;
-      font-size: 0.75rem;
-      font-weight: 800;
+      border: none;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      transition: background 0.15s, transform 0.12s;
     }
-    .punto-main-text {
-      font-size: 0.92rem;
-      font-weight: 500;
+    .pend-icon-btn:active { transform: scale(0.96); }
+    .pend-icon-btn.voice { background: var(--neutral-bg); color: var(--text-light); }
+    .pend-icon-btn.voice.recording { background: var(--danger); color: #ffffff; animation: pulse 1.5s infinite; }
+    .pend-icon-btn.submit { background: var(--primary); color: #ffffff; }
+    .pend-icon-btn.submit:hover { background: var(--primary-dark); }
+
+    .pend-composer-opts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pend-opt-select, .pend-opt-date {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-secondary);
       color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: inherit;
+      max-width: 155px;
+    }
+    .pend-opt-select:focus, .pend-opt-date:focus { outline: none; border-color: var(--primary); }
+    .pend-opt-toggle {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-secondary);
+      color: var(--text-light);
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .pend-opt-toggle.active-high { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+    .pend-opt-toggle.active-obs { border-color: var(--primary); color: var(--primary); }
+    .pend-obs-input {
+      display: none;
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card-secondary);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-family: inherit;
+    }
+    .pend-obs-input.visible { display: block; }
+    .pend-obs-input:focus { outline: none; border-color: var(--primary); }
+
+    .pend-groups-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .pend-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .pend-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--card-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .pend-group-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pend-group-title { font-size: 0.88rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pend-group-progress { font-size: 0.74rem; color: var(--text-light); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pend-group-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pend-group-action-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-light);
+      font-size: 0.74rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .pend-group-action-btn:hover { background: var(--card); border-color: var(--border); color: var(--text); }
+    .pend-group-action-btn.delete:hover { color: var(--danger); border-color: var(--danger); }
+
+    .pend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .pend-item:last-child { border-bottom: none; }
+    .pend-item.is-done { opacity: 0.58; }
+    .pend-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 6px;
+      border: 1.8px solid var(--border);
+      background: transparent;
+      color: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .pend-check:hover { border-color: var(--primary); }
+    .pend-check.checked { background: var(--success); border-color: var(--success); }
+    .pend-item-body { flex: 1; min-width: 0; }
+    .pend-item-text {
+      font-size: 0.9rem;
+      font-weight: 500;
       line-height: 1.4;
+      color: var(--text);
       white-space: pre-wrap;
       word-break: normal;
       overflow-wrap: break-word;
-      flex: 1;
-      min-width: 0;
     }
-    .punto-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .punto-action-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 6px;
+    .pend-item.is-done .pend-item-text { text-decoration: line-through; color: var(--text-light); }
+    .pend-item-meta {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-light);
+      font-variant-numeric: tabular-nums;
+    }
+    .pend-meta-high { color: #f59e0b; font-weight: 700; }
+    .pend-meta-overdue { color: #ef4444; font-weight: 700; }
+    .pend-meta-soon { color: #38bdf8; font-weight: 600; }
+    .pend-item-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pend-row-btn {
       width: 28px;
       height: 28px;
-      padding: 0;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-light);
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
       font-size: 0.78rem;
-      font-family: inherit;
+      transition: all 0.15s;
     }
-    .punto-action-btn:hover { border-color: #0875FF; color: #0875FF; }
-    .punto-action-btn.delete:hover { border-color: var(--danger); color: var(--danger); }
+    .pend-row-btn:hover { background: var(--card-secondary); border-color: var(--border); color: var(--text); }
+    .pend-row-btn.delete:hover { color: var(--danger); border-color: var(--danger); }
+    .pend-empty-box {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-light);
+    }
+    .pend-empty-box strong { display: block; color: var(--text); font-size: 0.92rem; margin-bottom: 4px; }
+    .pend-empty-box span { font-size: 0.8rem; }
 
-    /* OPTIMIZACIÓN ULTRA-DELGADA PARA CELULAR (BLOQUES HORIZONTALES DELGADOS PARA VER MÁS EN PANTALLA) */
+    /* OPTIMIZACIÓN ULTRA-DELGADA PARA CELULAR (iPhone) */
     @media (max-width: 600px) {
       body { padding-bottom: 52px; }
       .header { padding: 6px 10px; }
@@ -512,22 +612,16 @@
       .container { padding: 6px 6px; }
       .mode-selector { gap: 5px; margin-bottom: 6px; }
       .mode-btn {
-        padding: 6px 4px;
-        font-size: 0.68rem;
+        padding: 6px 6px;
+        font-size: 0.72rem;
         border-radius: 8px;
         border-width: 1.5px;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
+        gap: 5px;
       }
-      .mode-btn svg {
-        display: inline-block;
-        width: 15px;
-        height: 15px;
-        margin: 0;
-        flex-shrink: 0;
-      }
+      .mode-btn svg { display: inline-block; width: 15px; height: 15px; margin: 0; flex-shrink: 0; }
       .store-info { padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; }
       .store-info label { font-size: 0.68rem; margin-bottom: 4px; }
       .select-wrapper { margin-bottom: 6px; }
@@ -546,45 +640,39 @@
       .note-card { padding: 7px 10px; border-radius: 8px; }
       .note-header { margin-bottom: 3px; }
       .note-text { font-size: 0.84rem; line-height: 1.35; }
-      .pendientes-view-card { padding: 8px; gap: 8px; border-radius: 10px; margin-bottom: 10px; }
-      .pendientes-top-header { padding-bottom: 5px; }
-      .pendientes-top-title { font-size: 0.98rem; }
-      .pendientes-top-subtitle { font-size: 0.7rem; margin-top: 1px; }
-      .areas-section-title { font-size: 0.86rem; }
-      .areas-section-subtitle { font-size: 0.68rem; margin-top: 0; margin-bottom: 6px; }
-      .areas-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
-      .area-card { padding: 7px 9px; min-height: 58px; border-radius: 8px; }
-      .area-card-top { margin-bottom: 3px; }
-      .area-folder-icon { width: 22px; height: 22px; border-radius: 6px; }
-      .area-folder-icon svg { width: 14px; height: 14px; }
-      .area-card-name { font-size: 0.82rem; margin-bottom: 0; }
-      .area-card-bottom { margin-top: 3px; padding-top: 3px; }
-      .area-card-count { font-size: 0.68rem; }
-      .area-enter-indicator { font-size: 0.68rem; }
-      .create-area-pill-row { flex-direction: row; gap: 5px; margin-top: 6px; }
-      .create-area-pill-input { padding: 6px 9px; font-size: 0.78rem; border-radius: 7px; }
-      .create-area-pill-btn { padding: 6px 10px; font-size: 0.76rem; border-radius: 7px; }
-      .back-to-areas-btn { padding: 4px 8px; font-size: 0.72rem; border-radius: 6px; gap: 4px; }
-      .active-area-header { padding-bottom: 5px; gap: 6px; }
-      .active-area-header-left { gap: 6px; }
-      .active-area-folder-badge { width: 26px; height: 26px; border-radius: 6px; }
-      .active-area-folder-badge svg { width: 15px; height: 15px; }
-      .active-area-title { font-size: 0.94rem; }
-      .active-area-subtitle { display: none; }
-      .puntos-count-badge { font-size: 0.68rem; padding: 2px 7px; }
-      .workspace-composer { padding: 7px 8px; border-radius: 8px; }
-      .workspace-composer-label { font-size: 0.74rem; margin-bottom: 4px; }
-      .workspace-textarea { padding: 6px 8px; min-height: 44px; font-size: 0.82rem; line-height: 1.35; border-radius: 7px; }
-      .add-punto-btn { height: 30px; margin-top: 5px; font-size: 0.78rem; border-radius: 7px; gap: 5px; }
-      .add-punto-btn svg { width: 15px; height: 15px; }
-      .puntos-list-header { margin-bottom: 4px; }
-      .puntos-list-title { font-size: 0.82rem; }
-      #areaNotesList { gap: 5px !important; }
-      .punto-card { padding: 6px 8px; border-radius: 7px; border-left-width: 3px; }
-      .punto-card-row { gap: 6px; }
-      .punto-number-badge { min-width: 20px; height: 20px; padding: 0 5px; font-size: 0.68rem; border-radius: 5px; }
-      .punto-action-btn { width: 24px; height: 24px; font-size: 0.7rem; border-radius: 5px; }
-      .punto-main-text { font-size: 0.83rem; line-height: 1.32; }
+      .pend-v2 { gap: 6px; margin-bottom: 10px; }
+      .pend-summary-bar { padding: 7px 10px; border-radius: 9px; }
+      .pend-metrics { font-size: 0.74rem; gap: 5px; }
+      .pend-subtle-btn { height: 28px; padding: 0 8px; font-size: 0.72rem; border-radius: 7px; }
+      .pend-inline-drawer { padding: 6px 8px; gap: 5px; border-radius: 9px; }
+      .pend-inline-input { padding: 5px 8px; font-size: 0.8rem; border-radius: 7px; }
+      .pend-areas-strip { gap: 5px; padding: 1px 0 2px; }
+      .pend-area-tab { height: 28px; padding: 0 9px; font-size: 0.74rem; border-radius: 7px; gap: 4px; }
+      .pend-area-tab-count { font-size: 0.68rem; }
+      .pend-segmented { padding: 2px; border-radius: 8px; }
+      .pend-seg-btn { padding: 4px 8px; font-size: 0.7rem; border-radius: 6px; }
+      .pend-clear-done-link { font-size: 0.7rem; }
+      .pend-composer { padding: 8px 9px; border-radius: 10px; gap: 6px; }
+      .pend-composer-main { gap: 5px; }
+      .pend-composer-textarea { padding: 6px 9px; min-height: 36px; font-size: 0.83rem; border-radius: 8px; }
+      .pend-icon-btn { width: 36px; height: 36px; border-radius: 8px; }
+      .pend-composer-opts { gap: 4px; }
+      .pend-opt-select, .pend-opt-date, .pend-opt-toggle { height: 27px; padding: 0 7px; font-size: 0.7rem; border-radius: 6px; }
+      .pend-opt-select { max-width: 118px; }
+      .pend-opt-date { max-width: 114px; }
+      .pend-obs-input { padding: 5px 8px; font-size: 0.78rem; border-radius: 7px; }
+      .pend-groups-wrap { gap: 7px; }
+      .pend-group { border-radius: 10px; }
+      .pend-group-header { padding: 6px 10px; }
+      .pend-group-title { font-size: 0.8rem; }
+      .pend-group-progress { font-size: 0.68rem; }
+      .pend-group-action-btn { height: 24px; padding: 0 6px; font-size: 0.7rem; }
+      .pend-item { padding: 7px 10px; gap: 8px; }
+      .pend-check { width: 20px; height: 20px; border-radius: 5px; }
+      .pend-item-text { font-size: 0.83rem; line-height: 1.32; }
+      .pend-item-meta { font-size: 0.68rem; margin-top: 2px; gap: 4px; }
+      .pend-row-btn { width: 24px; height: 24px; font-size: 0.72rem; }
+      .pend-empty-box { padding: 18px 12px; border-radius: 10px; }
       .bottom-bar { padding: 5px 8px; gap: 5px; }
       .bottom-bar .btn { padding: 7px 6px; font-size: 0.74rem; border-radius: 7px; gap: 4px; }
     }
@@ -636,15 +724,6 @@
         </svg>
         Recorrido Tienda
       </button>
-      <button class="mode-btn" data-mode="reunion" onclick="setMode('reunion')">
-        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M23 21v-2a4 4 0 00-3-3.87" />
-          <path d="M16 3.13a4 4 0 010 7.75" />
-        </svg>
-        Reunión
-      </button>
       <button class="mode-btn" data-mode="pendientes" onclick="setMode('pendientes')">
         <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
           <path d="M9 11l3 3L22 4" />
@@ -681,91 +760,88 @@
       </div>
     </div>
 
-    <div class="store-info" id="meetingInfo">
-      <label>📌 Asunto / Tema de la reunión</label>
-      <input type="text" id="meetingTopic" placeholder="Ej: Seguimiento merma Fruver" />
-      <div style="margin-top:12px;">
-        <label>👥 Participantes</label>
-        <input type="text" id="meetingParticipants" placeholder="Ej: Carlos, Ana, Jefe RRHH" />
-      </div>
-    </div>
-
-    <!-- PANTALLA A: MIS PENDIENTES (ÁREAS / TEMAS) -->
-    <div class="pendientes-view-card" id="pendientesAreasView">
-      <div class="pendientes-top-header">
-        <div>
-          <div class="pendientes-top-title">Mis pendientes</div>
-          <div class="pendientes-top-subtitle">Organiza tus ideas y asuntos por temas.</div>
+    <!-- MÓDULO DE PENDIENTES V2 — TABLERO ÁGIL POR ÁREAS Y CHECKLIST -->
+    <div class="pend-v2" id="pendientesV2View">
+      <div class="pend-summary-bar">
+        <div class="pend-metrics" id="pendMetricsText">
+          <span><strong>0</strong> pendientes</span>
         </div>
-      </div>
-      <div>
-        <div class="areas-section-title">Áreas / Temas</div>
-        <div class="areas-section-subtitle">Selecciona un área para ingresar a sus puntos y notas.</div>
-        <div class="areas-grid" id="areasGridContainer"></div>
-        <div class="create-area-pill-row">
-          <input type="text" class="create-area-pill-input" id="newTemaInput" placeholder="Nombre de nueva área o tema (ej. Mantenimiento, Personal, Proyectos)..." />
-          <button type="button" class="create-area-pill-btn" onclick="addTema()">
-            <span>+</span>
-            <span>Crear área</span>
+        <div class="pend-top-actions">
+          <button type="button" class="pend-subtle-btn" onclick="togglePendSearch()" title="Buscar pendientes">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span>Buscar</span>
+          </button>
+          <button type="button" class="pend-subtle-btn primary" onclick="toggleNewAreaDrawer()">
+            <span>+ Área</span>
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- PANTALLA B: PUNTOS Y NOTAS DEL ÁREA SELECCIONADA -->
-    <div class="pendientes-view-card" id="pendientesPuntosView">
-      <button type="button" class="back-to-areas-btn" onclick="closeAreaWorkspace()">
-        <span>←</span>
-        <span>Regresar a Mis pendientes</span>
-      </button>
+      <div class="pend-inline-drawer" id="pendNewAreaDrawer">
+        <input type="text" class="pend-inline-input" id="newTemaInput" placeholder="Nueva área (ej. Mantenimiento, Personal, Proyectos)..." />
+        <button type="button" class="pend-subtle-btn primary" onclick="addTema()">Crear</button>
+        <button type="button" class="pend-subtle-btn" onclick="toggleNewAreaDrawer(false)" title="Cerrar">✕</button>
+      </div>
 
-      <div class="active-area-header">
-        <div class="active-area-header-left">
-          <div class="active-area-folder-badge">
-            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
-            </svg>
+      <div class="pend-inline-drawer" id="pendSearchDrawer">
+        <input type="text" class="pend-inline-input" id="pendSearchInput" placeholder="Buscar por texto, detalle o área..." oninput="onPendSearchInput()" />
+        <button type="button" class="pend-subtle-btn" onclick="togglePendSearch(false)" title="Cerrar búsqueda">✕</button>
+      </div>
+
+      <div class="pend-areas-strip" id="pendAreasStrip"></div>
+
+      <div class="pend-composer">
+        <div class="pend-composer-edit-bar" id="pendComposerEditBar">
+          <span>Editando pendiente</span>
+          <button type="button" class="pend-subtle-btn" style="height:24px;font-size:0.7rem;" onclick="cancelEditTask()">Cancelar</button>
+        </div>
+
+        <div class="pend-composer-main">
+          <textarea class="pend-composer-textarea" id="taskName" placeholder="Escribe o dicta un nuevo pendiente..." rows="1"></textarea>
+          <div class="pend-composer-btns">
+            <button type="button" class="pend-icon-btn voice" id="taskPointVoiceBtn" onclick="toggleTaskVoice('point')" title="Dictar por voz">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+                <path d="M19 10v2a7 7 0 01-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+            </button>
+            <button type="button" class="pend-icon-btn submit" id="addTaskMainBtn" onclick="addTask()" title="Guardar pendiente">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
           </div>
-          <div>
-            <div class="active-area-title" id="workspaceAreaName"></div>
-            <div class="active-area-subtitle">Espacio independiente del área</div>
-          </div>
         </div>
-        <span class="puntos-count-badge" id="workspaceAreaCount">0 puntos</span>
+
+        <div class="voice-status" id="taskVoiceStatus" style="margin-top:2px;">🔴 Escuchando... habla ahora</div>
+
+        <div class="pend-composer-opts">
+          <select class="pend-opt-select" id="taskAreaSelect" title="Área del pendiente"></select>
+          <button type="button" class="pend-opt-toggle" id="taskPriorityBtn" onclick="toggleTaskPriority()">Prioridad: Normal</button>
+          <input type="date" class="pend-opt-date" id="taskDueDate" title="Fecha límite (opcional)" />
+          <button type="button" class="pend-opt-toggle" id="taskObsToggleBtn" onclick="toggleTaskObsField()">+ Nota</button>
+        </div>
+
+        <input type="text" class="pend-obs-input" id="taskObs" placeholder="Detalle o nota adicional (opcional)..." />
       </div>
 
-      <div class="workspace-composer">
-        <div class="workspace-composer-label">
-          <span id="composerModeLabel">Agregar un nuevo punto</span>
-          <button type="button" id="cancelEditTaskBtn" onclick="cancelEditTask()" style="display:none;background:var(--card);border:1px solid var(--border);padding:4px 10px;border-radius:6px;font-size:0.74rem;font-weight:700;color:var(--text);cursor:pointer;">Cancelar edición</button>
+      <div class="pend-filter-bar">
+        <div class="pend-segmented" id="pendFilterSeg">
+          <button type="button" class="pend-seg-btn active" data-filter="open" onclick="setPendFilter('open')">Abiertos</button>
+          <button type="button" class="pend-seg-btn" data-filter="high" onclick="setPendFilter('high')">Urgentes</button>
+          <button type="button" class="pend-seg-btn" data-filter="done" onclick="setPendFilter('done')">Hechos</button>
+          <button type="button" class="pend-seg-btn" data-filter="all" onclick="setPendFilter('all')">Todos</button>
         </div>
-        <div style="display:flex;gap:8px;align-items:flex-start;">
-          <textarea class="workspace-textarea" id="taskName" placeholder="Escribe un punto, observación o asunto para esta área..." rows="2" style="flex:1;"></textarea>
-          <button type="button" class="voice-btn" id="taskPointVoiceBtn" onclick="toggleTaskVoice('point')" title="Dictar por voz">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-              <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
-              <path d="M19 10v2a7 7 0 01-14 0v-2" />
-              <line x1="12" y1="19" x2="12" y2="23" />
-              <line x1="8" y1="23" x2="16" y2="23" />
-            </svg>
-          </button>
-        </div>
-        <div class="voice-status" id="taskVoiceStatus" style="margin-top:8px;">🔴 Escuchando... habla ahora</div>
-        <button type="button" id="addTaskMainBtn" class="add-punto-btn" onclick="addTask()">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          <span id="addTaskBtnText">Agregar punto</span>
-        </button>
+        <button type="button" class="pend-clear-done-link" id="pendClearDoneBtn" style="display:none;" onclick="clearCompletedTasks()">Limpiar hechos</button>
       </div>
 
-      <div>
-        <div class="puntos-list-header">
-          <span class="puntos-list-title">Puntos y notas</span>
-        </div>
-        <div id="areaNotesList" style="display:flex;flex-direction:column;gap:10px;"></div>
-      </div>
+      <div class="pend-groups-wrap" id="pendientesListContainer"></div>
     </div>
 
     <div class="stats-row" id="statsRow" style="display:none;"></div>
@@ -773,13 +849,6 @@
 
     <div class="input-section" id="mainInputSection">
       <div class="sentiment-row" id="sentimentRow"></div>
-      <div class="store-info" id="compromisoDateWrap" style="display:none;margin-bottom:12px;padding:12px;">
-        <label>📅 Fecha del compromiso</label>
-        <div style="display:flex;gap:8px;">
-          <input type="date" id="compromisoDate" style="flex:1;" />
-          <input type="time" id="compromisoTime" style="flex:1;" />
-        </div>
-      </div>
       <div class="input-row" id="normalInputRow">
         <textarea class="text-input" id="noteInput" placeholder="Escribe o dicta tu observación..." rows="2"></textarea>
         <div class="action-btns">
@@ -896,6 +965,12 @@
     let notes = [];
     let temasList = [];
     let activeTema = '';
+    let pendFilter = 'open';
+    let pendSearch = '';
+    let taskPriority = 'normal';
+    let showNewAreaDrawer = false;
+    let showPendSearch = false;
+    let showObsField = false;
     let currentMode = 'recorrido';
     let currentSentiment = 'positive';
     let isRecording = false;
@@ -931,17 +1006,6 @@
         ],
         summaryTitles: { positive: '✅ Puntos Positivos', negative: '🔧 Oportunidades de Mejora' },
       },
-      reunion: {
-        label: 'Reunión',
-        icon: '👥',
-        notionTipo: 'Reunión',
-        placeholder: 'Escribe o dicta un punto de la reunión...',
-        categories: [
-          { key: 'temas', label: 'Temas Abordados', cls: 'neutral' },
-          { key: 'compromisos', label: 'Compromisos', cls: 'positive', hasDate: true },
-        ],
-        summaryTitles: { temas: '📋 Temas Abordados', compromisos: '🤝 Compromisos' },
-      },
       pendientes: {
         label: 'Pendientes',
         icon: '✅',
@@ -952,7 +1016,6 @@
 
     const modeLabels = {
       recorrido: modeConfig.recorrido.label,
-      reunion: modeConfig.reunion.label,
       pendientes: modeConfig.pendientes.label,
     };
 
@@ -1134,114 +1197,263 @@
       });
     }
 
+    function getDueMeta(dueDate, completed) {
+      if (!dueDate) return null;
+      const formatted = formatDateEs(dueDate);
+      if (completed) return { label: 'Vence ' + formatted, cls: '' };
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(dueDate + 'T00:00:00');
+      const diffDays = Math.round((due.getTime() - today.getTime()) / 86400000);
+      if (diffDays < 0) return { label: 'Vencida ' + formatted, cls: 'pend-meta-overdue' };
+      if (diffDays === 0) return { label: 'Vence hoy', cls: 'pend-meta-overdue' };
+      if (diffDays === 1) return { label: 'Vence mañana', cls: 'pend-meta-soon' };
+      return { label: 'Vence ' + formatted, cls: '' };
+    }
+
+    function syncTaskAreaSelect() {
+      const sel = document.getElementById('taskAreaSelect');
+      if (!sel) return;
+      const areas = temasList.length > 0 ? temasList : ['General'];
+      const prevVal = sel.value;
+      sel.innerHTML = areas.map((a) => '<option value="' + escapeHtml(a) + '">' + escapeHtml(a) + '</option>').join('');
+      if (activeTema && areas.includes(activeTema)) sel.value = activeTema;
+      else if (prevVal && areas.includes(prevVal)) sel.value = prevVal;
+      else sel.value = areas[0];
+    }
+
     function renderPendientesView() {
       syncTemasFromNotes();
-      const areasViewEl = document.getElementById('pendientesAreasView');
-      const puntosViewEl = document.getElementById('pendientesPuntosView');
-      const areasGridEl = document.getElementById('areasGridContainer');
-      const workspaceTitleEl = document.getElementById('workspaceAreaName');
-      const workspaceCountEl = document.getElementById('workspaceAreaCount');
-      const areaNotesListEl = document.getElementById('areaNotesList');
+      const rootEl = document.getElementById('pendientesV2View');
+      if (!rootEl) return;
 
       if (currentMode !== 'pendientes') {
-        areasViewEl.classList.remove('visible');
-        puntosViewEl.classList.remove('visible');
+        rootEl.classList.remove('visible');
         return;
       }
+      rootEl.classList.add('visible');
 
-      const folderSvg = '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>';
+      const allPend = notes.filter((n) => n.mode === 'pendientes');
+      const openTotal = allPend.filter((n) => !n.completed).length;
+      const doneTotal = allPend.filter((n) => !!n.completed).length;
 
-      if (!activeTema) {
-        areasViewEl.classList.add('visible');
-        puntosViewEl.classList.remove('visible');
+      const metricsEl = document.getElementById('pendMetricsText');
+      if (metricsEl) {
+        metricsEl.innerHTML =
+          '<span><strong>' + openTotal + '</strong> pendiente' + (openTotal !== 1 ? 's' : '') + '</span>' +
+          '<span class="pend-metric-sep" aria-hidden="true">·</span>' +
+          '<span><strong>' + doneTotal + '</strong> hecho' + (doneTotal !== 1 ? 's' : '') + '</span>' +
+          '<span class="pend-metric-sep" aria-hidden="true">·</span>' +
+          '<span><strong>' + temasList.length + '</strong> área' + (temasList.length !== 1 ? 's' : '') + '</span>';
+      }
 
-        if (temasList.length === 0) {
-          areasGridEl.innerHTML = '<div class="empty-state" style="grid-column:1 / -1;background:var(--card-secondary);border-radius:14px;padding:32px 20px;border:1.5px dashed var(--border);"><p style="font-weight:700;color:var(--text);margin-bottom:6px">Aún no hay áreas creadas</p><p style="font-size:0.84rem;color:var(--text-light)">Crea tu primera área abajo (ej. Mantenimiento, Personal, Proyectos, Comercial, Abastecimiento).</p></div>';
-          return;
-        }
+      document.getElementById('pendNewAreaDrawer').classList.toggle('visible', showNewAreaDrawer);
+      document.getElementById('pendSearchDrawer').classList.toggle('visible', showPendSearch);
 
-        areasGridEl.innerHTML = temasList.map((tema) => {
-          const areaNotes = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === tema);
-          const count = areaNotes.length;
+      const stripEl = document.getElementById('pendAreasStrip');
+      if (stripEl) {
+        let tabsHtml =
+          '<button type="button" class="pend-area-tab' + (!activeTema ? ' active' : '') + '" onclick="selectPendArea(\'\')">Todas <span class="pend-area-tab-count">' + openTotal + '</span></button>';
+        temasList.forEach((tema) => {
+          const temaOpen = allPend.filter((n) => (n.tema || 'General') === tema && !n.completed).length;
           const escapedAttr = tema.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-          return '<div class="area-card" onclick="openAreaWorkspace(\'' + escapedAttr + '\')">' +
-            '<div class="area-card-top">' +
-            '<div class="area-folder-icon">' + folderSvg + '</div>' +
-            '<button type="button" class="area-delete-btn" title="Eliminar área" onclick="deleteTema(\'' + escapedAttr + '\', event)">×</button>' +
-            '</div>' +
-            '<div class="area-card-name">' + escapeHtml(tema) + '</div>' +
-            '<div class="area-card-bottom">' +
-            '<span class="area-card-count">' + count + ' punto' + (count !== 1 ? 's' : '') + '</span>' +
-            '<span class="area-enter-indicator">Ingresar →</span>' +
-            '</div>' +
-            '</div>';
-        }).join('');
+          tabsHtml +=
+            '<button type="button" class="pend-area-tab' + (activeTema === tema ? ' active' : '') + '" onclick="selectPendArea(\'' + escapedAttr + '\')">' + escapeHtml(tema) + ' <span class="pend-area-tab-count">' + temaOpen + '</span></button>';
+        });
+        stripEl.innerHTML = tabsHtml;
+      }
+
+      document.querySelectorAll('#pendFilterSeg .pend-seg-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === pendFilter);
+      });
+      const clearDoneBtn = document.getElementById('pendClearDoneBtn');
+      if (clearDoneBtn) {
+        const scopedDone = activeTema
+          ? allPend.filter((n) => (n.tema || 'General') === activeTema && !!n.completed).length
+          : doneTotal;
+        clearDoneBtn.style.display = scopedDone > 0 ? 'inline-block' : 'none';
+        clearDoneBtn.textContent = 'Limpiar hechos (' + scopedDone + ')';
+      }
+
+      syncTaskAreaSelect();
+
+      const q = pendSearch.trim().toLowerCase();
+      const filtered = allPend.filter((n) => {
+        if (activeTema && (n.tema || 'General') !== activeTema) return false;
+        if (pendFilter === 'open' && n.completed) return false;
+        if (pendFilter === 'done' && !n.completed) return false;
+        if (pendFilter === 'high' && (n.completed || n.priority !== 'high')) return false;
+        if (q) {
+          const hay = ((n.text || '') + ' ' + (n.observations || n.description || '') + ' ' + (n.tema || '')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listContainer = document.getElementById('pendientesListContainer');
+      const areasToShow = activeTema
+        ? [activeTema]
+        : temasList.filter((tema) => {
+            if (q || pendFilter === 'done' || pendFilter === 'high') {
+              return filtered.some((n) => (n.tema || 'General') === tema);
+            }
+            return true;
+          });
+      filtered.forEach((n) => {
+        const t = (n.tema || 'General').trim();
+        if (!areasToShow.includes(t)) areasToShow.push(t);
+      });
+
+      if (areasToShow.length === 0 || (filtered.length === 0 && (q || pendFilter !== 'open' || temasList.length === 0))) {
+        let emptyTitle = 'Sin pendientes por mostrar';
+        let emptySub = 'Escribe arriba para agregar tu primer pendiente o crea una nueva área.';
+        if (q) {
+          emptyTitle = 'Sin coincidencias para "' + escapeHtml(pendSearch) + '"';
+          emptySub = 'Prueba con otra palabra o borra el filtro de búsqueda.';
+        } else if (pendFilter === 'high') {
+          emptyTitle = 'No hay pendientes urgentes abiertos';
+          emptySub = 'Marca "Alta" en el compositor para destacar tareas prioritarias.';
+        } else if (pendFilter === 'done') {
+          emptyTitle = 'Aún no hay pendientes completados';
+          emptySub = 'Toca el recuadro a la izquierda de cualquier tarea para marcarla como hecha.';
+        }
+        listContainer.innerHTML = '<div class="pend-empty-box"><strong>' + emptyTitle + '</strong><span>' + emptySub + '</span></div>';
         return;
       }
 
-      areasViewEl.classList.remove('visible');
-      puntosViewEl.classList.add('visible');
+      const checkSvg = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
 
-      const areaNotes = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === activeTema);
-      workspaceTitleEl.textContent = activeTema;
-      workspaceCountEl.textContent = areaNotes.length + ' punto' + (areaNotes.length !== 1 ? 's' : '');
+      listContainer.innerHTML = areasToShow.map((tema) => {
+        const allInArea = allPend.filter((n) => (n.tema || 'General') === tema);
+        const doneInArea = allInArea.filter((n) => !!n.completed).length;
+        const items = filtered
+          .filter((n) => (n.tema || 'General') === tema)
+          .sort((a, b) => {
+            if (!!a.completed !== !!b.completed) return a.completed ? 1 : -1;
+            if ((a.priority === 'high') !== (b.priority === 'high')) return a.priority === 'high' ? -1 : 1;
+            return (b.id || 0) - (a.id || 0);
+          });
 
-      if (areaNotes.length === 0) {
-        areaNotesListEl.innerHTML = '<div class="empty-state" style="background:var(--card-secondary);border-radius:14px;padding:28px 18px;border:1.5px dashed var(--border);"><p style="font-weight:700;color:var(--text);margin-bottom:4px">No hay puntos registrados en ' + escapeHtml(activeTema) + '</p><p style="font-size:0.83rem;color:var(--text-light)">Escribe en el campo superior y presiona "Agregar punto" para documentar información en esta área.</p></div>';
-        return;
-      }
+        const escapedAttr = tema.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
-      areaNotesListEl.innerHTML = areaNotes.map((n, index) => {
-        const itemNum = index + 1;
-        const obs = n.observations || n.description || '';
-        const fullContent = obs ? n.text + '\n' + obs : n.text;
-        return '<div class="punto-card">' +
-          '<div class="punto-card-row">' +
-          '<span class="punto-number-badge">' + itemNum + '</span>' +
-          '<div class="punto-main-text">' + escapeHtml(fullContent) + '</div>' +
-          '<div class="punto-actions">' +
-          '<button type="button" class="punto-action-btn" onclick="editTask(' + n.id + ')" title="Editar">✏️</button>' +
-          '<button type="button" class="punto-action-btn delete" onclick="deleteNote(' + n.id + ')" title="Eliminar">🗑️</button>' +
+        const rowsHtml = items.length === 0
+          ? '<div style="padding:12px 14px;font-size:0.78rem;color:var(--text-light);">Sin tareas en esta vista.</div>'
+          : items.map((n) => {
+              const obs = (n.observations || n.description || '').trim();
+              const dueMeta = getDueMeta(n.dueDate || '', !!n.completed);
+              const metaParts = [];
+              if (n.priority === 'high' && !n.completed) metaParts.push('<span class="pend-meta-high">Alta</span>');
+              if (dueMeta) metaParts.push('<span class="' + dueMeta.cls + '">' + escapeHtml(dueMeta.label) + '</span>');
+              if (obs) metaParts.push('<span>' + escapeHtml(obs) + '</span>');
+              const metaHtml = metaParts.length > 0 ? '<div class="pend-item-meta">' + metaParts.join('<span aria-hidden="true">·</span>') + '</div>' : '';
+
+              return '<div class="pend-item' + (n.completed ? ' is-done' : '') + '">' +
+                '<button type="button" class="pend-check' + (n.completed ? ' checked' : '') + '" onclick="toggleTaskDone(' + n.id + ')" title="' + (n.completed ? 'Marcar pendiente' : 'Marcar hecho') + '">' + (n.completed ? checkSvg : '') + '</button>' +
+                '<div class="pend-item-body">' +
+                '<div class="pend-item-text">' + escapeHtml(n.text) + '</div>' +
+                metaHtml +
+                '</div>' +
+                '<div class="pend-item-actions">' +
+                '<button type="button" class="pend-row-btn" onclick="editTask(' + n.id + ')" title="Editar">✏️</button>' +
+                '<button type="button" class="pend-row-btn delete" onclick="deleteNote(' + n.id + ')" title="Eliminar">🗑️</button>' +
+                '</div>' +
+                '</div>';
+            }).join('');
+
+        return '<div class="pend-group">' +
+          '<div class="pend-group-header">' +
+          '<div class="pend-group-title-wrap">' +
+          '<span class="pend-group-title">' + escapeHtml(tema) + '</span>' +
+          '<span class="pend-group-progress">' + doneInArea + '/' + allInArea.length + '</span>' +
+          '</div>' +
+          '<div class="pend-group-actions">' +
+          '<button type="button" class="pend-group-action-btn" onclick="quickFocusArea(\'' + escapedAttr + '\')">+ Agregar</button>' +
+          '<button type="button" class="pend-group-action-btn delete" onclick="deleteTema(\'' + escapedAttr + '\', event)" title="Eliminar área">✕</button>' +
           '</div>' +
           '</div>' +
+          rowsHtml +
           '</div>';
       }).join('');
     }
 
+    window.selectPendArea = function (tema) { activeTema = tema; renderPendientesView(); };
+    window.setPendFilter = function (filter) { pendFilter = filter; renderPendientesView(); };
+    window.toggleNewAreaDrawer = function (force) {
+      showNewAreaDrawer = typeof force === 'boolean' ? force : !showNewAreaDrawer;
+      if (showNewAreaDrawer) showPendSearch = false;
+      renderPendientesView();
+      if (showNewAreaDrawer) setTimeout(() => document.getElementById('newTemaInput')?.focus(), 40);
+    };
+    window.togglePendSearch = function (force) {
+      showPendSearch = typeof force === 'boolean' ? force : !showPendSearch;
+      if (showPendSearch) showNewAreaDrawer = false;
+      if (!showPendSearch) { pendSearch = ''; document.getElementById('pendSearchInput').value = ''; }
+      renderPendientesView();
+      if (showPendSearch) setTimeout(() => document.getElementById('pendSearchInput')?.focus(), 40);
+    };
+    window.onPendSearchInput = function () {
+      pendSearch = document.getElementById('pendSearchInput').value;
+      renderPendientesView();
+    };
+    window.toggleTaskPriority = function () {
+      taskPriority = taskPriority === 'high' ? 'normal' : 'high';
+      const btn = document.getElementById('taskPriorityBtn');
+      btn.classList.toggle('active-high', taskPriority === 'high');
+      btn.textContent = taskPriority === 'high' ? 'Prioridad: Alta' : 'Prioridad: Normal';
+    };
+    window.toggleTaskObsField = function (force) {
+      showObsField = typeof force === 'boolean' ? force : !showObsField;
+      const obsEl = document.getElementById('taskObs');
+      const btn = document.getElementById('taskObsToggleBtn');
+      obsEl.classList.toggle('visible', showObsField);
+      btn.classList.toggle('active-obs', showObsField);
+      if (showObsField) obsEl.focus();
+    };
+    window.quickFocusArea = function (tema) {
+      activeTema = tema;
+      renderPendientesView();
+      document.getElementById('taskName').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.clearCompletedTasks = function () {
+      const scopedDone = notes.filter((n) => n.mode === 'pendientes' && !!n.completed && (!activeTema || (n.tema || 'General') === activeTema));
+      if (scopedDone.length === 0) return;
+      const scopeMsg = activeTema ? ' del área "' + activeTema + '"' : '';
+      showConfirm('¿Eliminar ' + scopedDone.length + ' pendiente(s) marcado(s) como hecho(s)' + scopeMsg + '?', () => {
+        notes = notes.filter((n) => !(n.mode === 'pendientes' && !!n.completed && (!activeTema || (n.tema || 'General') === activeTema)));
+        renderPendientesView();
+        updateStats();
+        saveNotes();
+        showToast('🗑️ Tareas completadas limpiadas');
+      });
+    };
+
     window.addTema = function () {
       const inp = document.getElementById('newTemaInput');
       const val = inp.value.trim();
-      if (!val) { showToast('⚠️ Escribe el nombre de la nueva área o tema'); inp.focus(); return; }
-      if (temasList.includes(val)) { showToast('ℹ️ Esa área ya existe'); inp.value = ''; return; }
+      if (!val) { showToast('⚠️ Escribe el nombre de la nueva área'); inp.focus(); return; }
+      if (temasList.includes(val)) {
+        activeTema = val;
+        showNewAreaDrawer = false;
+        inp.value = '';
+        renderPendientesView();
+        showToast('ℹ️ Área seleccionada: ' + val);
+        return;
+      }
       temasList.push(val);
+      activeTema = val;
+      showNewAreaDrawer = false;
       inp.value = '';
       renderPendientesView();
       saveNotes();
       showToast('✅ Área creada: ' + val);
-    };
-
-    window.openAreaWorkspace = function (tema) {
-      if (!temasList.includes(tema)) temasList.push(tema);
-      activeTema = tema;
-      editingTaskId = null;
-      clearTaskForm();
-      renderPendientesView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    window.closeAreaWorkspace = function () {
-      if (isRecording) stopVoice();
-      activeTema = '';
-      editingTaskId = null;
-      clearTaskForm();
-      renderPendientesView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('taskName').focus();
     };
 
     window.deleteTema = function (tema, ev) {
       if (ev) ev.stopPropagation();
       const count = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === tema).length;
-      const msg = count > 0 ? '¿Eliminar el área "' + tema + '" y sus ' + count + ' punto(s)?' : '¿Eliminar el área "' + tema + '"?';
+      const msg = count > 0 ? '¿Eliminar el área "' + tema + '" y sus ' + count + ' pendiente(s)?' : '¿Eliminar el área "' + tema + '"?';
       showConfirm(msg, () => {
         temasList = temasList.filter((t) => t !== tema);
         notes = notes.filter((n) => !(n.mode === 'pendientes' && (n.tema || 'General') === tema));
@@ -1269,15 +1481,15 @@
       list.innerHTML = [...modeNotes].reverse().map((n) => {
         const catMeta = getCategoryMeta(n.mode, n.category);
         const label = catMeta ? catMeta.label : n.category;
-        const dateLine = n.dueDate ? '<div style="font-size:0.78rem;color:var(--text-light);margin-top:4px">📅 ' + formatDateEs(n.dueDate) + (n.dueTime ? ' — ' + n.dueTime : '') + '</div>' : '';
-        return '<div class="note-card ' + n.cls + '"><button class="note-edit" onclick="editNote(' + n.id + ')">✏️</button><button class="note-delete" onclick="deleteNote(' + n.id + ')">×</button><div class="note-header"><span class="note-badge ' + n.cls + '">' + label + '</span><span class="note-time">' + n.time + '</span></div><div class="note-text">' + escapeHtml(n.text) + '</div>' + dateLine + '</div>';
+        return '<div class="note-card ' + n.cls + '"><button class="note-edit" onclick="editNote(' + n.id + ')">✏️</button><button class="note-delete" onclick="deleteNote(' + n.id + ')">×</button><div class="note-header"><span class="note-badge ' + n.cls + '">' + label + '</span><span class="note-time">' + n.time + '</span></div><div class="note-text">' + escapeHtml(n.text) + '</div></div>';
       }).join('');
     }
 
     function updateStats() {
       const modeNotes = notes.filter((n) => n.mode === currentMode);
       const countEl = document.getElementById('noteCount');
-      countEl.textContent = notes.length + ' registro' + (notes.length !== 1 ? 's' : '');
+      const totalActive = notes.filter((n) => n.mode === 'recorrido' || n.mode === 'pendientes').length;
+      countEl.textContent = totalActive + ' registro' + (totalActive !== 1 ? 's' : '');
       if (modeConfig[currentMode].isTaskMode) return;
       modeConfig[currentMode].categories.forEach((c) => {
         const el = document.getElementById('stat_' + c.key);
@@ -1287,7 +1499,6 @@
 
     const notionLinks = {
       recorrido: { url: 'https://app.notion.com/d421793e076540878625f7c2dc2e8fc3', label: 'OpsNotes Registros' },
-      reunion: { url: 'https://app.notion.com/d421793e076540878625f7c2dc2e8fc3', label: 'OpsNotes Registros' },
       pendientes: { url: 'https://app.notion.com/2e8300bb4e07801d956ad5b17dcb9ae0', label: 'Cosas por hacer' },
     };
 
@@ -1300,14 +1511,13 @@
     }
 
     window.setMode = function (mode) {
+      if (!modeConfig[mode]) mode = 'recorrido';
       currentMode = mode;
       editingNoteId = null;
       editingTaskId = null;
       if (isRecording) stopVoice();
       document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
       document.getElementById('storeInfo').classList.toggle('visible', mode === 'recorrido');
-      document.getElementById('meetingInfo').classList.toggle('visible', mode === 'reunion');
-      document.getElementById('compromisoDateWrap').style.display = 'none';
 
       const cfg = modeConfig[mode];
       const isTask = !!cfg.isTaskMode;
@@ -1315,15 +1525,14 @@
       document.getElementById('statsRow').style.display = isTask ? 'none' : 'flex';
 
       if (!isTask) {
-        document.getElementById('pendientesAreasView').classList.remove('visible');
-        document.getElementById('pendientesPuntosView').classList.remove('visible');
+        document.getElementById('pendientesV2View').classList.remove('visible');
         document.getElementById('noteInput').placeholder = cfg.placeholder;
         currentSentiment = cfg.categories[0].key;
         renderSentimentButtons();
         renderStatsRow();
       } else {
-        activeTema = '';
         syncTemasFromNotes();
+        clearTaskForm();
         renderPendientesView();
       }
       renderNotes();
@@ -1356,10 +1565,24 @@
     };
 
     function clearTaskForm() {
-      document.getElementById('taskName').value = '';
-      document.getElementById('addTaskBtnText').textContent = 'Agregar punto';
-      document.getElementById('cancelEditTaskBtn').style.display = 'none';
-      document.getElementById('composerModeLabel').textContent = 'Agregar un nuevo punto';
+      const nameEl = document.getElementById('taskName');
+      const obsEl = document.getElementById('taskObs');
+      const dateEl = document.getElementById('taskDueDate');
+      const editBar = document.getElementById('pendComposerEditBar');
+      const prioBtn = document.getElementById('taskPriorityBtn');
+      const obsToggleBtn = document.getElementById('taskObsToggleBtn');
+
+      nameEl.value = '';
+      nameEl.style.height = 'auto';
+      obsEl.value = '';
+      obsEl.classList.remove('visible');
+      dateEl.value = '';
+      editBar.classList.remove('visible');
+      taskPriority = 'normal';
+      showObsField = false;
+      prioBtn.classList.remove('active-high');
+      prioBtn.textContent = 'Prioridad: Normal';
+      obsToggleBtn.classList.remove('active-obs');
     }
 
     window.cancelEditTask = function () {
@@ -1368,37 +1591,48 @@
     };
 
     window.addTask = function () {
-      if (!activeTema) { showToast('⚠️ Selecciona un área primero'); return; }
-      const taskName = document.getElementById('taskName').value.trim();
-      if (!taskName) { showToast('⚠️ Escribe el contenido del punto'); return; }
+      const taskNameEl = document.getElementById('taskName');
+      const taskName = taskNameEl.value.trim();
+      if (!taskName) { showToast('⚠️ Escribe el pendiente primero'); taskNameEl.focus(); return; }
+
+      const areaSel = document.getElementById('taskAreaSelect');
+      const targetTema = (areaSel && areaSel.value ? areaSel.value : activeTema || 'General').trim();
+      if (!temasList.includes(targetTema)) temasList.push(targetTema);
+
+      const dueDateVal = document.getElementById('taskDueDate').value || '';
+      const obsVal = document.getElementById('taskObs').value.trim() || '';
 
       if (editingTaskId) {
         const existing = notes.find((n) => n.id === editingTaskId);
         if (existing) {
-          existing.tema = activeTema;
+          existing.tema = targetTema;
           existing.text = taskName;
-          existing.observations = '';
-          existing.description = '';
+          existing.observations = obsVal;
+          existing.description = obsVal;
+          existing.dueDate = dueDateVal;
+          existing.priority = taskPriority;
         }
         editingTaskId = null;
         clearTaskForm();
         renderPendientesView();
         updateStats();
         saveNotes();
-        showToast('✅ Punto actualizado');
+        showToast('✅ Pendiente actualizado');
         return;
       }
 
-      const areaCount = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === activeTema).length;
+      const areaCount = notes.filter((n) => n.mode === 'pendientes' && (n.tema || 'General') === targetTema).length;
       notes.push({
         id: Date.now(),
-        tema: activeTema,
+        tema: targetTema,
         itemNumber: areaCount + 1,
         text: taskName,
-        observations: '',
-        description: '',
-        dueDate: '',
+        observations: obsVal,
+        description: obsVal,
+        dueDate: dueDateVal,
         dueTime: '',
+        priority: taskPriority,
+        completed: false,
         responsible: '',
         store: '',
         taskType: currentTaskType,
@@ -1408,26 +1642,56 @@
       });
 
       clearTaskForm();
+      if (pendFilter === 'done') pendFilter = 'open';
       renderPendientesView();
       updateStats();
       saveNotes();
-      showToast('✅ Punto agregado a ' + activeTema);
-      document.getElementById('taskName').focus();
+      showToast('✅ Agregado a ' + targetTema);
+      taskNameEl.focus();
     };
 
     window.editTask = function (id) {
       const note = notes.find((n) => n.id === id);
       if (!note) return;
       editingTaskId = id;
-      if (note.tema && note.tema !== activeTema) activeTema = note.tema;
-      renderPendientesView();
-      const obs = note.observations || note.description || '';
+
       const taskNameEl = document.getElementById('taskName');
-      taskNameEl.value = obs ? note.text + '\n' + obs : note.text || '';
-      document.getElementById('addTaskBtnText').textContent = 'Guardar cambios';
-      document.getElementById('cancelEditTaskBtn').style.display = 'inline-flex';
-      document.getElementById('composerModeLabel').textContent = '✏️ Editando punto';
+      const obsEl = document.getElementById('taskObs');
+      const dateEl = document.getElementById('taskDueDate');
+      const areaSel = document.getElementById('taskAreaSelect');
+      const editBar = document.getElementById('pendComposerEditBar');
+      const prioBtn = document.getElementById('taskPriorityBtn');
+      const obsToggleBtn = document.getElementById('taskObsToggleBtn');
+
+      const obs = (note.observations || note.description || '').trim();
+      taskNameEl.value = note.text || '';
+      taskNameEl.style.height = 'auto';
+      taskNameEl.style.height = Math.min(taskNameEl.scrollHeight, 130) + 'px';
+      if (areaSel && note.tema) areaSel.value = note.tema;
+      dateEl.value = note.dueDate || '';
+
+      taskPriority = note.priority === 'high' ? 'high' : 'normal';
+      prioBtn.classList.toggle('active-high', taskPriority === 'high');
+      prioBtn.textContent = taskPriority === 'high' ? 'Prioridad: Alta' : 'Prioridad: Normal';
+
+      showObsField = !!obs;
+      obsEl.value = obs;
+      obsEl.classList.toggle('visible', showObsField);
+      obsToggleBtn.classList.toggle('active-obs', showObsField);
+      editBar.classList.add('visible');
+
       taskNameEl.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('✏️ Editando — modifica y toca el botón azul para guardar');
+    };
+
+    window.toggleTaskDone = function (id) {
+      const note = notes.find((n) => n.id === id);
+      if (!note) return;
+      note.completed = !note.completed;
+      renderPendientesView();
+      updateStats();
+      saveNotes();
     };
 
     window.deleteNote = function (id) {
@@ -1443,8 +1707,6 @@
 
     function addNoteInternal(text) {
       const meta = getCategoryMeta(currentMode, currentSentiment);
-      const dueDateVal = meta.hasDate ? document.getElementById('compromisoDate').value : '';
-      const dueTimeVal = meta.hasDate ? document.getElementById('compromisoTime').value : '';
 
       if (editingNoteId) {
         const existing = notes.find((n) => n.id === editingNoteId);
@@ -1452,7 +1714,6 @@
           existing.text = text;
           existing.category = currentSentiment;
           existing.cls = meta.cls;
-          if (meta.hasDate) { existing.dueDate = dueDateVal; existing.dueTime = dueTimeVal; }
         }
         editingNoteId = null;
         renderNotes();
@@ -1470,10 +1731,6 @@
         mode: currentMode,
         time: new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }),
       };
-      if (meta.hasDate && dueDateVal) {
-        note.dueDate = dueDateVal;
-        if (dueTimeVal) note.dueTime = dueTimeVal;
-      }
       notes.push(note);
       renderNotes();
       updateStats();
@@ -1487,8 +1744,6 @@
         b.className = 'sentiment-btn';
         if (b.dataset.key === key) b.classList.add('active-' + b.dataset.cls);
       });
-      const meta = getCategoryMeta(currentMode, key);
-      document.getElementById('compromisoDateWrap').style.display = meta && meta.hasDate ? 'block' : 'none';
       const inp = document.getElementById('noteInput');
       const text = inp.value.trim();
       if (text) { addNoteInternal(text); inp.value = ''; }
@@ -1526,7 +1781,7 @@
 
     window.clearAll = function () {
       if (currentMode === 'pendientes' && activeTema) {
-        showConfirm('¿Borrar todos los puntos del área "' + activeTema + '"?', () => {
+        showConfirm('¿Borrar todos los pendientes del área "' + activeTema + '"?', () => {
           notes = notes.filter((n) => !(n.mode === 'pendientes' && (n.tema || 'General') === activeTema));
           renderPendientesView();
           updateStats();
@@ -1550,19 +1805,17 @@
       if (waInput) waInput.value = saved || DEFAULT_WHATSAPP;
     } catch (e) {}
 
-    function buildPlainText(dateStr, timeStr, storeName, managerName, meetingTopic, meetingParticipants, modeNotes, cfg) {
+    function buildPlainText(dateStr, timeStr, storeName, managerName, modeNotes, cfg) {
       let t = cfg.icon + ' *RESUMEN — ' + cfg.label.toUpperCase() + '*\n━━━━━━━━━━━━━━━━━━\n📅 Fecha: ' + dateStr + '\n🕐 Hora: ' + timeStr + '\n';
       if (storeName) t += '🏪 Tienda: ' + storeName + '\n';
       if (managerName) t += '👤 Administrador: ' + managerName + '\n';
-      if (meetingTopic) t += '📌 Asunto: ' + meetingTopic + '\n';
-      if (meetingParticipants) t += '👥 Participantes: ' + meetingParticipants + '\n';
       t += '📝 Total: ' + modeNotes.length + '\n━━━━━━━━━━━━━━━━━━\n\n';
       cfg.categories.forEach((cat) => {
         const items = modeNotes.filter((n) => n.category === cat.key);
         if (items.length === 0) return;
         t += '*' + cfg.summaryTitles[cat.key].toUpperCase() + ' (' + items.length + ')*\n';
         items.forEach((n, i) => {
-          t += (i + 1) + '. ' + n.text + (n.dueDate ? ' (📅 ' + formatDateEs(n.dueDate) + ')' : '') + '\n';
+          t += (i + 1) + '. ' + n.text + '\n';
         });
         t += '\n';
       });
@@ -1582,17 +1835,28 @@
         grouped[temaKey].push(n);
       });
       const temaKeys = Object.keys(grouped);
+      const openCount = taskNotes.filter((n) => !n.completed).length;
+      const doneCount = taskNotes.filter((n) => !!n.completed).length;
 
-      let html = '<div class="summary-meta"><p><strong>📅 Fecha:</strong> ' + dateStr + '</p><p><strong>🕐 Hora:</strong> ' + timeStr + '</p><p><strong>✅ Módulo:</strong> Pendientes por Áreas / Temas</p><p><strong>📂 Áreas:</strong> ' + temaKeys.length + '</p><p><strong>📝 Total Puntos:</strong> ' + taskNotes.length + '</p></div>';
-      let t = '✅ *PENDIENTES POR ÁREAS / TEMAS*\n━━━━━━━━━━━━━━━━━━\n📅 Fecha: ' + dateStr + '\n🕐 Hora: ' + timeStr + '\n📂 Áreas: ' + temaKeys.length + ' | 📝 Puntos: ' + taskNotes.length + '\n━━━━━━━━━━━━━━━━━━\n\n';
+      let html = '<div class="summary-meta"><p><strong>📅 Fecha:</strong> ' + dateStr + '</p><p><strong>🕐 Hora:</strong> ' + timeStr + '</p><p><strong>✅ Módulo:</strong> Pendientes por Áreas</p><p><strong>📂 Áreas:</strong> ' + temaKeys.length + '</p><p><strong>📝 Estado:</strong> ' + openCount + ' abiertos · ' + doneCount + ' hechos</p></div>';
+      let t = '✅ *PENDIENTES POR ÁREAS*\n━━━━━━━━━━━━━━━━━━\n📅 Fecha: ' + dateStr + '\n🕐 Hora: ' + timeStr + '\n📂 Áreas: ' + temaKeys.length + ' | ⬜ Abiertos: ' + openCount + ' | ✅ Hechos: ' + doneCount + '\n━━━━━━━━━━━━━━━━━━\n\n';
 
       temaKeys.forEach((tema) => {
         const items = grouped[tema];
         html += '<div class="summary-section"><h3 class="neutral">📂 ' + escapeHtml(tema) + ' (' + items.length + ')</h3>';
         t += '📂 *' + tema.toUpperCase() + '*\n';
-        items.forEach((n, idx) => {
-          html += '<div class="summary-item"><strong>' + (idx + 1) + '. ' + escapeHtml(n.text) + '</strong></div>';
-          t += (idx + 1) + '. ' + n.text + '\n';
+        items.forEach((n) => {
+          const checkIcon = n.completed ? '✅' : '⬜';
+          const prioTag = n.priority === 'high' && !n.completed ? ' 🔥 Alta' : '';
+          const obs = n.observations || n.description || '';
+          html += '<div class="summary-item"' + (n.completed ? ' style="text-decoration:line-through;opacity:0.6"' : '') + '><strong>' + checkIcon + ' ' + escapeHtml(n.text) + '</strong>' + (prioTag ? ' <span style="color:#f59e0b;font-weight:700;font-size:0.78rem">· Alta</span>' : '');
+          if (obs) html += '<br><span style="color:var(--text-light);font-size:0.82rem">📝 ' + escapeHtml(obs) + '</span>';
+          if (n.dueDate) html += '<br><span style="color:var(--primary);font-size:0.8rem;font-weight:600">📅 ' + formatDateEs(n.dueDate) + '</span>';
+          html += '</div>';
+
+          t += checkIcon + ' ' + n.text + prioTag + '\n';
+          if (obs) t += '  📝 ' + obs + '\n';
+          if (n.dueDate) t += '  📅 ' + formatDateEs(n.dueDate) + '\n';
         });
         html += '</div>';
         t += '\n';
@@ -1621,10 +1885,8 @@
       }
 
       const cfg = modeConfig[currentMode];
-      const storeName = currentMode === 'recorrido' ? getStoreName() : '';
-      const managerName = currentMode === 'recorrido' ? document.getElementById('managerName').value.trim() : '';
-      const meetingTopic = currentMode === 'reunion' ? document.getElementById('meetingTopic').value.trim() : '';
-      const meetingParticipants = currentMode === 'reunion' ? document.getElementById('meetingParticipants').value.trim() : '';
+      const storeName = getStoreName();
+      const managerName = document.getElementById('managerName').value.trim();
       const now = new Date();
       const dateStr = now.toLocaleDateString('es', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
       const timeStr = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
@@ -1632,8 +1894,6 @@
       let html = '<div class="summary-meta"><p><strong>📅 Fecha:</strong> ' + dateStr + '</p><p><strong>🕐 Hora:</strong> ' + timeStr + '</p><p><strong>' + cfg.icon + ' Tipo:</strong> ' + cfg.label + '</p>';
       if (storeName) html += '<p><strong>🏪 Tienda:</strong> ' + escapeHtml(storeName) + '</p>';
       if (managerName) html += '<p><strong>👤 Administrador:</strong> ' + escapeHtml(managerName) + '</p>';
-      if (meetingTopic) html += '<p><strong>📌 Asunto:</strong> ' + escapeHtml(meetingTopic) + '</p>';
-      if (meetingParticipants) html += '<p><strong>👥 Participantes:</strong> ' + escapeHtml(meetingParticipants) + '</p>';
       html += '<p><strong>📝 Total:</strong> ' + modeNotes.length + '</p></div>';
 
       cfg.categories.forEach((cat) => {
@@ -1641,28 +1901,25 @@
         if (items.length === 0) return;
         html += '<div class="summary-section"><h3 class="' + cat.cls + '">' + cfg.summaryTitles[cat.key] + ' (' + items.length + ')</h3>';
         items.forEach((n) => {
-          const dateTag = n.dueDate ? ' <span style="color:var(--text-light);font-size:0.8em">(📅 ' + formatDateEs(n.dueDate) + ')</span>' : '';
-          html += '<div class="summary-item">' + escapeHtml(n.text) + dateTag + '</div>';
+          html += '<div class="summary-item">' + escapeHtml(n.text) + '</div>';
         });
         html += '</div>';
       });
 
       document.getElementById('modalBody').innerHTML = html;
       document.getElementById('modalOverlay').classList.add('visible');
-      buildPlainText(dateStr, timeStr, storeName, managerName, meetingTopic, meetingParticipants, modeNotes, cfg);
+      buildPlainText(dateStr, timeStr, storeName, managerName, modeNotes, cfg);
 
-      if (currentMode === 'recorrido' && selectedAdminPhone) {
+      if (selectedAdminPhone) {
         document.getElementById('whatsappNumber').value = '+57' + selectedAdminPhone;
       }
       updateWhatsAppLink();
-
-      if (currentMode === 'reunion' || currentMode === 'recorrido') {
-        window.sendToNotion();
-      }
+      window.sendToNotion();
     };
 
     window.generateDailySummary = function () {
-      if (notes.length === 0) {
+      const validNotes = notes.filter((n) => n.mode === 'recorrido' || n.mode === 'pendientes');
+      if (validNotes.length === 0) {
         showToast('⚠️ No hay registros hoy');
         return;
       }
@@ -1671,11 +1928,11 @@
       const dateStr = now.toLocaleDateString('es', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
       const timeStr = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
 
-      let html = '<div class="summary-meta"><p><strong>📅 Agenda del día:</strong> ' + dateStr + '</p><p><strong>🕐 Generado:</strong> ' + timeStr + '</p><p><strong>📝 Total registros:</strong> ' + notes.length + '</p></div>';
+      let html = '<div class="summary-meta"><p><strong>📅 Agenda del día:</strong> ' + dateStr + '</p><p><strong>🕐 Generado:</strong> ' + timeStr + '</p><p><strong>📝 Total registros:</strong> ' + validNotes.length + '</p></div>';
       let t = '📅 *AGENDA DEL DÍA*\n━━━━━━━━━━━━━━━━━━\n' + dateStr + '\n━━━━━━━━━━━━━━━━━━\n\n';
 
-      ['recorrido', 'reunion', 'pendientes'].forEach((modeKey) => {
-        const modeNotes = notes.filter((n) => n.mode === modeKey);
+      ['recorrido', 'pendientes'].forEach((modeKey) => {
+        const modeNotes = validNotes.filter((n) => n.mode === modeKey);
         if (modeNotes.length === 0) return;
         const cfg = modeConfig[modeKey];
         html += '<div class="summary-section"><h3 class="neutral">' + cfg.icon + ' ' + cfg.label + ' (' + modeNotes.length + ')</h3>';
@@ -1692,8 +1949,11 @@
             html += '<p style="font-size:0.75rem;font-weight:700;margin:8px 0 4px;color:var(--primary);text-transform:uppercase">📂 ' + escapeHtml(tema) + '</p>';
             t += '📂 *' + tema + '*\n';
             grouped[tema].forEach((n) => {
-              html += '<div class="summary-item"><strong>• ' + escapeHtml(n.text) + '</strong></div>';
-              t += '  • ' + n.text + '\n';
+              const checkIcon = n.completed ? '✅' : '⬜';
+              const obs = n.observations || n.description || '';
+              const dateTag = n.dueDate ? ' (📅 ' + formatDateEs(n.dueDate) + ')' : '';
+              html += '<div class="summary-item"><strong>' + checkIcon + ' ' + escapeHtml(n.text) + '</strong>' + dateTag + (obs ? '<br><span style="font-size:0.8rem;color:var(--text-light)">📝 ' + escapeHtml(obs) + '</span>' : '') + '</div>';
+              t += '  ' + checkIcon + ' ' + n.text + dateTag + (obs ? ' — ' + obs : '') + '\n';
             });
           });
         } else {
@@ -1702,9 +1962,8 @@
             if (items.length === 0) return;
             html += '<p style="font-size:0.72rem;font-weight:700;margin:8px 0 4px;color:var(--text-light);text-transform:uppercase">' + escapeHtml(cat.label) + '</p>';
             items.forEach((n) => {
-              const dateTag = n.dueDate ? ' (📅 ' + formatDateEs(n.dueDate) + ')' : '';
-              html += '<div class="summary-item">' + escapeHtml(n.text) + dateTag + '</div>';
-              t += '• [' + cat.label + '] ' + n.text + dateTag + '\n';
+              html += '<div class="summary-item">' + escapeHtml(n.text) + '</div>';
+              t += '• [' + cat.label + '] ' + n.text + '\n';
             });
           });
         }
@@ -1735,14 +1994,16 @@
           .filter((n) => n.mode === 'pendientes')
           .map((n) => {
             const tema = (n.tema || 'General').trim();
+            const obs = n.observations || n.description || '';
+            const prioPrefix = n.priority === 'high' ? '[ALTA] ' : '';
             return {
-              text: '[' + tema + '] ' + n.text,
+              text: '[' + tema + '] ' + prioPrefix + n.text,
               tema: tema,
               dueDate: n.dueDate || '',
               dueTime: n.dueTime || '',
               responsible: n.responsible || '',
-              description: '',
-              observations: '',
+              description: obs,
+              observations: obs,
               store: n.store || '',
               completed: !!n.completed,
             };
@@ -1753,7 +2014,7 @@
           const response = await fetch(GAS_NOTION_BRIDGE_URL + '?' + params.toString());
           const data = await response.json();
           if (data.ok && data.laboral) {
-            showToast('✅ ' + data.laboral.count + ' punto(s) → Cosas por hacer');
+            showToast('✅ ' + data.laboral.count + ' pendiente(s) → Cosas por hacer');
           }
         } catch (err) {
           console.error(err);
@@ -1780,9 +2041,6 @@
         if (currentMode === 'recorrido') {
           storeName = getStoreName();
           if (storeName) titleParts.push(storeName);
-        } else if (currentMode === 'reunion') {
-          const topic = document.getElementById('meetingTopic').value.trim();
-          if (topic) titleParts.push(topic);
         }
         titleParts.push(dateLabel);
         pageTitle = titleParts.join(' — ');
@@ -1796,15 +2054,6 @@
           tienda: storeName,
           content: summaryText,
         });
-
-        if (currentMode === 'reunion') {
-          const compromisos = notes
-            .filter((n) => n.mode === 'reunion' && n.category === 'compromisos' && n.dueDate)
-            .map((n) => ({ text: n.text, dueDate: n.dueDate, dueTime: n.dueTime || '' }));
-          if (compromisos.length > 0) {
-            params.set('calendarItems', JSON.stringify(compromisos));
-          }
-        }
 
         const response = await fetch(GAS_NOTION_BRIDGE_URL + '?' + params.toString());
         const data = await response.json();
@@ -1832,6 +2081,13 @@
       document.getElementById('darkModeBtn').textContent = isDark ? '☀️' : '🌙';
     };
 
+    document.getElementById('taskName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.addTask(); }
+    });
+    document.getElementById('taskName').addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 130) + 'px';
+    });
     document.getElementById('newTemaInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); window.addTema(); }
     });
