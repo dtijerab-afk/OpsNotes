@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile and workspace metadata for an authenticated OpsNotes user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "RecorridoNote": {
+      "title": "RecorridoNote",
+      "description": "Store visit observation recorded in Recorrido Tienda.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "legacyId": { "type": "number" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["positive", "negative", "temas", "general"], "maxLength": 20 },
+        "cls": { "type": "string", "enum": ["positive", "negative", "neutral"], "maxLength": 20 },
+        "store": { "type": "string", "maxLength": 100 },
+        "manager": { "type": "string", "maxLength": 100 },
+        "time": { "type": "string", "maxLength": 32 },
+        "mode": { "type": "string", "enum": ["recorrido", "reunion", "proyecto_nota"], "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "legacyId", "text", "category", "cls", "mode", "time", "createdAt", "updatedAt"]
+    },
+    "AgendaTask": {
+      "title": "AgendaTask",
+      "description": "Executive task in Mi Agenda with schedule, priority, project link, and Google Tasks sync metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "legacyId": { "type": "number" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "tema": { "type": "string", "maxLength": 100 },
+        "observations": { "type": "string", "maxLength": 2000 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "originalDueDate": { "type": "string", "maxLength": 20 },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "endTime": { "type": "string", "maxLength": 16 },
+        "priority": { "type": "string", "enum": ["high", "medium", "normal"], "maxLength": 16 },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed", "cancelled"], "maxLength": 20 },
+        "completed": { "type": "boolean" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "rescheduleCount": { "type": "number" },
+        "googleTaskId": { "type": "string", "maxLength": 256 },
+        "googleTaskListId": { "type": "string", "maxLength": 256 },
+        "time": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "legacyId", "text", "tema", "priority", "status", "completed", "rescheduleCount", "createdAt", "updatedAt"]
+    },
+    "AgendaApunte": {
+      "title": "AgendaApunte",
+      "description": "Folder-categorized executive note or idea inside Mis Apuntes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "legacyId": { "type": "number" },
+        "folder": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "legacyId", "folder", "text", "dateLabel", "createdAt", "updatedAt"]
+    },
+    "AgendaProject": {
+      "title": "AgendaProject",
+      "description": "Tracked project grouping tasks in Mi Agenda.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "legacyId": { "type": "number" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "desc": { "type": "string", "maxLength": 1000 },
+        "targetDate": { "type": "string", "maxLength": 20 },
+        "priority": { "type": "string", "enum": ["high", "medium", "normal"], "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "legacyId", "name", "priority", "createdAt", "updatedAt"]
+    },
+    "AgendaReminder": {
+      "title": "AgendaReminder",
+      "description": "Standalone scheduled reminder inside Mi Agenda.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "legacyId": { "type": "number" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 20 },
+        "time": { "type": "string", "maxLength": 16 },
+        "repeat": { "type": "string", "enum": ["Único", "Diario", "Semanal"], "maxLength": 24 },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "legacyId", "title", "date", "time", "repeat", "enabled", "createdAt", "updatedAt"]
+    },
+    "AgendaSettings": {
+      "title": "AgendaSettings",
+      "description": "Per-user agenda preferences, custom areas list, daily summary schedule flags, and legacy migration state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "temasList": { "type": "array" },
+        "resumen7": { "type": "boolean" },
+        "resumen12": { "type": "boolean" },
+        "resumen16": { "type": "boolean" },
+        "tareasAlert": { "type": "boolean" },
+        "migratedFromLegacy": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "temasList", "resumen7", "resumen12", "resumen16", "tareasAlert", "migratedFromLegacy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private profile document for each authenticated user."
+    },
+    "/users/{userId}/recorridos/{itemId}": {
+      "schema": { "$ref": "#/entities/RecorridoNote" },
+      "description": "Store visit observations and historical non-task notes owned by userId."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AgendaTask" },
+      "description": "Tasks and daily schedule items owned by userId."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/AgendaApunte" },
+      "description": "Executive notes organized by folders owned by userId."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/AgendaProject" },
+      "description": "Projects tracked in Mi Agenda owned by userId."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/AgendaReminder" },
+      "description": "Independent reminders owned by userId."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AgendaSettings" },
+      "description": "Agenda settings document (settingId == 'agenda') owned by userId."
+    }
+  }
+}
