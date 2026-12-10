@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpsNotes — Notas de Operaciones</title>
-  <meta name="description" content="Aplicación de notas de operaciones para Recorridos en Tienda y Pendientes organizados por Áreas con checklist, prioridades y sincronización en tiempo real en Firebase." />
+  <title>OpsNotes — Agenda Inteligente Ejecutiva</title>
+  <meta name="description" content="OpsNotes — Agenda Inteligente Ejecutiva y Recorridos en Tienda con sincronización Firebase, PWA instalable e integración Google Workspace (Tasks, Calendar y Drive)." />
+  <meta name="theme-color" content="#0875FF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OpsNotes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1702,8 +1710,11 @@ body.dark-mode .agenda-action-option.selected {
         <span id="notionLinkLabel">Ver en Notion</span>
       </a>
       <button type="button" onclick="openAccountModal()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.15);border:none;border-radius:8px;color:white;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;">👤 Cuenta y Nube</button>
+      <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" style="display:none;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.35);border-radius:8px;color:white;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:inherit;">📲 Instalar App</button>
     </div>
   </div>
+
+  <div id="offlineBanner" style="display:none;background:#b45309;color:#ffffff;padding:8px 14px;text-align:center;font-size:0.78rem;font-weight:700;">📡 Sin conexión — Modo offline activo. Los cambios se sincronizarán al volver internet.</div>
 
   <div class="container">
     <div class="mode-selector">
@@ -1912,6 +1923,10 @@ body.dark-mode .agenda-action-option.selected {
             <span class="agenda-radio-dot"></span>
             <div style="font-size:0.84rem;font-weight:600;">☑️ Enviar a Google Tasks</div>
           </button>
+          <button type="button" class="agenda-action-option" data-choice="gcalendar" onclick="agendaSelectTaskAction('gcalendar')">
+            <span class="agenda-radio-dot"></span>
+            <div style="font-size:0.84rem;font-weight:600;">📅 Agendar en Google Calendar</div>
+          </button>
           <button type="button" class="agenda-action-option" data-choice="edit" onclick="agendaSelectTaskAction('edit')">
             <span class="agenda-radio-dot"></span>
             <div style="font-size:0.84rem;font-weight:600;">✏️ Editar detalles de la tarea</div>
@@ -1945,6 +1960,8 @@ body.dark-mode .agenda-action-option.selected {
       <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
         <p style="font-size:0.84rem;"><strong>👤 Cuenta:</strong> <span id="modalUserEmail">Verificando...</span></p>
         <p style="font-size:0.82rem;color:var(--text-light);"><strong>🗄️ Base segura:</strong> <code>smart-momentum-389616</code> → <code>users/{uid}/...</code></p>
+        <button type="button" id="modalDriveBackupBtn" onclick="backupAgendaToDrive()" style="width:100%;padding:11px;border-radius:10px;border:none;background:linear-gradient(135deg,#0754C5,#0875FF);color:white;font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;">💾 Respaldar Agenda en Google Drive</button>
+        <div id="driveBackupListWrap" style="font-size:0.75rem;color:var(--text-light);"></div>
         <button type="button" id="modalImportLegacyBtn" onclick="importLegacyData()" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;">📥 Importar registros históricos desde opsnotes-mega (solo lectura)</button>
         <button type="button" onclick="signOutOpsNotes()" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(220,38,38,0.35);background:transparent;color:#ef4444;font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;">🚪 Cerrar sesión de Google</button>
       </div>
@@ -1982,7 +1999,11 @@ body.dark-mode .agenda-action-option.selected {
       messagingSenderId: '731289145957',
     };
 
-    const GTASKS_SCOPES = ['https://www.googleapis.com/auth/tasks'];
+    const GTASKS_SCOPES = [
+      'https://www.googleapis.com/auth/tasks',
+      'https://www.googleapis.com/auth/calendar.events',
+      'https://www.googleapis.com/auth/drive.file',
+    ];
 
     let db = null;
     let workspaceAuth = null;
@@ -2015,10 +2036,359 @@ body.dark-mode .agenda-action-option.selected {
     let gTasksLists = [];
     let gTasksSelectedListId = '';
     let gTasksBusy = false;
+    let gCalendarEvents = [];
+    let gCalendarLoading = false;
+    let gDriveBackups = [];
+    let gDriveBusy = false;
+    let deferredPwaPrompt = null;
+    const BOGOTA_TZ = 'America/Bogota';
+    const DAILY_FIRED_KEY = 'opsnotes_daily_automation_fired_v1';
     try { gTasksSelectedListId = localStorage.getItem('opsnotes_gtasks_list_id') || ''; } catch (e) {}
 
     function clampStr(v, maxLen) { return String(v ?? '').trim().slice(0, maxLen); }
     function sanitizeDocId(prefix, id) { return (prefix + '_' + String(id).replace(/[^a-zA-Z0-9_-]/g, '_')).slice(0, 128); }
+
+    async function loadGoogleCalendarWeek() {
+      if (!gTasksAccessToken) { gCalendarEvents = []; return; }
+      gCalendarLoading = true;
+      try {
+        const weekDates = getWeekDates(agendaWeekOffset);
+        const startIso = weekDates[0] + 'T00:00:00-05:00';
+        const endIso = weekDates[weekDates.length - 1] + 'T23:59:59-05:00';
+        const params = new URLSearchParams({
+          singleEvents: 'true',
+          orderBy: 'startTime',
+          timeMin: startIso,
+          timeMax: endIso,
+          maxResults: '40',
+        });
+        const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + params.toString(), {
+          headers: { Authorization: 'Bearer ' + gTasksAccessToken },
+        });
+        if (!res.ok) throw new Error('Calendar ' + res.status);
+        const data = await res.json();
+        gCalendarEvents = (data.items || []).map((ev) => {
+          const startRaw = ev.start?.dateTime || ev.start?.date || '';
+          const endRaw = ev.end?.dateTime || ev.end?.date || '';
+          return {
+            id: ev.id || '',
+            summary: ev.summary || '(Sin título)',
+            dateIso: startRaw.slice(0, 10),
+            startTime: ev.start?.dateTime ? startRaw.slice(11, 16) : '',
+            endTime: ev.end?.dateTime ? endRaw.slice(11, 16) : '',
+            htmlLink: ev.htmlLink || '',
+          };
+        });
+      } catch (e) {
+        console.warn('Google Calendar lectura omitida:', e);
+      } finally {
+        gCalendarLoading = false;
+        if (currentMode === 'pendientes') renderPendientesView();
+      }
+    }
+
+    function renderDriveBackupList() {
+      const wrap = document.getElementById('driveBackupListWrap');
+      if (!wrap) return;
+      if (!gTasksConnected || !gTasksAccessToken) {
+        wrap.innerHTML = 'Conecta tu cuenta de Google en Mi Agenda para habilitar respaldos en Google Drive.';
+        return;
+      }
+      if (gDriveBackups.length === 0) {
+        wrap.innerHTML = 'Sin respaldos recientes en Google Drive.';
+        return;
+      }
+      wrap.innerHTML =
+        '<div style="font-weight:700;margin-bottom:4px;">Últimos respaldos en Drive:</div>' +
+        gDriveBackups.slice(0, 4).map((f) => {
+          const dt = f.modifiedTime ? new Date(f.modifiedTime).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          return '<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;"><span>📄 ' + escapeHtml(f.name || 'Respaldo') + '</span><span>' + escapeHtml(dt) + '</span></div>';
+        }).join('');
+    }
+
+    async function loadDriveBackupList() {
+      if (!gTasksAccessToken) { gDriveBackups = []; renderDriveBackupList(); return; }
+      try {
+        const params = new URLSearchParams({
+          q: "name contains 'OpsNotes-Respaldo-' and trashed = false",
+          orderBy: 'modifiedTime desc',
+          pageSize: '5',
+          fields: 'files(id,name,modifiedTime,webViewLink)',
+        });
+        const res = await fetch('https://www.googleapis.com/drive/v3/files?' + params.toString(), {
+          headers: { Authorization: 'Bearer ' + gTasksAccessToken },
+        });
+        if (!res.ok) throw new Error('Drive ' + res.status);
+        const data = await res.json();
+        gDriveBackups = data.files || [];
+      } catch (e) {
+        console.warn('Drive list omitido:', e);
+      } finally {
+        renderDriveBackupList();
+      }
+    }
+
+    window.refreshGoogleCalendar = async function () {
+      if (!gTasksConnected || !gTasksAccessToken) {
+        showToast('🔑 Conecta tu cuenta de Google para sincronizar Google Calendar');
+        return;
+      }
+      await loadGoogleCalendarWeek();
+      showToast('📅 Google Calendar actualizado (' + gCalendarEvents.length + ' evento(s))');
+    };
+
+    window.scheduleTaskToCalendar = function (id) {
+      const note = notes.find((n) => n.id === id);
+      if (!note) return;
+      if (!gTasksConnected || !gTasksAccessToken) {
+        showToast('🔑 Conecta Google Workspace arriba primero');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const dueDate = note.dueDate || getLocalTodayIso();
+      const startTime = note.startTime || '09:00';
+      const endTime = note.endTime || (String(Math.min(23, Number(startTime.slice(0, 2)) + 1)).padStart(2, '0') + ':' + startTime.slice(3, 5));
+      showConfirm(
+        '¿Crear evento en tu Google Calendar principal?\n\n' +
+        '• Evento: ' + (note.text || '').slice(0, 80) + '\n' +
+        '• Fecha: ' + formatLongDayEs(dueDate) + '\n' +
+        '• Horario: ' + startTime + ' – ' + endTime + ' (America/Bogota)',
+        async () => {
+          try {
+            const payload = {
+              summary: note.text || 'Tarea OpsNotes',
+              description: [note.tema ? 'Área: ' + note.tema : '', note.observations ? 'Detalle: ' + note.observations : '', 'Agendado desde OpsNotes'].filter(Boolean).join('\n'),
+              start: { dateTime: dueDate + 'T' + startTime + ':00-05:00', timeZone: BOGOTA_TZ },
+              end: { dateTime: dueDate + 'T' + endTime + ':00-05:00', timeZone: BOGOTA_TZ },
+              reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }] },
+            };
+            const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + gTasksAccessToken, 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            if (!res.ok) throw new Error('Calendar ' + res.status);
+            await loadGoogleCalendarWeek();
+            showToast('📅 Evento creado en Google Calendar');
+          } catch (err) {
+            console.error(err);
+            showToast('⚠️ No se pudo crear el evento en Google Calendar. Reautoriza tu cuenta.');
+          }
+        },
+        { okText: 'Crear evento', okColor: 'var(--primary)' }
+      );
+    };
+
+    window.backupAgendaToDrive = function () {
+      if (gDriveBusy) return;
+      if (!gTasksConnected || !gTasksAccessToken) {
+        showToast('🔑 Conecta Google Workspace para respaldar en Drive');
+        return;
+      }
+      const todayIso = getLocalTodayIso();
+      const fileName = 'OpsNotes-Respaldo-' + todayIso + '.json';
+      showConfirm(
+        '¿Guardar un archivo JSON de respaldo de tu OpsNotes en tu Google Drive?\n\n' +
+        '• Archivo: ' + fileName + '\n' +
+        '• Registros: ' + notes.length + ' notas/tareas, ' + agendaApuntes.length + ' apuntes, ' + agendaProyectos.length + ' proyectos y ' + agendaRecordatorios.length + ' recordatorios.',
+        async () => {
+          gDriveBusy = true;
+          const btn = document.getElementById('modalDriveBackupBtn');
+          if (btn) { btn.disabled = true; btn.textContent = '⏳ Guardando en Google Drive...'; }
+          try {
+            const boundary = 'opsnotes_drive_' + Date.now();
+            const metadata = { name: fileName, mimeType: 'application/json', description: 'Respaldo automático de OpsNotes — Agenda Inteligente Ejecutiva' };
+            const snapshot = {
+              exportedAt: new Date().toISOString(),
+              account: currentUser?.email || '',
+              stats: { notes: notes.length, apuntes: agendaApuntes.length, proyectos: agendaProyectos.length, recordatorios: agendaRecordatorios.length },
+              notes,
+              temasList,
+              agendaApuntes,
+              agendaProyectos,
+              agendaRecordatorios,
+              agendaAutoSchedules,
+            };
+            const body =
+              '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+              JSON.stringify(metadata) + '\r\n' +
+              '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+              JSON.stringify(snapshot, null, 2) + '\r\n' +
+              '--' + boundary + '--';
+            const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + gTasksAccessToken, 'Content-Type': 'multipart/related; boundary=' + boundary },
+              body,
+            });
+            if (!res.ok) throw new Error('Drive upload ' + res.status);
+            await loadDriveBackupList();
+            showToast('💾 Respaldo guardado en Google Drive (' + fileName + ')');
+          } catch (err) {
+            console.error(err);
+            showToast('⚠️ No se pudo guardar en Google Drive. Reautoriza tu cuenta.');
+          } finally {
+            gDriveBusy = false;
+            if (btn) { btn.disabled = false; btn.textContent = '💾 Respaldar Agenda en Google Drive'; }
+          }
+        },
+        { okText: 'Guardar en Drive', okColor: 'var(--primary)' }
+      );
+    };
+
+    function getNotificationPermissionState() {
+      if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+      return Notification.permission;
+    }
+
+    function getBogotaClock() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: BOGOTA_TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(new Date());
+      const pick = (t) => parts.find((p) => p.type === t)?.value || '00';
+      return {
+        dateIso: pick('year') + '-' + pick('month') + '-' + pick('day'),
+        hour: Number(pick('hour')),
+        minute: Number(pick('minute')),
+      };
+    }
+
+    function buildDailySummaryNotification(slot) {
+      const todayIso = getLocalTodayIso();
+      const allTasks = notes.filter((n) => n.mode === 'pendientes');
+      const todayScheduled = allTasks.filter((t) => !t.dueDate || t.dueDate === todayIso);
+      const todayDone = todayScheduled.filter((t) => !!t.completed);
+      const openTasks = allTasks.filter((t) => !t.completed);
+      const overdue = openTasks.filter((t) => t.dueDate && t.dueDate < todayIso);
+      const todayOpen = todayScheduled.filter((t) => !t.completed);
+      const pct = todayScheduled.length > 0 ? Math.round((todayDone.length / todayScheduled.length) * 100) : 0;
+
+      if (slot === '7') {
+        const top = openTasks.slice(0, 2).map((t) => t.text).join(' · ');
+        return {
+          title: '🌅 OpsNotes — Resumen 7:00 a.m.',
+          body: todayOpen.length + ' pendiente(s) hoy, ' + overdue.length + ' atrasada(s).' + (top ? ' Prioridades: ' + top : ' Agenda lista para iniciar.'),
+        };
+      }
+      if (slot === '12') {
+        return {
+          title: '☀️ OpsNotes — Avance 12:00 p.m.',
+          body: 'Cumplimiento: ' + pct + '% (' + todayDone.length + '/' + todayScheduled.length + '). Quedan ' + todayOpen.length + ' pendiente(s) para la tarde.',
+        };
+      }
+      return {
+        title: '🌇 OpsNotes — Cierre 4:00 p.m.',
+        body: 'Cierre de jornada: ' + pct + '% completado. ' + (todayOpen.length > 0 ? todayOpen.length + ' tarea(s) por reprogramar para mañana.' : '¡Jornada cerrada al 100%!'),
+      };
+    }
+
+    async function showLocalBrowserNotification(title, body, tag) {
+      if (getNotificationPermissionState() !== 'granted') return false;
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, { body, icon: './pwa-192x192.png', badge: './pwa-192x192.png', tag });
+            return true;
+          }
+        }
+        new Notification(title, { body, icon: './pwa-192x192.png', tag });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    window.enableBrowserNotifications = async function () {
+      if (!('Notification' in window)) {
+        showToast('⚠️ Este navegador no soporta notificaciones web');
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          showToast('🔔 Notificaciones activadas para 7:00 a.m., 12:00 m. y 4:00 p.m.');
+          await showLocalBrowserNotification('🔔 OpsNotes — Alertas Activas', 'Recibirás tus cortes ejecutivos de las 7:00 a.m., 12:00 m. y 4:00 p.m. (America/Bogota).', 'opsnotes-welcome');
+        } else {
+          showToast('⚠️ Permiso de notificaciones denegado por el navegador');
+        }
+      } catch (e) {
+        showToast('⚠️ No se pudo solicitar permiso de notificaciones');
+      } finally {
+        if (currentMode === 'pendientes') renderPendientesView();
+      }
+    };
+
+    window.testDailySummaryNotification = async function (slot) {
+      const targetSlot = slot || agendaResumenSlot || '7';
+      if (getNotificationPermissionState() !== 'granted') {
+        await window.enableBrowserNotifications();
+        if (getNotificationPermissionState() !== 'granted') return;
+      }
+      const msg = buildDailySummaryNotification(targetSlot);
+      await showLocalBrowserNotification(msg.title, msg.body, 'opsnotes-test-' + targetSlot);
+      showToast('🔔 Notificación de prueba enviada (' + targetSlot + ':00)');
+    };
+
+    function runDailyAutomationTick() {
+      if (!currentUserUid || getNotificationPermissionState() !== 'granted') return;
+      const clock = getBogotaClock();
+      let firedMap = {};
+      try { firedMap = JSON.parse(localStorage.getItem(DAILY_FIRED_KEY) || '{}') || {}; } catch (e) {}
+      let changed = false;
+
+      const slots = [
+        { slot: '7', key: 'resumen7', targetHour: 7 },
+        { slot: '12', key: 'resumen12', targetHour: 12 },
+        { slot: '16', key: 'resumen16', targetHour: 16 },
+      ];
+      slots.forEach((s) => {
+        if (!agendaAutoSchedules[s.key]) return;
+        const fireId = clock.dateIso + '_slot_' + s.slot;
+        if (firedMap[fireId]) return;
+        if (clock.hour === s.targetHour && clock.minute >= 0 && clock.minute <= 14) {
+          const msg = buildDailySummaryNotification(s.slot);
+          void showLocalBrowserNotification(msg.title, msg.body, fireId);
+          firedMap[fireId] = new Date().toISOString();
+          changed = true;
+        }
+      });
+
+      if (agendaAutoSchedules.tareasAlert && Array.isArray(agendaRecordatorios)) {
+        const hhmm = String(clock.hour).padStart(2, '0') + ':' + String(clock.minute).padStart(2, '0');
+        agendaRecordatorios.forEach((r) => {
+          if (!r.enabled || !r.time) return;
+          const dateMatch = !r.date || r.date === clock.dateIso || r.repeat === 'Diario';
+          const fireId = clock.dateIso + '_rem_' + r.id + '_' + r.time;
+          if (dateMatch && r.time === hhmm && !firedMap[fireId]) {
+            void showLocalBrowserNotification('⏰ Recordatorio OpsNotes', r.title || 'Recordatorio programado', fireId);
+            firedMap[fireId] = new Date().toISOString();
+            changed = true;
+          }
+        });
+      }
+
+      if (changed) {
+        try { localStorage.setItem(DAILY_FIRED_KEY, JSON.stringify(firedMap)); } catch (e) {}
+      }
+    }
+
+    window.triggerPwaInstall = async function () {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        try { await deferredPwaPrompt.userChoice; } catch (e) {}
+        deferredPwaPrompt = null;
+        const btn = document.getElementById('pwaInstallBtn');
+        if (btn) btn.style.display = 'none';
+      } else {
+        showToast('📲 En iPhone/Safari: toca Compartir → "Agregar a pantalla de inicio"');
+      }
+    };
 
     function updateAuthGateUI(user, errorMsg) {
       const gate = document.getElementById('authGateScreen');
@@ -2045,6 +2415,8 @@ body.dark-mode .agenda-action-option.selected {
 
     window.openAccountModal = function () {
       updateAuthGateUI(currentUser);
+      renderDriveBackupList();
+      if (gTasksConnected && gTasksAccessToken) void loadDriveBackupList();
       document.getElementById('accountModalOverlay')?.classList.add('visible');
     };
     window.closeAccountModal = function () {
@@ -2064,6 +2436,8 @@ body.dark-mode .agenda-action-option.selected {
           gTasksConnected = true;
           gTasksUserEmail = result.user.email || result.user.displayName || 'Google conectado';
           await loadGoogleTaskLists();
+          void loadGoogleCalendarWeek();
+          void loadDriveBackupList();
         }
         showToast('✅ Sesión iniciada con Google');
       } catch (err) {
@@ -2083,6 +2457,7 @@ body.dark-mode .agenda-action-option.selected {
       currentUser = null; currentUserUid = null; migratedFromLegacy = false;
       notes = []; temasList = []; agendaApuntes = []; agendaProyectos = []; agendaRecordatorios = [];
       gTasksAccessToken = null; gTasksConnected = false; gTasksUserEmail = ''; gTasksLists = [];
+      gCalendarEvents = []; gDriveBackups = [];
       try { localStorage.removeItem('opsnotes_backup'); } catch (e) {}
       try { if (workspaceAuth) await workspaceAuth.signOut(); } catch (e) {}
       window.closeAccountModal();
@@ -2702,15 +3077,19 @@ body.dark-mode .agenda-action-option.selected {
         const allUnfinishedToday = openTasks.filter((t) => !t.dueDate || t.dueDate <= todayIso);
         const pctToday = todayScheduled.length > 0 ? Math.round((todayDone.length / todayScheduled.length) * 100) : 0;
 
+        const todayCalEvents = gCalendarEvents.filter((ev) => ev.dateIso === todayIso);
         let slotHtml = '';
         if (agendaResumenSlot === '7') {
+          const calItemsHtml = todayCalEvents.map((ev) => '<li>📅 ' + escapeHtml(ev.summary) + (ev.startTime ? ' (' + escapeHtml(ev.startTime + (ev.endTime ? ' – ' + ev.endTime : '')) + ')' : ' (Todo el día)') + '</li>').join('');
+          const taskItemsHtml = timedToday.map((t) => '<li>' + escapeHtml(t.text) + ' (' + escapeHtml(t.startTime + (t.endTime ? ' – ' + t.endTime : '')) + ')</li>').join('');
+          const totalTodayEvents = timedToday.length + todayCalEvents.length;
           slotHtml =
             '<div class="agenda-brief-card">' +
             '<div><div class="agenda-brief-title">📌 Resumen 7:00 a.m.</div><div class="agenda-brief-sub">Así arrancas tu día:</div></div>' +
             '<div class="agenda-tone-box green"><div class="agenda-tone-heading">✅ Prioridades de hoy (' + priorities.length + ')</div>' + (priorities.length > 0 ? '<ul class="agenda-tone-list">' + priorities.map((t) => '<li>' + escapeHtml(t.text) + '</li>').join('') + '</ul>' : '<div style="font-size:0.78rem;">Aún no has definido prioridades para hoy.</div>') + '</div>' +
             '<div class="agenda-tone-box rose"><div class="agenda-tone-heading">🕒 Pendientes de días anteriores (' + overdueTasks.length + ')</div>' + (overdueTasks.length > 0 ? '<ul class="agenda-tone-list">' + overdueTasks.map((t) => '<li>' + escapeHtml(t.text) + (t.rescheduleCount >= 3 ? ' <strong>(pospuesta ' + t.rescheduleCount + ' veces)</strong>' : '') + '</li>').join('') + '</ul>' : '<div style="font-size:0.78rem;">¡Excelente! No tienes tareas atrasadas.</div>') + '</div>' +
-            '<div class="agenda-tone-box blue"><div class="agenda-tone-heading">📅 Agenda y horarios de hoy (' + timedToday.length + ')</div>' + (timedToday.length > 0 ? '<ul class="agenda-tone-list">' + timedToday.map((t) => '<li>' + escapeHtml(t.text) + ' (' + escapeHtml(t.startTime + (t.endTime ? ' – ' + t.endTime : '')) + ')</li>').join('') + '</ul>' : '<div style="font-size:0.78rem;">Sin bloques horarios asignados hoy.</div>') + '</div>' +
-            '<button type="button" class="agenda-primary-btn full" onclick="agendaGo(\'dia\')">✓ Ver mi plan completo</button></div>';
+            '<div class="agenda-tone-box blue"><div class="agenda-tone-heading" style="display:flex;justify-content:space-between;align-items:center;"><span>📅 Eventos y horarios de hoy (' + totalTodayEvents + ')</span>' + (gTasksConnected ? '<button type="button" class="pend-subtle-btn" style="height:22px;font-size:0.66rem;" onclick="refreshGoogleCalendar()">↻ Calendar</button>' : '') + '</div>' + (totalTodayEvents > 0 ? '<ul class="agenda-tone-list">' + calItemsHtml + taskItemsHtml + '</ul>' : '<div style="font-size:0.78rem;">Sin bloques horarios ni eventos de Google Calendar hoy.</div>') + '</div>' +
+            '<div style="display:flex;gap:8px;"><button type="button" class="agenda-primary-btn" style="flex:1;" onclick="agendaGo(\'dia\')">✓ Ver mi plan</button><button type="button" class="pend-subtle-btn" onclick="testDailySummaryNotification(\'7\')">🔔 Probar aviso</button></div></div>';
         } else if (agendaResumenSlot === '12') {
           const recText = overdueTasks.length > 0 ? 'Prioriza cerrar primero las ' + overdueTasks.length + ' tarea(s) atrasada(s) antes de las 4:00 p.m.' : todayProgress.length > 0 ? 'Mantén el foco en cerrar "' + todayProgress[0].text + '" y prepara el cierre de la tarde.' : todayOpen.length > 0 ? 'Te quedan ' + todayOpen.length + ' pendiente(s) para la tarde. Enfócate en los de prioridad Alta.' : '¡Vas al día! Aprovecha la tarde para adelantar proyectos o revisar tus apuntes.';
           slotHtml =
@@ -2719,7 +3098,8 @@ body.dark-mode .agenda-action-option.selected {
             '<div class="agenda-tone-box green"><div class="agenda-tone-heading">✅ Completadas (' + todayDone.length + ')</div>' + (todayDone.length > 0 ? todayDone.map((t) => '<div class="agenda-tone-row"><span>☑️</span><span>' + escapeHtml(t.text) + '</span></div>').join('') : '<div style="font-size:0.78rem;">Aún sin tareas marcadas como completadas hoy.</div>') + '</div>' +
             '<div class="agenda-tone-box amber"><div class="agenda-tone-heading">⏳ En ejecución (' + todayProgress.length + ')</div>' + (todayProgress.length > 0 ? todayProgress.map((t) => '<div class="agenda-tone-row"><input type="checkbox" onclick="toggleTaskDone(' + t.id + ')" /><span>' + escapeHtml(t.text) + '</span></div>').join('') : '<div style="font-size:0.78rem;">Ninguna tarea marcada en ejecución.</div>') + '</div>' +
             '<div class="agenda-tone-box rose"><div class="agenda-tone-heading">→ Pendientes (' + todayOpen.length + ')</div>' + (todayOpen.length > 0 ? todayOpen.map((t) => '<div class="agenda-tone-row"><input type="checkbox" onclick="toggleTaskDone(' + t.id + ')" /><span>' + escapeHtml(t.text) + '</span></div>').join('') : '<div style="font-size:0.78rem;">¡Sin pendientes abiertos!</div>') + '</div>' +
-            '<div class="agenda-tone-box blue"><div class="agenda-tone-heading">💡 Recomendación</div><div style="font-size:0.79rem;line-height:1.38;">' + escapeHtml(recText) + '</div></div></div>';
+            '<div class="agenda-tone-box blue"><div class="agenda-tone-heading">💡 Recomendación</div><div style="font-size:0.79rem;line-height:1.38;">' + escapeHtml(recText) + '</div></div>' +
+            '<button type="button" class="pend-subtle-btn" style="width:100%;" onclick="testDailySummaryNotification(\'12\')">🔔 Probar notificación 12:00 p.m.</button></div>';
         } else {
           const repeated = allUnfinishedToday.filter((t) => (t.rescheduleCount || 0) >= 3);
           slotHtml =
@@ -2728,8 +3108,9 @@ body.dark-mode .agenda-action-option.selected {
             '<div class="agenda-tone-box green"><div class="agenda-tone-heading">✅ Completadas hoy (' + todayDone.length + ')</div>' + (todayDone.length > 0 ? '<ul class="agenda-tone-list">' + todayDone.map((t) => '<li>' + escapeHtml(t.text) + '</li>').join('') + '</ul>' : '<div style="font-size:0.78rem;">No se marcaron tareas finalizadas hoy.</div>') + '</div>' +
             '<div class="agenda-tone-box rose"><div class="agenda-tone-heading">📋 Pendientes que pasan a mañana (' + allUnfinishedToday.length + ')</div>' + (allUnfinishedToday.length > 0 ? allUnfinishedToday.map((t) => '<div class="agenda-tone-row" style="justify-content:space-between;"><span>• ' + escapeHtml(t.text) + '</span><button type="button" class="pend-subtle-btn" style="height:24px;font-size:0.68rem;" onclick="agendaOpenTaskAction(' + t.id + ')">Opciones</button></div>').join('') : '<div style="font-size:0.78rem;">¡Jornada cerrada al 100%! No quedan pendientes para trasladar.</div>') + '</div>' +
             (repeated.length > 0 ? '<div class="agenda-tone-box amber"><div class="agenda-tone-heading">⚠️ Compromisos postergados (≥3 días)</div><div style="font-size:0.78rem;">Revisa prioridad o fecha de: ' + repeated.map((t) => escapeHtml(t.text)).join(', ') + '</div></div>' : '') +
-            (allUnfinishedToday.length > 0 ? '<button type="button" class="agenda-primary-btn full" onclick="agendaMoveAllPendingTomorrow()">📅 Mover pendientes para mañana (' + allUnfinishedToday.length + ')</button>' : '<button type="button" class="agenda-primary-btn full" onclick="agendaGo(\'dia\')">✓ Ver Mi Día</button>') +
-            '</div>';
+            '<div style="display:flex;gap:8px;">' +
+            (allUnfinishedToday.length > 0 ? '<button type="button" class="agenda-primary-btn" style="flex:1;" onclick="agendaMoveAllPendingTomorrow()">📅 Mover pendientes (' + allUnfinishedToday.length + ')</button>' : '<button type="button" class="agenda-primary-btn" style="flex:1;" onclick="agendaGo(\'dia\')">✓ Ver Mi Día</button>') +
+            '<button type="button" class="pend-subtle-btn" onclick="testDailySummaryNotification(\'16\')">🔔 Probar aviso</button></div></div>';
         }
 
         bodyEl.innerHTML =
@@ -2781,8 +3162,22 @@ body.dark-mode .agenda-action-option.selected {
         const autoListHtml = autoDefs.map((r) => '<div class="agenda-rem-card"><div class="agenda-rem-left"><div class="agenda-rem-bell">🔔</div><div><div class="agenda-rem-title">' + escapeHtml(r.title) + '</div><div class="agenda-rem-sub">' + escapeHtml(r.sub) + '</div></div></div><button type="button" class="agenda-switch' + (agendaAutoSchedules[r.key] ? ' on' : '') + '" onclick="agendaToggleAutoSchedule(\'' + r.key + '\')"></button></div>').join('');
         const customListHtml = agendaRecordatorios.map((r) => '<div class="agenda-rem-card"><div class="agenda-rem-left"><div class="agenda-rem-bell">⏰</div><div><div class="agenda-rem-title">' + escapeHtml(r.title) + '</div><div class="agenda-rem-sub">' + escapeHtml((r.date ? formatShortDayEs(r.date) : '') + (r.time ? ' · ' + r.time : '') + ' · ' + (r.repeat || 'Único')) + '</div></div></div><div style="display:flex;align-items:center;gap:6px;"><button type="button" class="agenda-switch' + (r.enabled ? ' on' : '') + '" onclick="agendaToggleReminder(' + r.id + ')"></button><button type="button" class="pend-row-btn delete" onclick="agendaDeleteReminder(' + r.id + ')">🗑️</button></div></div>').join('');
 
+        const permState = getNotificationPermissionState();
+        const notifBannerHtml =
+          '<div class="agenda-proj-card" style="gap:8px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<div><div class="agenda-rem-title">🔔 Alertas automáticas (7:00 a.m. · 12:00 m. · 4:00 p.m.)</div>' +
+          '<div class="agenda-rem-sub">' +
+          (permState === 'granted' ? 'Activas en este dispositivo (hora America/Bogota).' : permState === 'denied' ? 'Bloqueadas en el navegador. Habilítalas en ajustes del sitio.' : 'Activa las notificaciones del dispositivo para recibir los 3 cortes diarios.') +
+          '</div></div>' +
+          (permState === 'granted'
+            ? '<button type="button" class="pend-subtle-btn primary" onclick="testDailySummaryNotification(\'7\')">Probar</button>'
+            : '<button type="button" class="agenda-primary-btn" style="padding:8px 12px;font-size:0.75rem;" onclick="enableBrowserNotifications()">Activar</button>') +
+          '</div></div>';
+
         bodyEl.innerHTML =
           renderAgendaSubnav('Recordatorios', 'Alertas e informes diarios') +
+          notifBannerHtml +
           '<div class="agenda-seg two-col"><button type="button" class="agenda-seg-btn row-btn' + (agendaRemTab === 'activos' ? ' active' : '') + '" onclick="agendaSetRemTab(\'activos\')">Activos</button><button type="button" class="agenda-seg-btn row-btn' + (agendaRemTab === 'automaticos' ? ' active' : '') + '" onclick="agendaSetRemTab(\'automaticos\')">Automáticos</button></div>' +
           remFormHtml +
           '<div class="agenda-task-list">' + (agendaRemTab === 'automaticos' ? autoListHtml : autoListHtml + customListHtml) + '</div>' +
@@ -2811,17 +3206,20 @@ body.dark-mode .agenda-action-option.selected {
       const weekDates = getWeekDates(agendaWeekOffset);
       const weekCardsHtml = weekDates.map((iso) => {
         const dayTasks = allTasks.filter((t) => t.dueDate === iso || (!t.dueDate && iso === todayIso));
-        return '<div class="agenda-proj-card" style="cursor:pointer;' + (iso === todayIso ? 'border-color:var(--primary);' : '') + '" onclick="agendaPickDate(\'' + iso + '\');agendaGo(\'dia\')"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:0.84rem;text-transform:capitalize;">' + escapeHtml(formatLongDayEs(iso)) + (iso === todayIso ? ' · Hoy' : '') + '</strong><span style="font-size:0.72rem;color:var(--text-light);font-weight:700;">' + dayTasks.filter((t) => !t.completed).length + ' abiertas</span></div>' + (dayTasks.length === 0 ? '<div style="font-size:0.74rem;color:var(--text-light);">Sin tareas programadas</div>' : dayTasks.map((t) => '<div style="font-size:0.78rem;display:flex;align-items:center;gap:6px;' + (t.completed ? 'opacity:0.55;text-decoration:line-through;' : '') + '"><span>' + (t.completed ? '✅' : t.priority === 'high' ? '🔴' : t.priority === 'medium' ? '🟡' : '🔵') + '</span><span>' + (t.startTime ? '<strong>' + escapeHtml(t.startTime) + '</strong> ' : '') + escapeHtml(t.text) + '</span></div>').join('')) + '</div>';
+        const dayCalEvents = gCalendarEvents.filter((ev) => ev.dateIso === iso);
+        const calHtml = dayCalEvents.map((ev) => '<div style="font-size:0.78rem;display:flex;align-items:center;gap:6px;color:var(--primary);font-weight:600;"><span>📅</span><span>' + (ev.startTime ? '<strong>' + escapeHtml(ev.startTime) + '</strong> ' : '') + escapeHtml(ev.summary) + '</span></div>').join('');
+        const tasksHtml = dayTasks.map((t) => '<div style="font-size:0.78rem;display:flex;align-items:center;gap:6px;' + (t.completed ? 'opacity:0.55;text-decoration:line-through;' : '') + '"><span>' + (t.completed ? '✅' : t.priority === 'high' ? '🔴' : t.priority === 'medium' ? '🟡' : '🔵') + '</span><span>' + (t.startTime ? '<strong>' + escapeHtml(t.startTime) + '</strong> ' : '') + escapeHtml(t.text) + '</span></div>').join('');
+        return '<div class="agenda-proj-card" style="cursor:pointer;' + (iso === todayIso ? 'border-color:var(--primary);' : '') + '" onclick="agendaPickDate(\'' + iso + '\');agendaGo(\'dia\')"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:0.84rem;text-transform:capitalize;">' + escapeHtml(formatLongDayEs(iso)) + (iso === todayIso ? ' · Hoy' : '') + '</strong><span style="font-size:0.72rem;color:var(--text-light);font-weight:700;">' + dayTasks.filter((t) => !t.completed).length + ' abiertas' + (dayCalEvents.length > 0 ? ' · ' + dayCalEvents.length + ' cal' : '') + '</span></div>' + (dayTasks.length === 0 && dayCalEvents.length === 0 ? '<div style="font-size:0.74rem;color:var(--text-light);">Sin tareas ni eventos programados</div>' : calHtml + tasksHtml) + '</div>';
       }).join('');
 
       bodyEl.innerHTML =
-        renderAgendaSubnav('Calendario', 'Vista semanal') +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(-1)">‹ Semana anterior</button><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(0)">Hoy</button><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(1)">Semana siguiente ›</button></div>' +
+        renderAgendaSubnav('Calendario', gTasksConnected ? 'Vista semanal + Google Calendar' : 'Vista semanal') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(-1)">‹ Anterior</button><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(0)">Hoy</button><button type="button" class="pend-subtle-btn" onclick="agendaShiftWeek(1)">Siguiente ›</button>' + (gTasksConnected ? '<button type="button" class="pend-subtle-btn primary" onclick="refreshGoogleCalendar()">' + (gCalendarLoading ? '⏳ Cargando...' : '↻ Google Calendar') + '</button>' : '') + '</div>' +
         '<div class="agenda-task-list">' + weekCardsHtml + '</div>';
     }
 
     window.agendaGo = function (section) { agendaSection = section; if (section !== 'dia') agendaShowTaskForm = false; renderPendientesView(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    window.agendaShiftWeek = function (delta) { if (delta === 0) { agendaWeekOffset = 0; agendaSelectedDate = getLocalTodayIso(); } else { agendaWeekOffset += delta; } renderPendientesView(); };
+    window.agendaShiftWeek = function (delta) { if (delta === 0) { agendaWeekOffset = 0; agendaSelectedDate = getLocalTodayIso(); } else { agendaWeekOffset += delta; } renderPendientesView(); if (gTasksConnected && gTasksAccessToken) void loadGoogleCalendarWeek(); };
     window.agendaPickDate = function (iso) { agendaSelectedDate = iso; agendaDayTab = 'hoy'; renderPendientesView(); };
     window.agendaSetDayTab = function (tab) { agendaDayTab = tab; renderPendientesView(); };
     window.agendaSetResumenSlot = function (slot) { agendaResumenSlot = slot; renderPendientesView(); };
@@ -2880,6 +3278,8 @@ body.dark-mode .agenda-action-option.selected {
         renderPendientesView(); persistCloud((uid) => updateTaskStatusDoc(uid, note)); showToast(note.status === 'in_progress' ? '⏳ Marcada en ejecución' : '📋 Mantenida en pendientes');
       } else if (choice === 'gtasks') {
         window.syncSingleTaskToGoogleTasks(id);
+      } else if (choice === 'gcalendar') {
+        window.scheduleTaskToCalendar(id);
       } else if (choice === 'edit') {
         agendaSection = 'dia'; agendaShowTaskForm = true; renderPendientesView(); window.editTask(id);
       } else if (choice === 'delete') {
@@ -3621,13 +4021,15 @@ body.dark-mode .agenda-action-option.selected {
         gTasksConnected = true;
         gTasksUserEmail = result.user.email || result.user.displayName || 'Google conectado';
         await loadGoogleTaskLists();
-        showToast('✅ Conectado a Google Tasks');
+        void loadGoogleCalendarWeek();
+        void loadDriveBackupList();
+        showToast('✅ Conectado a Google Workspace (Tasks, Calendar y Drive)');
       } catch (err) {
         gTasksConnected = false;
         gTasksAccessToken = null;
         if (err && err.code === 'auth/popup-closed-by-user') showToast('ℹ️ Inicio de sesión cancelado');
         else if (err && err.code === 'auth/unauthorized-domain') showToast('⚠️ Agrega este dominio en Firebase Auth');
-        else showToast('⚠️ No se pudo conectar con Google Tasks');
+        else showToast('⚠️ No se pudo conectar con Google Workspace');
       } finally {
         gTasksIsSigningIn = false;
         gTasksBusy = false;
@@ -3640,9 +4042,12 @@ body.dark-mode .agenda-action-option.selected {
       gTasksConnected = false;
       gTasksUserEmail = '';
       gTasksLists = [];
+      gCalendarEvents = [];
+      gDriveBackups = [];
       try { if (workspaceAuth) await workspaceAuth.signOut(); } catch (e) {}
       renderGoogleTasksBar();
-      showToast('👋 Sesión de Google Tasks cerrada');
+      renderPendientesView();
+      showToast('👋 Sesión de Google Workspace cerrada');
     };
 
     window.onGoogleTaskListChange = function () {
@@ -4279,15 +4684,53 @@ body.dark-mode .agenda-action-option.selected {
           gTasksConnected = true;
           gTasksUserEmail = user.email || user.displayName || 'Google conectado';
           loadGoogleTaskLists();
+          void loadGoogleCalendarWeek();
+          void loadDriveBackupList();
         } else if (!gTasksIsSigningIn) {
           gTasksAccessToken = null;
           gTasksConnected = false;
           gTasksUserEmail = '';
           gTasksLists = [];
+          gCalendarEvents = [];
+          gDriveBackups = [];
           renderGoogleTasksBar();
         }
       });
     }
+
+    // PWA Service Worker, Install prompt, Offline banner & Daily 7/12/4 PM scheduler
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW register:', e));
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.style.display = 'none';
+      showToast('📲 OpsNotes instalada en tu dispositivo');
+    });
+    const isIosSafari = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
+    if (isIosSafari) {
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.style.display = 'inline-flex';
+    }
+    function syncOfflineBanner() {
+      const banner = document.getElementById('offlineBanner');
+      if (banner) banner.style.display = navigator.onLine ? 'none' : 'block';
+    }
+    window.addEventListener('online', syncOfflineBanner);
+    window.addEventListener('offline', syncOfflineBanner);
+    syncOfflineBanner();
+
+    setInterval(runDailyAutomationTick, 30000);
+    setTimeout(runDailyAutomationTick, 4000);
   </script>
 </body>
 </html>
