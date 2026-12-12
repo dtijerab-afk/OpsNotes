@@ -1658,8 +1658,321 @@ body.dark-mode .agenda-action-option.selected {
     }
 }
 
-
-
+/* =====================================================================
+   MI AGENDA EJECUTIVA v2 (SCOPED .mae-shell — OBSIDIANA EJECUTIVA / CLARO)
+   ===================================================================== */
+.mae-shell {
+    --mae-bg-app: #ECEFF4;
+    --mae-bg-card: #FFFFFF;
+    --mae-bg-subtle: #F1F5F9;
+    --mae-bg-input: #F8FAFC;
+    --mae-bg-seg: #DCE3EC;
+    --mae-bg-nav: rgba(255, 255, 255, 0.96);
+    --mae-text-primary: #0F172A;
+    --mae-text-secondary: #475569;
+    --mae-text-muted: #64748B;
+    --mae-border: #D0D7E2;
+    --mae-border-subtle: #E2E8F0;
+    --mae-blue: #1E3A8A;
+    --mae-cobalt: #2563EB;
+    --mae-sky: #0284C7;
+    --mae-copper: #B45309;
+    --mae-amber: #D97706;
+    --mae-indigo: #312E81;
+    --mae-indigo-mid: #4338CA;
+    --mae-emerald: #065F46;
+    --mae-emerald-mid: #059669;
+    --mae-danger: #B91C1C;
+    --mae-danger-soft: rgba(185, 28, 28, 0.12);
+    --mae-amber-soft: rgba(217, 119, 6, 0.14);
+    --mae-emerald-soft: rgba(5, 150, 105, 0.14);
+    --mae-cobalt-soft: rgba(37, 99, 235, 0.14);
+    --mae-indigo-soft: rgba(67, 56, 202, 0.14);
+    --mae-guide-bg: #EEF2F7;
+    --mae-guide-border: #94A3B8;
+    --mae-guide-text: #1E293B;
+    --mae-risk-bg: rgba(217, 119, 6, 0.12);
+    --mae-risk-border: #D97706;
+    --mae-risk-text: #92400E;
+    --mae-radius-card: 18px;
+    --mae-radius-pill: 999px;
+    --mae-shadow-card: 0 3px 12px rgba(15, 23, 42, 0.08);
+    --mae-shadow-float: 0 12px 30px rgba(9, 16, 29, 0.22);
+    --mae-nav-height: 68px;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    background: var(--mae-bg-app);
+    color: var(--mae-text-primary);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    padding-bottom: calc(var(--mae-nav-height) + 22px);
+    box-shadow: var(--mae-shadow-card);
+    border: 1px solid var(--mae-border);
+    line-height: 1.4;
+}
+.mae-shell[data-mae-theme="dark"],
+body.dark-mode .mae-shell {
+    --mae-bg-app: #090D16;
+    --mae-bg-card: #121A27;
+    --mae-bg-subtle: #1A2436;
+    --mae-bg-input: #1A2436;
+    --mae-bg-seg: #1A2436;
+    --mae-bg-nav: rgba(13, 20, 32, 0.96);
+    --mae-text-primary: #F1F5F9;
+    --mae-text-secondary: #94A3B8;
+    --mae-text-muted: #64748B;
+    --mae-border: #223047;
+    --mae-border-subtle: #1E2B40;
+    --mae-blue: #3B82F6;
+    --mae-cobalt: #38BDF8;
+    --mae-sky: #38BDF8;
+    --mae-copper: #F59E0B;
+    --mae-amber: #F59E0B;
+    --mae-indigo: #818CF8;
+    --mae-indigo-mid: #818CF8;
+    --mae-emerald: #10B981;
+    --mae-emerald-mid: #10B981;
+    --mae-danger: #EF4444;
+    --mae-danger-soft: rgba(239, 68, 68, 0.18);
+    --mae-amber-soft: rgba(245, 158, 11, 0.18);
+    --mae-emerald-soft: rgba(16, 185, 129, 0.18);
+    --mae-cobalt-soft: rgba(56, 189, 248, 0.18);
+    --mae-indigo-soft: rgba(129, 140, 248, 0.18);
+    --mae-guide-bg: #162033;
+    --mae-guide-border: #334155;
+    --mae-guide-text: #E2E8F0;
+    --mae-risk-bg: rgba(245, 158, 11, 0.14);
+    --mae-risk-border: #F59E0B;
+    --mae-risk-text: #FCD34D;
+    --mae-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --mae-shadow-float: 0 14px 34px rgba(0, 0, 0, 0.65);
+}
+.mae-shell * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.mae-shell button { cursor: pointer; border: none; background: none; color: inherit; font-family: inherit; }
+.mae-shell input, .mae-shell select, .mae-shell textarea { font-family: inherit; font-size: 15px; }
+.mae-view { display: none; animation: maeFadeIn 0.16s ease-out; }
+.mae-view.active { display: block; }
+@keyframes maeFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.mae-hero-header {
+    background: linear-gradient(145deg, #09101D 0%, #16233B 55%, #1E3A5F 100%);
+    color: #FFFFFF; padding: 16px 18px 18px;
+    border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;
+    border-bottom: 2px solid rgba(217, 119, 6, 0.45);
+    box-shadow: 0 10px 26px rgba(9, 16, 29, 0.35);
+}
+.mae-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.mae-hero-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mae-avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg, #1E293B, #0F172A);
+    border: 2.5px solid #D97706; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; color: #F8FAFC; flex-shrink: 0;
+}
+.mae-theme-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
+    border-radius: var(--mae-radius-pill); background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24); color: #F8FAFC; font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.mae-hero-kicker { margin: 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; color: #38BDF8; }
+.mae-hero-greeting { margin: 2px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: #FFFFFF; }
+.mae-hero-date { font-size: 12.5px; color: #CBD5E1; margin-bottom: 9px; text-transform: capitalize; }
+.mae-quote-box { background: rgba(9, 16, 29, 0.42); border: 1px solid rgba(255, 255, 255, 0.16); border-left: 3px solid #D97706; border-radius: 12px; padding: 8px 12px; font-size: 12.5px; color: #E2E8F0; }
+.mae-sub-header { color: #FFFFFF; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 20; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+.mae-hdr-reminders { background: linear-gradient(135deg, #1C1917 0%, #78350F 100%); }
+.mae-hdr-notes     { background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 100%); }
+.mae-hdr-projects  { background: linear-gradient(135deg, #022C22 0%, #065F46 100%); }
+.mae-hdr-calendar  { background: linear-gradient(135deg, #0B132B 0%, #1D4ED8 100%); }
+.mae-hdr-more      { background: linear-gradient(135deg, #0F172A 0%, #334155 100%); }
+.mae-sub-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mae-btn-back { width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mae-sub-title { margin: 0; font-size: 18px; font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mae-btn-header-add { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; padding: 7px 13px; border-radius: var(--mae-radius-pill); font-size: 13px; font-weight: 700; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.28); }
+.mae-content { padding: 14px 16px 18px; }
+.mae-kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.mae-kpi-pill { background: var(--mae-bg-card); border-radius: 14px; padding: 10px 6px; text-align: center; box-shadow: var(--mae-shadow-card); border: 1px solid var(--mae-border); border-top: 3px solid var(--mae-cobalt); }
+.mae-kpi-amber { border-top-color: var(--mae-amber); }
+.mae-kpi-emerald { border-top-color: var(--mae-emerald-mid); }
+.mae-kpi-sky { border-top-color: var(--mae-cobalt); }
+.mae-kpi-num { display: block; font-size: 20px; font-weight: 800; line-height: 1.1; color: var(--mae-text-primary); }
+.mae-kpi-amber .mae-kpi-num { color: var(--mae-copper); }
+.mae-kpi-emerald .mae-kpi-num { color: var(--mae-emerald-mid); }
+.mae-kpi-sky .mae-kpi-num { color: var(--mae-cobalt); }
+.mae-kpi-label { display: block; font-size: 11px; font-weight: 700; color: var(--mae-text-secondary); margin-top: 2px; }
+.mae-home-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+.mae-module-card { background: var(--mae-bg-card); border-radius: var(--mae-radius-card); padding: 14px 13px; text-align: left; box-shadow: var(--mae-shadow-card); border: 1px solid var(--mae-border); border-top: 4px solid var(--mae-cobalt); display: flex; flex-direction: column; gap: 10px; transition: transform 0.14s ease; }
+.mae-module-card:active { transform: scale(0.97); }
+.mae-mc-amber { border-top-color: #D97706; }
+.mae-mc-violet { border-top-color: #4338CA; }
+.mae-mc-emerald { border-top-color: #059669; }
+.mae-mc-sky { border-top-color: #2563EB; }
+.mae-module-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.mae-module-icon { width: 40px; height: 40px; border-radius: 11px; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }
+.mae-mi-amber { background: linear-gradient(135deg, #92400E, #D97706); }
+.mae-mi-indigo { background: linear-gradient(135deg, #312E81, #4338CA); }
+.mae-mi-emerald { background: linear-gradient(135deg, #064E3B, #059669); }
+.mae-mi-cobalt { background: linear-gradient(135deg, #1E3A8A, #2563EB); }
+.mae-module-badge { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: var(--mae-radius-pill); background: var(--mae-bg-subtle); color: var(--mae-text-primary); border: 1px solid var(--mae-border); }
+.mae-module-name { margin: 0; font-size: 15px; font-weight: 800; color: var(--mae-text-primary); }
+.mae-module-sub { margin: 2px 0 0; font-size: 11.8px; color: var(--mae-text-secondary); }
+.mae-card { background: var(--mae-bg-card); border-radius: var(--mae-radius-card); padding: 14px; box-shadow: var(--mae-shadow-card); border: 1px solid var(--mae-border); margin-bottom: 12px; }
+.mae-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 10px 15px; border-radius: var(--mae-radius-pill); font-weight: 700; font-size: 14px; }
+.mae-btn:active { transform: scale(0.97); }
+.mae-btn-primary { background: linear-gradient(135deg, #1E3A8A, #2563EB); color: #FFFFFF; }
+.mae-btn-amber { background: linear-gradient(135deg, #92400E, #D97706); color: #FFFFFF; }
+.mae-btn-violet { background: linear-gradient(135deg, #312E81, #4338CA); color: #FFFFFF; }
+.mae-btn-emerald { background: linear-gradient(135deg, #065F46, #059669); color: #FFFFFF; }
+.mae-btn-indigo { background: linear-gradient(135deg, #1E293B, #334155); color: #FFFFFF; }
+.mae-btn-navy { background: #0F172A; color: #FFFFFF; border: 1px solid #334155; }
+.mae-btn-secondary { background: var(--mae-bg-subtle); color: var(--mae-text-primary); border: 1px solid var(--mae-border); }
+.mae-btn-danger { background: var(--mae-danger); color: #FFFFFF; }
+.mae-btn-ghost { background: transparent; color: var(--mae-cobalt); padding: 6px 10px; font-size: 13px; }
+.mae-btn-ghost-danger { background: transparent; color: var(--mae-danger); padding: 6px 10px; font-size: 13px; }
+.mae-btn-sm { padding: 8px 13px; font-size: 13px; }
+.mae-btn-xs { padding: 5px 10px; font-size: 12px; }
+.mae-btn-block { width: 100%; }
+.mae-segmented { display: flex; background: var(--mae-bg-seg); padding: 3px; border-radius: 13px; margin-bottom: 12px; gap: 3px; border: 1px solid var(--mae-border); }
+.mae-seg-btn { flex: 1; padding: 8px 6px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--mae-text-secondary); text-align: center; }
+.mae-seg-btn.active { background: var(--mae-bg-card); color: var(--mae-text-primary); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+.mae-search-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+.mae-search-input { flex: 1; width: 100%; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--mae-border); background: var(--mae-bg-card); color: var(--mae-text-primary); outline: none; }
+.mae-chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.mae-chip-btn { padding: 7px 11px; border-radius: 11px; border: 1px solid var(--mae-border); background: var(--mae-bg-card); font-size: 12.5px; font-weight: 700; color: var(--mae-text-secondary); white-space: nowrap; }
+.mae-chip-btn.active { background: var(--mae-indigo-soft); border-color: var(--mae-indigo-mid); color: var(--mae-indigo-mid); }
+.mae-chip-btn.active-fav { background: var(--mae-amber-soft); border-color: var(--mae-amber); color: var(--mae-amber); }
+.mae-inline-form { display: none; background: var(--mae-bg-card); border-radius: var(--mae-radius-card); padding: 15px; margin-bottom: 14px; border: 1.5px solid var(--mae-border); box-shadow: var(--mae-shadow-float); }
+.mae-inline-form.open { display: block; }
+.mae-form-title { margin: 0 0 12px; font-size: 16px; font-weight: 800; color: var(--mae-text-primary); }
+.mae-form-group { margin-bottom: 10px; }
+.mae-form-label { display: block; font-size: 12px; font-weight: 700; color: var(--mae-text-secondary); margin-bottom: 4px; }
+.mae-form-control { width: 100%; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--mae-border); background: var(--mae-bg-input); color: var(--mae-text-primary); outline: none; }
+textarea.mae-form-control { resize: vertical; min-height: 70px; }
+.mae-form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mae-form-error { display: none; background: var(--mae-danger-soft); color: var(--mae-danger); padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 10px; border: 1px solid var(--mae-danger); }
+.mae-form-error.visible { display: block; }
+.mae-form-actions { display: flex; gap: 8px; margin-top: 12px; }
+.mae-confirm-box { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--mae-danger-soft); border: 1px solid var(--mae-danger); align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mae-confirm-box.open { display: flex; }
+.mae-confirm-box.info { background: var(--mae-cobalt-soft); border-color: var(--mae-cobalt); }
+.mae-confirm-text { font-size: 13px; font-weight: 700; color: var(--mae-danger); }
+.mae-confirm-box.info .mae-confirm-text { color: var(--mae-cobalt); }
+.mae-confirm-actions { display: flex; gap: 6px; }
+.mae-tag { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: var(--mae-radius-pill); font-size: 11.5px; font-weight: 700; background: var(--mae-bg-subtle); color: var(--mae-text-secondary); border: 1px solid var(--mae-border); }
+.mae-tag-blue { background: var(--mae-cobalt-soft); color: var(--mae-cobalt); border-color: transparent; }
+.mae-tag-emerald { background: var(--mae-emerald-soft); color: var(--mae-emerald-mid); border-color: transparent; }
+.mae-tag-amber { background: var(--mae-amber-soft); color: var(--mae-copper); border-color: transparent; }
+.mae-tag-red { background: var(--mae-danger-soft); color: var(--mae-danger); border-color: transparent; }
+.mae-tag-violet { background: var(--mae-indigo-soft); color: var(--mae-indigo-mid); border-color: transparent; }
+.mae-ios-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+.mae-ios-switch input { opacity: 0; width: 0; height: 0; }
+.mae-ios-slider { position: absolute; cursor: pointer; inset: 0; background: #64748B; transition: 0.2s; border-radius: 26px; }
+.mae-ios-slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #FFFFFF; transition: 0.2s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+.mae-ios-switch input:checked + .mae-ios-slider { background: #10B981; }
+.mae-ios-switch input:checked + .mae-ios-slider:before { transform: translateX(20px); }
+.mae-rem-card { border-left: 5px solid var(--mae-cobalt); }
+.mae-rem-card.prio-Alta { border-left-color: var(--mae-danger); }
+.mae-rem-card.prio-Media { border-left-color: var(--mae-amber); }
+.mae-rem-card.prio-Baja { border-left-color: var(--mae-emerald-mid); }
+.mae-rem-card.rem-auto { border-left-color: var(--mae-indigo-mid); }
+.mae-check-circle { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--mae-border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; color: #FFFFFF; background: var(--mae-bg-input); font-size: 13px; font-weight: 800; }
+.mae-check-circle.checked { background: #10B981; border-color: #10B981; }
+.mae-folder-list { display: flex; flex-direction: column; gap: 8px; }
+.mae-folder-row { display: flex; align-items: center; justify-content: space-between; width: 100%; background: var(--mae-bg-card); padding: 12px 14px; border-radius: 14px; border: 1px solid var(--mae-border); box-shadow: var(--mae-shadow-card); text-align: left; }
+.mae-folder-left { display: flex; align-items: center; gap: 11px; }
+.mae-folder-icon { width: 36px; height: 36px; border-radius: 10px; color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.mae-folder-name { font-size: 14.5px; font-weight: 700; color: var(--mae-text-primary); }
+.mae-folder-count { font-size: 12.5px; font-weight: 800; color: var(--mae-text-primary); background: var(--mae-bg-subtle); padding: 3px 10px; border-radius: var(--mae-radius-pill); border: 1px solid var(--mae-border); }
+.mae-btn-star { font-size: 21px; line-height: 1; color: var(--mae-text-muted); padding: 2px 4px; }
+.mae-btn-star.active { color: #F59E0B; }
+.mae-stage-segments { display: flex; gap: 4px; height: 8px; margin: 6px 0 10px; }
+.mae-stage-seg { flex: 1; border-radius: 4px; background: var(--mae-border); }
+.mae-stage-seg.en-curso { background: #2563EB; }
+.mae-stage-seg.completada { background: #10B981; }
+.mae-progress-track { width: 100%; height: 9px; background: var(--mae-border); border-radius: 99px; overflow: hidden; }
+.mae-progress-fill { height: 100%; background: linear-gradient(90deg, #059669 0%, #0284C7 100%); border-radius: 99px; transition: width 0.2s; }
+.mae-risk-box { background: var(--mae-risk-bg); border: 1px solid var(--mae-risk-border); color: var(--mae-risk-text); padding: 8px 10px; border-radius: 11px; font-size: 12.5px; margin-top: 8px; }
+.mae-stages-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--mae-border); }
+.mae-stages-panel.open { display: block; }
+.mae-stage-acc { background: var(--mae-bg-subtle); border: 1px solid var(--mae-border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+.mae-stage-head { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--mae-bg-card); border-bottom: 1px solid transparent; }
+.mae-stage-acc.open .mae-stage-head { border-bottom-color: var(--mae-border); }
+.mae-stage-trigger { flex: 1; text-align: left; display: flex; align-items: center; gap: 9px; min-width: 0; }
+.mae-stage-num { width: 26px; height: 26px; border-radius: 7px; color: #FFFFFF; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mae-sn-0 { background: #1E3A8A; }
+.mae-sn-1 { background: #3730A3; }
+.mae-sn-2 { background: #B45309; }
+.mae-sn-3 { background: #0369A1; }
+.mae-sn-4 { background: #065F46; }
+.mae-stage-title { font-size: 13.5px; font-weight: 800; color: var(--mae-text-primary); display: block; }
+.mae-stage-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--mae-text-secondary); font-weight: 600; }
+.mae-stage-status-btn { padding: 4px 10px; border-radius: var(--mae-radius-pill); font-size: 11px; font-weight: 800; flex-shrink: 0; }
+.mae-st-Pendiente { background: var(--mae-bg-subtle); color: var(--mae-text-secondary); border: 1px solid var(--mae-border); }
+.mae-st-EnCurso { background: var(--mae-cobalt-soft); color: var(--mae-cobalt); }
+.mae-st-Completada { background: var(--mae-emerald-soft); color: var(--mae-emerald-mid); }
+.mae-stage-body { display: none; padding: 12px; background: var(--mae-bg-subtle); }
+.mae-stage-acc.open .mae-stage-body { display: block; }
+.mae-stage-section { background: var(--mae-bg-card); border: 1px solid var(--mae-border); border-radius: 12px; padding: 11px; margin-bottom: 10px; }
+.mae-stage-sec-title { font-size: 11.8px; font-weight: 800; color: var(--mae-text-primary); text-transform: uppercase; letter-spacing: 0.4px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+.mae-guide-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--mae-guide-bg); color: var(--mae-guide-text); border: 1px solid var(--mae-guide-border); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 800; margin-bottom: 10px; text-align: left; }
+.mae-guide-panel { display: none; background: var(--mae-guide-bg); border: 1px solid var(--mae-guide-border); border-left: 4px solid var(--mae-indigo-mid); border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 12.8px; }
+.mae-guide-panel.open { display: block; }
+.mae-guide-heading { font-size: 11.5px; font-weight: 800; color: var(--mae-cobalt); text-transform: uppercase; letter-spacing: 0.4px; margin: 8px 0 4px; }
+.mae-guide-heading:first-child { margin-top: 0; }
+.mae-guide-list { margin: 0 0 6px; padding-left: 18px; color: var(--mae-text-secondary); }
+.mae-guide-list li { margin-bottom: 3px; }
+.mae-guide-deliverable { background: var(--mae-bg-card); border: 1px solid var(--mae-border); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; color: var(--mae-text-primary); margin: 6px 0 10px; font-weight: 600; }
+.mae-point-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--mae-border-subtle); font-size: 13px; }
+.mae-point-item:last-child { border-bottom: none; }
+.mae-point-date { font-size: 11px; font-weight: 700; color: var(--mae-cobalt); background: var(--mae-cobalt-soft); padding: 2px 7px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
+.mae-btn-x { width: 26px; height: 26px; border-radius: 50%; background: var(--mae-bg-subtle); color: var(--mae-text-secondary); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mae-chk-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--mae-border-subtle); }
+.mae-chk-item:last-child { border-bottom: none; }
+.mae-chk-box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--mae-border); background: var(--mae-bg-input); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #FFFFFF; flex-shrink: 0; }
+.mae-chk-box.done { background: #10B981; border-color: #10B981; }
+.mae-chk-text { flex: 1; font-size: 13.5px; color: var(--mae-text-primary); }
+.mae-chk-text.done { text-decoration: line-through; color: var(--mae-text-muted); }
+.mae-cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px; }
+.mae-cal-label { font-size: 14.5px; font-weight: 800; color: var(--mae-text-primary); text-transform: capitalize; }
+.mae-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.mae-cal-dow { font-size: 11px; font-weight: 700; color: var(--mae-text-muted); padding-bottom: 4px; }
+.mae-cal-day { aspect-ratio: 1 / 1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 600; padding: 2px; color: var(--mae-text-primary); }
+.mae-cal-day.other-month { color: var(--mae-text-muted); opacity: 0.45; }
+.mae-cal-day.today { border: 2px solid var(--mae-cobalt); color: var(--mae-cobalt); font-weight: 800; }
+.mae-cal-day.selected { background: linear-gradient(135deg, #1E3A8A, #2563EB); color: #FFFFFF; font-weight: 800; }
+.mae-cal-dots { display: flex; gap: 2px; margin-top: 2px; height: 5px; }
+.mae-cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+.mae-ev-card { border-left: 5px solid var(--mae-cobalt); }
+.mae-ev-Reunión { border-left-color: #2563EB; }
+.mae-ev-Trabajo { border-left-color: #10B981; }
+.mae-ev-Cita { border-left-color: #F59E0B; }
+.mae-quick-panel { display: none; position: fixed; bottom: calc(68px + 10px); left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 452px; background: var(--mae-bg-card); border-radius: 20px; padding: 14px; box-shadow: var(--mae-shadow-float); border: 1px solid var(--mae-border); z-index: 95; }
+.mae-quick-panel.open { display: block; }
+.mae-quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+.mae-quick-btn { background: var(--mae-bg-subtle); color: var(--mae-text-primary); border-radius: 12px; padding: 12px 10px; font-size: 13px; font-weight: 800; text-align: left; border: 1px solid var(--mae-border); border-left: 4px solid var(--mae-cobalt); }
+.mae-qa-amber { border-left-color: #D97706; }
+.mae-qa-violet { border-left-color: #4338CA; }
+.mae-qa-emerald { border-left-color: #059669; }
+.mae-qa-sky { border-left-color: #2563EB; }
+.mae-bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; height: 68px; background: var(--mae-bg-nav); backdrop-filter: blur(12px); border-top: 1px solid var(--mae-border); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 4px 6px 8px; z-index: 90; }
+.mae-nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--mae-text-muted); padding: 4px 0; }
+.mae-nav-item.active { color: var(--mae-cobalt); font-weight: 800; }
+.mae-nav-plus { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0F172A 0%, #1D4ED8 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; margin: -16px auto 0; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.4); border: 2px solid rgba(255, 255, 255, 0.2); transition: transform 0.16s; }
+.mae-nav-plus.open { transform: rotate(45deg); }
+.mae-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+.mae-metric-box { background: var(--mae-bg-card); border-radius: 14px; padding: 13px; border: 1px solid var(--mae-border); border-left: 4px solid var(--mae-cobalt); box-shadow: var(--mae-shadow-card); }
+.mae-mb-amber { border-left-color: #D97706; }
+.mae-mb-violet { border-left-color: #4338CA; }
+.mae-mb-emerald { border-left-color: #059669; }
+.mae-mb-sky { border-left-color: #2563EB; }
+.mae-mb-indigo { border-left-color: #0284C7; }
+.mae-mb-rose { border-left-color: #DC2626; }
+.mae-metric-val { font-size: 22px; font-weight: 800; color: var(--mae-text-primary); }
+.mae-metric-lbl { font-size: 12px; font-weight: 700; color: var(--mae-text-secondary); margin-top: 2px; }
+.mae-empty-state { text-align: center; padding: 26px 16px; background: var(--mae-bg-card); border-radius: var(--mae-radius-card); border: 1px dashed var(--mae-border); color: var(--mae-text-secondary); }
+.mae-empty-state strong { display: block; color: var(--mae-text-primary); margin-bottom: 4px; font-size: 15px; }
+.mae-empty-state p { margin: 0; font-size: 13px; }
   </style>
 </head>
 <body class="dark-mode">
@@ -1763,8 +2076,340 @@ body.dark-mode .agenda-action-option.selected {
       </div>
     </div>
 
-    <!-- MÓDULO MI AGENDA EJECUTIVA -->
-    <div class="agenda-shell" id="pendientesV2View">
+    <!-- MÓDULO MI AGENDA EJECUTIVA (4 MÓDULOS + 5 ETAPAS + CALENDARIO + MÁS) -->
+    <div id="maeStandaloneRoot" style="display:none;">
+      <div class="mae-shell" id="maeShell" data-mae-theme="dark">
+        <div id="maeBusyBar" style="display:none;position:sticky;top:0;z-index:50;background:#1D4ED8;color:#fff;padding:7px 14px;font-size:12.5px;font-weight:700;text-align:center;"></div>
+
+        <!-- VISTA 1: INICIO -->
+        <section id="mae-view-home" class="mae-view active">
+          <header class="mae-hero-header">
+            <div class="mae-hero-top">
+              <div class="mae-hero-user">
+                <div class="mae-avatar" aria-label="DT">DT</div>
+                <div>
+                  <p class="mae-hero-kicker">Mi Agenda Ejecutiva</p>
+                  <h1 class="mae-hero-greeting">Hola, Donaldo 👋</h1>
+                </div>
+              </div>
+              <button type="button" id="maeBtnThemeToggle" class="mae-theme-btn" aria-label="Cambiar modo oscuro o claro">
+                <span id="maeThemeToggleIcon">☀️</span>
+                <span id="maeThemeToggleText">Claro</span>
+              </button>
+            </div>
+            <div id="maeHomeDate" class="mae-hero-date"></div>
+            <div class="mae-quote-box">“Planifica, enfoca, ejecuta y revisa. Así se construyen resultados.”</div>
+          </header>
+          <main class="mae-content">
+            <div class="mae-kpi-strip">
+              <div class="mae-kpi-pill mae-kpi-amber"><span id="maeKpiReminders" class="mae-kpi-num">0</span><span class="mae-kpi-label">Recordatorios</span></div>
+              <div class="mae-kpi-pill mae-kpi-emerald"><span id="maeKpiProjects" class="mae-kpi-num">0</span><span class="mae-kpi-label">Proyectos</span></div>
+              <div class="mae-kpi-pill mae-kpi-sky"><span id="maeKpiEventsToday" class="mae-kpi-num">0</span><span class="mae-kpi-label">Eventos hoy</span></div>
+            </div>
+            <div class="mae-home-grid">
+              <button type="button" class="mae-module-card mae-mc-amber" data-mae-nav="reminders">
+                <div class="mae-module-top">
+                  <div class="mae-module-icon mae-mi-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+                  <span id="maeBadgeReminders" class="mae-module-badge">0</span>
+                </div>
+                <div><h2 class="mae-module-name">Recordatorios</h2><p class="mae-module-sub">Alertas y pendientes</p></div>
+              </button>
+              <button type="button" class="mae-module-card mae-mc-violet" data-mae-nav="notes">
+                <div class="mae-module-top">
+                  <div class="mae-module-icon mae-mi-indigo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+                  <span id="maeBadgeNotes" class="mae-module-badge">0</span>
+                </div>
+                <div><h2 class="mae-module-name">Mis Apuntes</h2><p class="mae-module-sub">Carpetas e ideas</p></div>
+              </button>
+              <button type="button" class="mae-module-card mae-mc-emerald" data-mae-nav="projects">
+                <div class="mae-module-top">
+                  <div class="mae-module-icon mae-mi-emerald"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+                  <span id="maeBadgeProjects" class="mae-module-badge">0</span>
+                </div>
+                <div><h2 class="mae-module-name">Proyectos</h2><p class="mae-module-sub">5 etapas y avance</p></div>
+              </button>
+              <button type="button" class="mae-module-card mae-mc-sky" data-mae-nav="calendar">
+                <div class="mae-module-top">
+                  <div class="mae-module-icon mae-mi-cobalt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                  <span id="maeBadgeEvents" class="mae-module-badge">0</span>
+                </div>
+                <div><h2 class="mae-module-name">Calendario</h2><p class="mae-module-sub">Agenda y eventos</p></div>
+              </button>
+            </div>
+            <div id="maeEmptyWelcome" class="mae-card" style="display:none;margin-top:14px;text-align:center;">
+              <p style="margin:0 0 10px;font-size:13px;color:var(--mae-text-secondary);">Tu nube de Mi Agenda Ejecutiva está lista. Pulsa <strong>+</strong> o carga los ejemplos iniciales.</p>
+              <button type="button" id="maeBtnWelcomeSeed" class="mae-btn mae-btn-secondary mae-btn-xs">✨ Cargar datos de ejemplo</button>
+            </div>
+          </main>
+        </section>
+
+        <!-- VISTA 2: RECORDATORIOS -->
+        <section id="mae-view-reminders" class="mae-view">
+          <header class="mae-sub-header mae-hdr-reminders">
+            <div class="mae-sub-left">
+              <button type="button" class="mae-btn-back" data-mae-nav="home" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <h2 class="mae-sub-title">Recordatorios</h2>
+            </div>
+            <button type="button" id="maeBtnOpenRemForm" class="mae-btn-header-add">+ Nuevo</button>
+          </header>
+          <div class="mae-content">
+            <div class="mae-segmented" id="maeRemTabs">
+              <button type="button" class="mae-seg-btn active" data-rem-tab="Activos">Activos</button>
+              <button type="button" class="mae-seg-btn" data-rem-tab="Automáticos">Automáticos</button>
+              <button type="button" class="mae-seg-btn" data-rem-tab="Completados">Completados</button>
+            </div>
+            <div class="mae-search-row"><input type="search" id="maeRemSearch" class="mae-search-input" placeholder="Buscar recordatorios..." /></div>
+            <form id="maeRemForm" class="mae-inline-form" novalidate>
+              <h3 id="maeRemFormHeading" class="mae-form-title">Nuevo Recordatorio</h3>
+              <input type="hidden" id="maeRemId" />
+              <div id="maeRemFormError" class="mae-form-error"></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeRemTitle">Título *</label><input type="text" id="maeRemTitle" class="mae-form-control" placeholder="Ej. Revisar indicadores semanales" /></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeRemNotes">Nota / Descripción</label><textarea id="maeRemNotes" class="mae-form-control" placeholder="Detalles adicionales..."></textarea></div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeRemOrigin">Origen</label><select id="maeRemOrigin" class="mae-form-control"><option value="Trabajo">Trabajo</option><option value="Reunión">Reunión</option><option value="Correo">Correo</option><option value="Jefe">Jefe</option><option value="Personal">Personal</option></select></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeRemPriority">Prioridad</label><select id="maeRemPriority" class="mae-form-control"><option value="Alta">Alta</option><option value="Media" selected>Media</option><option value="Baja">Baja</option></select></div>
+              </div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeRemDate">Fecha</label><input type="date" id="maeRemDate" class="mae-form-control" /></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeRemTime">Hora</label><input type="time" id="maeRemTime" class="mae-form-control" /></div>
+              </div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeRemType">Tipo</label><select id="maeRemType" class="mae-form-control"><option value="Puntual">Puntual</option><option value="Automático">Automático (recurrente)</option></select></div>
+              <div class="mae-form-actions"><button type="submit" class="mae-btn mae-btn-amber mae-btn-block">Guardar</button><button type="button" id="maeBtnCancelRem" class="mae-btn mae-btn-secondary">Cancelar</button></div>
+            </form>
+            <div id="maeRemList"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: MIS APUNTES -->
+        <section id="mae-view-notes" class="mae-view">
+          <header class="mae-sub-header mae-hdr-notes">
+            <div class="mae-sub-left">
+              <button type="button" id="maeBtnNotesBack" class="mae-btn-back" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <h2 id="maeNotesHeaderTitle" class="mae-sub-title">Mis Apuntes</h2>
+            </div>
+            <button type="button" id="maeBtnOpenNoteForm" class="mae-btn-header-add">+ Nuevo</button>
+          </header>
+          <div class="mae-content">
+            <div class="mae-search-row"><input type="search" id="maeNoteSearch" class="mae-search-input" placeholder="Buscar apuntes o etiquetas..." /></div>
+            <div class="mae-chip-row" id="maeNoteFilterChips">
+              <button type="button" id="maeBtnNoteFavOnly" class="mae-chip-btn">★ Solo favoritas</button>
+              <button type="button" class="mae-chip-btn active" data-impact="">Todos</button>
+              <button type="button" class="mae-chip-btn" data-impact="Alto">Alto</button>
+              <button type="button" class="mae-chip-btn" data-impact="Medio">Medio</button>
+              <button type="button" class="mae-chip-btn" data-impact="Bajo">Bajo</button>
+            </div>
+            <form id="maeNoteForm" class="mae-inline-form" novalidate>
+              <h3 id="maeNoteFormHeading" class="mae-form-title">Nuevo Apunte</h3>
+              <input type="hidden" id="maeNoteId" />
+              <div id="maeNoteFormError" class="mae-form-error"></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeNoteTitle">Título *</label><input type="text" id="maeNoteTitle" class="mae-form-control" placeholder="Ej. Exhibición cruzada en Fruver" /></div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeNoteFolder">Carpeta</label><select id="maeNoteFolder" class="mae-form-control"><option value="Operaciones Retail">Operaciones Retail</option><option value="Finanzas y EBITDA">Finanzas y EBITDA</option><option value="Liderazgo y Equipos">Liderazgo y Equipos</option><option value="Proyectos">Proyectos</option><option value="Ideas y Mejora Continua">Ideas y Mejora Continua</option><option value="Libros y Aprendizajes">Libros y Aprendizajes</option></select></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeNoteImpact">Impacto</label><select id="maeNoteImpact" class="mae-form-control"><option value="Alto">Alto</option><option value="Medio" selected>Medio</option><option value="Bajo">Bajo</option></select></div>
+              </div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeNoteTags">Etiquetas (separadas por coma)</label><input type="text" id="maeNoteTags" class="mae-form-control" placeholder="retail, margen, ebitda" /></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeNoteDesc">Descripción / Contenido</label><textarea id="maeNoteDesc" class="mae-form-control" placeholder="Desarrolla tu apunte o idea..."></textarea></div>
+              <div class="mae-form-actions"><button type="submit" class="mae-btn mae-btn-violet mae-btn-block">Guardar Apunte</button><button type="button" id="maeBtnCancelNote" class="mae-btn mae-btn-secondary">Cancelar</button></div>
+            </form>
+            <div id="maeNotesContainer"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: PROYECTOS -->
+        <section id="mae-view-projects" class="mae-view">
+          <header class="mae-sub-header mae-hdr-projects">
+            <div class="mae-sub-left">
+              <button type="button" class="mae-btn-back" data-mae-nav="home" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <h2 class="mae-sub-title">Proyectos</h2>
+            </div>
+            <button type="button" id="maeBtnOpenProjForm" class="mae-btn-header-add">+ Nuevo</button>
+          </header>
+          <div class="mae-content">
+            <div class="mae-segmented" id="maeProjTabs">
+              <button type="button" class="mae-seg-btn active" data-proj-tab="Activos">Activos</button>
+              <button type="button" class="mae-seg-btn" data-proj-tab="Finalizados">Finalizados</button>
+              <button type="button" class="mae-seg-btn" data-proj-tab="Todos">Todos</button>
+            </div>
+            <div class="mae-search-row"><input type="search" id="maeProjSearch" class="mae-search-input" placeholder="Buscar proyectos, KPI o responsable..." /></div>
+            <form id="maeProjForm" class="mae-inline-form" novalidate>
+              <h3 id="maeProjFormHeading" class="mae-form-title">Nuevo Proyecto</h3>
+              <input type="hidden" id="maeProjId" />
+              <div id="maeProjFormError" class="mae-form-error"></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeProjName">Nombre *</label><input type="text" id="maeProjName" class="mae-form-control" placeholder="Ej. MegaStock 2026" /></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeProjObjective">Objetivo</label><textarea id="maeProjObjective" class="mae-form-control" placeholder="Resultado esperado..."></textarea></div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeProjOwner">Responsable</label><input type="text" id="maeProjOwner" class="mae-form-control" placeholder="Ej. Donaldo" /></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeProjLevel">Nivel estratégico</label><select id="maeProjLevel" class="mae-form-control"><option value="Crítico">Crítico</option><option value="Alto" selected>Alto</option><option value="Normal">Normal</option></select></div>
+              </div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeProjStart">Fecha inicio</label><input type="date" id="maeProjStart" class="mae-form-control" /></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeProjEnd">Fecha fin</label><input type="date" id="maeProjEnd" class="mae-form-control" /></div>
+              </div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeProjStatus">Estado</label><select id="maeProjStatus" class="mae-form-control"><option value="Planeación">Planeación</option><option value="En curso" selected>En curso</option><option value="En pausa">En pausa</option><option value="Completado">Completado</option></select></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeProjProgress">Avance: <span id="maeProjProgressVal">0</span>%</label><input type="range" id="maeProjProgress" min="0" max="100" step="5" value="0" style="width:100%;margin-top:8px;" /></div>
+              </div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeProjKpi">KPI de éxito</label><input type="text" id="maeProjKpi" class="mae-form-control" placeholder="Ej. Quiebre de stock &lt; 2%" /></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeProjRisks">Riesgos / bloqueos</label><input type="text" id="maeProjRisks" class="mae-form-control" placeholder="Ej. Retraso en proveedor" /></div>
+              <div style="background:var(--mae-bg-subtle);border:1px solid var(--mae-border);border-radius:14px;padding:12px;margin-top:10px;">
+                <strong style="font-size:13px;color:var(--mae-text-primary);display:block;margin-bottom:8px;">Precargar 5 etapas con checklist</strong>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                  <button type="button" id="maeBtnLoadPmi" class="mae-btn mae-btn-emerald mae-btn-xs">Cargar PMI (5 etapas)</button>
+                  <button type="button" id="maeBtnLoadOp" class="mae-btn mae-btn-secondary mae-btn-xs">Cargar Operativa (5 etapas)</button>
+                </div>
+                <div id="maeFormStagesPreview" style="font-size:12px;color:var(--mae-text-secondary);"></div>
+              </div>
+              <div class="mae-form-actions"><button type="submit" class="mae-btn mae-btn-emerald mae-btn-block">Guardar Proyecto</button><button type="button" id="maeBtnCancelProj" class="mae-btn mae-btn-secondary">Cancelar</button></div>
+            </form>
+            <div id="maeProjList"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 5: CALENDARIO -->
+        <section id="mae-view-calendar" class="mae-view">
+          <header class="mae-sub-header mae-hdr-calendar">
+            <div class="mae-sub-left">
+              <button type="button" class="mae-btn-back" data-mae-nav="home" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <h2 class="mae-sub-title">Calendario</h2>
+            </div>
+            <button type="button" id="maeBtnOpenEvForm" class="mae-btn-header-add">+ Nuevo</button>
+          </header>
+          <div class="mae-content">
+            <div class="mae-segmented" id="maeCalViewTabs">
+              <button type="button" class="mae-seg-btn active" data-cal-view="month">Mensual</button>
+              <button type="button" class="mae-seg-btn" data-cal-view="week">Semanal</button>
+            </div>
+            <div class="mae-card">
+              <div class="mae-cal-nav">
+                <button type="button" id="maeBtnCalPrev" class="mae-btn mae-btn-secondary mae-btn-xs">‹</button>
+                <span id="maeCalLabel" class="mae-cal-label"></span>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" id="maeBtnCalToday" class="mae-btn mae-btn-primary mae-btn-xs">Hoy</button>
+                  <button type="button" id="maeBtnCalNext" class="mae-btn mae-btn-secondary mae-btn-xs">›</button>
+                </div>
+              </div>
+              <div class="mae-cal-grid" style="margin-bottom:4px;"><div class="mae-cal-dow">Lun</div><div class="mae-cal-dow">Mar</div><div class="mae-cal-dow">Mié</div><div class="mae-cal-dow">Jue</div><div class="mae-cal-dow">Vie</div><div class="mae-cal-dow">Sáb</div><div class="mae-cal-dow">Dom</div></div>
+              <div id="maeCalGrid" class="mae-cal-grid"></div>
+              <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+                <button type="button" id="maeBtnImportGCal" class="mae-btn mae-btn-secondary mae-btn-xs">🔄 Traer mes de Google Calendar</button>
+              </div>
+            </div>
+            <form id="maeEvForm" class="mae-inline-form" novalidate>
+              <h3 id="maeEvFormHeading" class="mae-form-title">Nuevo Evento</h3>
+              <input type="hidden" id="maeEvId" />
+              <div id="maeEvFormError" class="mae-form-error"></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeEvTitle">Nombre *</label><input type="text" id="maeEvTitle" class="mae-form-control" placeholder="Ej. Comité de Operaciones" /></div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeEvDate">Fecha *</label><input type="date" id="maeEvDate" class="mae-form-control" /></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeEvType">Tipo</label><select id="maeEvType" class="mae-form-control"><option value="Reunión">Reunión</option><option value="Trabajo">Trabajo</option><option value="Cita">Cita</option></select></div>
+              </div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeEvTime">Hora inicio</label><input type="time" id="maeEvTime" class="mae-form-control" /></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeEvEndTime">Hora fin</label><input type="time" id="maeEvEndTime" class="mae-form-control" /></div>
+              </div>
+              <div class="mae-form-row-2">
+                <div class="mae-form-group"><label class="mae-form-label" for="maeEvModality">Modalidad</label><select id="maeEvModality" class="mae-form-control"><option value="Presencial">Presencial</option><option value="Virtual">Virtual</option><option value="Híbrido">Híbrido</option></select></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeEvPlace">Lugar</label><input type="text" id="maeEvPlace" class="mae-form-control" placeholder="Sala / Enlace" /></div>
+              </div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeEvParticipants">Participantes</label><input type="text" id="maeEvParticipants" class="mae-form-control" placeholder="Ej. Administradores" /></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeEvNotes">Notas</label><textarea id="maeEvNotes" class="mae-form-control" placeholder="Puntos clave..."></textarea></div>
+              <div class="mae-form-actions"><button type="submit" class="mae-btn mae-btn-primary mae-btn-block">Guardar Evento</button><button type="button" id="maeBtnCancelEv" class="mae-btn mae-btn-secondary">Cancelar</button></div>
+            </form>
+            <div class="mae-segmented" id="maeCalFilterTabs">
+              <button type="button" class="mae-seg-btn active" data-cal-filter="day">Día seleccionado</button>
+              <button type="button" class="mae-seg-btn" data-cal-filter="next7">Próximos 7 días</button>
+              <button type="button" class="mae-seg-btn" data-cal-filter="month">Todo el mes</button>
+            </div>
+            <div class="mae-search-row"><input type="search" id="maeEvSearch" class="mae-search-input" placeholder="Buscar eventos..." /></div>
+            <div id="maeEvList"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 6: MÁS Y RESPALDO -->
+        <section id="mae-view-more" class="mae-view">
+          <header class="mae-sub-header mae-hdr-more">
+            <div class="mae-sub-left">
+              <button type="button" class="mae-btn-back" data-mae-nav="home" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <h2 class="mae-sub-title">Más y Respaldo</h2>
+            </div>
+          </header>
+          <div class="mae-content">
+            <div class="mae-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div><h3 style="margin:0;font-size:15px;font-weight:800;color:var(--mae-text-primary);">Apariencia</h3><p style="margin:2px 0 0;font-size:12.5px;color:var(--mae-text-secondary);">Modo Oscuro (Obsidiana Ejecutiva)</p></div>
+              <label class="mae-ios-switch" aria-label="Activar modo oscuro"><input type="checkbox" id="maeChkDarkMode" /><span class="mae-ios-slider"></span></label>
+            </div>
+            <h3 style="margin:0 0 10px;font-size:15px;color:var(--mae-text-primary);">Métricas ejecutivas</h3>
+            <div class="mae-metrics-grid">
+              <div class="mae-metric-box mae-mb-amber"><div id="maeMetRemActive" class="mae-metric-val">0</div><div class="mae-metric-lbl">Recordatorios activos</div></div>
+              <div class="mae-metric-box mae-mb-violet"><div id="maeMetNotes" class="mae-metric-val">0</div><div class="mae-metric-lbl">Mis Apuntes</div></div>
+              <div class="mae-metric-box mae-mb-emerald"><div id="maeMetProjActive" class="mae-metric-val">0</div><div class="mae-metric-lbl">Proyectos activos</div></div>
+              <div class="mae-metric-box mae-mb-indigo"><div id="maeMetStages" class="mae-metric-val">0/0</div><div class="mae-metric-lbl">Etapas completadas</div></div>
+              <div class="mae-metric-box mae-mb-rose"><div id="maeMetChecklist" class="mae-metric-val">0/0</div><div class="mae-metric-lbl">Checklist completados</div></div>
+              <div class="mae-metric-box mae-mb-sky"><div id="maeMetEvents" class="mae-metric-val">0</div><div class="mae-metric-lbl">Eventos registrados</div></div>
+            </div>
+            <div class="mae-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <h3 style="margin:0;font-size:15px;font-weight:800;color:var(--mae-text-primary);">🔔 Resúmenes 7:00 a. m. · 12:00 m. · 4:00 p. m.</h3>
+                <span id="maeNotifBadge" class="mae-tag mae-tag-amber">Pendiente</span>
+              </div>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--mae-text-secondary);">Programador local en zona <strong>America/Bogota</strong> ($0 COP). Dispara alertas con la app abierta y recupera cortes pendientes al reabrir.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="maeBtnEnableNotif" class="mae-btn mae-btn-primary mae-btn-xs">Activar notificaciones</button>
+                <button type="button" id="maeBtnTestNotif" class="mae-btn mae-btn-secondary mae-btn-xs">Probar 7:00 a. m.</button>
+              </div>
+              <div id="maeAutoHistoryBox" style="margin-top:8px;font-size:12px;color:var(--mae-text-secondary);"></div>
+            </div>
+            <div class="mae-card">
+              <h3 style="margin:0 0 6px;font-size:15.5px;color:var(--mae-text-primary);">Respaldo JSON y Nube</h3>
+              <p style="margin:0 0 12px;font-size:13px;color:var(--mae-text-secondary);">Tus datos se sincronizan en tiempo real con Firebase Firestore. Además puedes exportar, importar o respaldar en Google Drive.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" id="maeBtnExportDownload" class="mae-btn mae-btn-indigo mae-btn-sm">Exportar respaldo (.json)</button>
+                <button type="button" id="maeBtnExportCopy" class="mae-btn mae-btn-secondary mae-btn-sm">Copiar JSON</button>
+                <button type="button" id="maeBtnAskDrive" class="mae-btn mae-btn-emerald mae-btn-sm">💾 Respaldar en Drive</button>
+              </div>
+              <div id="maeDriveConfirm" class="mae-confirm-box info" style="margin-bottom:12px;">
+                <span class="mae-confirm-text">¿Guardar una copia JSON en tu Google Drive?</span>
+                <div class="mae-confirm-actions"><button type="button" id="maeBtnConfirmDrive" class="mae-btn mae-btn-emerald mae-btn-xs">Sí, subir</button><button type="button" id="maeBtnCancelDrive" class="mae-btn mae-btn-secondary mae-btn-xs">Cancelar</button></div>
+              </div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeJsonFileInput">Cargar archivo .json</label><input type="file" id="maeJsonFileInput" accept=".json,application/json" class="mae-form-control" style="padding:8px;" /></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeJsonImportArea">Vista previa / Pegar respaldo JSON</label><textarea id="maeJsonImportArea" class="mae-form-control" placeholder='{"reminders":[], "ideas":[], "projects":[], "events":[]}'></textarea></div>
+              <div id="maeJsonError" class="mae-form-error"></div>
+              <button type="button" id="maeBtnAskImport" class="mae-btn mae-btn-navy mae-btn-sm mae-btn-block">Importar JSON</button>
+              <div id="maeImportConfirm" class="mae-confirm-box"><span class="mae-confirm-text">¿Sobrescribir los datos actuales?</span><div class="mae-confirm-actions"><button type="button" id="maeBtnConfirmImport" class="mae-btn mae-btn-danger mae-btn-xs">Sí, sobrescribir</button><button type="button" id="maeBtnCancelImport" class="mae-btn mae-btn-secondary mae-btn-xs">Cancelar</button></div></div>
+              <div style="border-top:1px solid var(--mae-border);padding-top:12px;margin-top:14px;">
+                <button type="button" id="maeBtnAskRestore" class="mae-btn mae-btn-ghost-danger mae-btn-sm" style="padding-left:0;">Restaurar datos de ejemplo</button>
+                <div id="maeRestoreConfirm" class="mae-confirm-box"><span class="mae-confirm-text">¿Restaurar todo a los ejemplos iniciales?</span><div class="mae-confirm-actions"><button type="button" id="maeBtnConfirmRestore" class="mae-btn mae-btn-danger mae-btn-xs">Sí, restaurar</button><button type="button" id="maeBtnCancelRestore" class="mae-btn mae-btn-secondary mae-btn-xs">Cancelar</button></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL RÁPIDO "+" -->
+        <div id="maeQuickAddPanel" class="mae-quick-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;color:var(--mae-text-primary);">Captura rápida</strong>
+            <button type="button" id="maeBtnCloseQuick" style="font-size:13px;font-weight:700;color:var(--mae-text-secondary);">Cerrar</button>
+          </div>
+          <div class="mae-quick-grid">
+            <button type="button" class="mae-quick-btn mae-qa-amber" data-mae-quick="reminder">🔔 Recordatorio</button>
+            <button type="button" class="mae-quick-btn mae-qa-violet" data-mae-quick="note">📝 Apunte</button>
+            <button type="button" class="mae-quick-btn mae-qa-emerald" data-mae-quick="project">🎯 Proyecto</button>
+            <button type="button" class="mae-quick-btn mae-qa-sky" data-mae-quick="event">📅 Evento</button>
+          </div>
+        </div>
+
+        <!-- BARRA INFERIOR FIJA 5 BOTONES -->
+        <nav id="maeBottomNav" class="mae-bottom-nav" aria-label="Navegación Mi Agenda">
+          <button type="button" class="mae-nav-item active" data-mae-nav="home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></button>
+          <button type="button" class="mae-nav-item" data-mae-nav="calendar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Agenda</span></button>
+          <button type="button" id="maeBtnNavPlus" class="mae-nav-plus" aria-label="Captura rápida"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+          <button type="button" class="mae-nav-item" data-mae-nav="notes"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Apuntes</span></button>
+          <button type="button" class="mae-nav-item" data-mae-nav="more"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span>Más</span></button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="agenda-shell" id="pendientesV2View" style="display:none;">
       <div id="agendaDynamicView" style="display:flex;flex-direction:column;gap:10px;"></div>
 
       <div class="agenda-form-card" id="agendaTaskFormCard">
@@ -3590,17 +4235,25 @@ body.dark-mode .agenda-action-option.selected {
       const isTask = !!cfg.isTaskMode;
       document.getElementById('mainInputSection').style.display = isTask ? 'none' : 'block';
       document.getElementById('statsRow').style.display = isTask ? 'none' : 'flex';
+      const maeRoot = document.getElementById('maeStandaloneRoot');
+      const notesListEl = document.getElementById('notesList');
+      const bottomBarEl = document.querySelector('.bottom-bar');
 
       if (!isTask) {
+        if (maeRoot) maeRoot.style.display = 'none';
+        if (notesListEl) notesListEl.style.display = '';
+        if (bottomBarEl) bottomBarEl.style.display = '';
         document.getElementById('pendientesV2View').classList.remove('visible');
         document.getElementById('noteInput').placeholder = cfg.placeholder;
         currentSentiment = cfg.categories[0].key;
         renderSentimentButtons();
         renderStatsRow();
       } else {
-        syncTemasFromNotes();
-        clearTaskForm();
-        renderPendientesView();
+        document.getElementById('pendientesV2View').classList.remove('visible');
+        if (notesListEl) notesListEl.style.display = 'none';
+        if (bottomBarEl) bottomBarEl.style.display = 'none';
+        if (maeRoot) maeRoot.style.display = 'block';
+        if (window.MAE) window.MAE.refreshAll();
       }
       renderNotes();
       updateStats();
@@ -4693,7 +5346,7 @@ body.dark-mode .agenda-action-option.selected {
       updateAuthGateUI(user);
       ensureUserProfile(user).catch((e) => console.error('Profile sync:', e));
 
-      const state = { recorridos: [], tasks: [], apuntes: [], proyectos: [], recordatorios: [] };
+      const state = { recorridos: [], tasks: [], apuntes: [], proyectos: [], recordatorios: [], events: [] };
       const apply = () => {
         if (isLocalWritePending) return;
         notes = [...state.recorridos, ...state.tasks];
@@ -4702,7 +5355,7 @@ body.dark-mode .agenda-action-option.selected {
         agendaRecordatorios = state.recordatorios;
         syncTemasFromNotes();
         saveLocalBackup();
-        if (currentMode === 'pendientes') renderPendientesView();
+        if (window.MAE) window.MAE.applyFirestoreState(state);
         renderNotes();
         updateStats();
         updateSyncUI('online');
@@ -4719,15 +5372,86 @@ body.dark-mode .agenda-action-option.selected {
           apply();
         }, () => updateSyncUI('error')),
         onSnapshot(query(collection(db, 'users', uid, 'notes'), where('ownerId', '==', uid), limit(300)), (snap) => {
-          state.apuntes = snap.docs.map((d) => { const v = d.data(); return { id: Number(v.legacyId) || Date.now(), docId: d.id, folder: v.folder || 'Operaciones Retail', text: v.text || '', dateLabel: v.dateLabel || '' }; }).sort((a, b) => b.id - a.id);
+          state.apuntes = snap.docs.map((d) => {
+            const v = d.data();
+            const rawText = String(v.text || '');
+            return {
+              id: d.id, docId: d.id, legacyId: Number(v.legacyId) || Date.now(),
+              title: String(v.title || (rawText.split('\n')[0] || 'Apunte').slice(0, 80)),
+              folder: v.folder || 'Operaciones Retail',
+              text: rawText,
+              description: v.description !== undefined ? String(v.description) : rawText,
+              impact: ['Alto', 'Medio', 'Bajo'].includes(v.impact) ? v.impact : 'Medio',
+              tags: Array.isArray(v.tags) ? v.tags.map(String) : [],
+              favorite: Boolean(v.favorite),
+              dateLabel: v.dateLabel || '',
+            };
+          }).sort((a, b) => b.legacyId - a.legacyId);
           apply();
         }, () => updateSyncUI('error')),
-        onSnapshot(query(collection(db, 'users', uid, 'projects'), where('ownerId', '==', uid), limit(100)), (snap) => {
-          state.proyectos = snap.docs.map((d) => { const v = d.data(); return { id: Number(v.legacyId) || Date.now(), docId: d.id, name: v.name || '', desc: v.desc || '', targetDate: v.targetDate || '', priority: v.priority || 'medium' }; }).sort((a, b) => b.id - a.id);
+        onSnapshot(query(collection(db, 'users', uid, 'projects'), where('ownerId', '==', uid), limit(120)), (snap) => {
+          state.proyectos = snap.docs.map((d) => {
+            const v = d.data();
+            const level = ['Crítico', 'Alto', 'Normal'].includes(v.level) ? v.level : (v.priority === 'high' ? 'Crítico' : (v.priority === 'normal' ? 'Normal' : 'Alto'));
+            return {
+              id: d.id, docId: d.id, legacyId: Number(v.legacyId) || Date.now(),
+              name: v.name || 'Proyecto',
+              desc: v.desc || '',
+              objective: v.objective !== undefined ? String(v.objective) : String(v.desc || ''),
+              owner: String(v.owner || ''),
+              level,
+              startDate: String(v.startDate || ''),
+              endDate: String(v.endDate || v.targetDate || ''),
+              targetDate: String(v.targetDate || v.endDate || ''),
+              status: ['Planeación', 'En curso', 'En pausa', 'Completado'].includes(v.status) ? v.status : 'En curso',
+              kpi: String(v.kpi || ''),
+              risks: String(v.risks || ''),
+              progress: Number.isFinite(Number(v.progress)) ? Math.max(0, Math.min(100, Number(v.progress))) : 0,
+              priority: v.priority || 'medium',
+              stages: Array.isArray(v.stages) ? v.stages : [],
+            };
+          }).sort((a, b) => b.legacyId - a.legacyId);
           apply();
         }, () => updateSyncUI('error')),
-        onSnapshot(query(collection(db, 'users', uid, 'reminders'), where('ownerId', '==', uid), limit(150)), (snap) => {
-          state.recordatorios = snap.docs.map((d) => { const v = d.data(); return { id: Number(v.legacyId) || Date.now(), docId: d.id, title: v.title || '', date: v.date || '', time: v.time || '', repeat: v.repeat || 'Único', enabled: !!v.enabled }; }).sort((a, b) => b.id - a.id);
+        onSnapshot(query(collection(db, 'users', uid, 'reminders'), where('ownerId', '==', uid), limit(200)), (snap) => {
+          state.recordatorios = snap.docs.map((d) => {
+            const v = d.data();
+            const isAuto = v.isAuto !== undefined ? Boolean(v.isAuto) : (v.repeat === 'Diario' || v.repeat === 'Semanal');
+            return {
+              id: d.id, docId: d.id, legacyId: Number(v.legacyId) || Date.now(),
+              title: v.title || 'Recordatorio',
+              notes: String(v.notes || ''),
+              origin: ['Trabajo', 'Reunión', 'Correo', 'Jefe', 'Personal'].includes(v.origin) ? v.origin : 'Trabajo',
+              priority: ['Alta', 'Media', 'Baja'].includes(v.priority) ? v.priority : 'Media',
+              date: v.date || '',
+              time: v.time || '',
+              repeat: v.repeat || 'Único',
+              isAuto,
+              autoEnabled: v.autoEnabled !== undefined ? Boolean(v.autoEnabled) : Boolean(v.enabled),
+              completed: v.completed !== undefined ? Boolean(v.completed) : (!isAuto && v.enabled === false),
+              enabled: Boolean(v.enabled),
+              googleTaskId: String(v.googleTaskId || ''),
+            };
+          }).sort((a, b) => b.legacyId - a.legacyId);
+          apply();
+        }, () => updateSyncUI('error')),
+        onSnapshot(query(collection(db, 'users', uid, 'events'), where('ownerId', '==', uid), limit(250)), (snap) => {
+          state.events = snap.docs.map((d) => {
+            const v = d.data();
+            return {
+              id: d.id, docId: d.id, legacyId: Number(v.legacyId) || Date.now(),
+              title: v.title || 'Evento',
+              date: v.date || '',
+              time: v.time || '',
+              endTime: v.endTime || '',
+              type: ['Reunión', 'Trabajo', 'Cita'].includes(v.type) ? v.type : 'Reunión',
+              modality: ['Presencial', 'Virtual', 'Híbrido'].includes(v.modality) ? v.modality : 'Presencial',
+              place: String(v.place || ''),
+              participants: String(v.participants || ''),
+              notes: String(v.notes || ''),
+              googleEventId: String(v.googleEventId || ''),
+            };
+          }).sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
           apply();
         }, () => updateSyncUI('error')),
         onSnapshot(doc(db, 'users', uid, 'settings', 'agenda'), (snap) => {
@@ -4746,6 +5470,860 @@ body.dark-mode .agenda-action-option.selected {
     document.getElementById('accountModalOverlay')?.addEventListener('click', (e) => {
       if (e.target === document.getElementById('accountModalOverlay')) window.closeAccountModal();
     });
+
+    /* ==================== MI AGENDA EJECUTIVA v2 CONTROLLER ==================== */
+    (function initMaeModule() {
+      const MAE_STORAGE_KEY = 'mi_agenda_ejecutiva_v1';
+      const MAE_THEME_KEY = 'mi_agenda_ejecutiva_theme_v1';
+      const MAE_FOLDERS = [
+        { name: 'Operaciones Retail', bg: '#1E3A8A' },
+        { name: 'Finanzas y EBITDA', bg: '#065F46' },
+        { name: 'Liderazgo y Equipos', bg: '#B45309' },
+        { name: 'Proyectos', bg: '#312E81' },
+        { name: 'Ideas y Mejora Continua', bg: '#9F1239' },
+        { name: 'Libros y Aprendizajes', bg: '#0E7490' },
+      ];
+      const U = {
+        uid(p) { return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); },
+        safeId(p, raw) { const c = String(raw || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '_'); return (c.startsWith(p + '_') ? c : p + '_' + c).slice(0, 128); },
+        clamp(v, n) { return String(v == null ? '' : v).trim().slice(0, n); },
+        toDateStr(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+        today() { return this.toDateStr(new Date()); },
+        addDays(str, n) { const p = str.split('-').map(Number); const dt = new Date(p[0], p[1] - 1, p[2]); dt.setDate(dt.getDate() + n); return this.toDateStr(dt); },
+        longDate(d) { return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
+        shortDate(str) { if (!str) return 'Sin fecha'; const p = str.split('-'); if (p.length !== 3) return str; return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }); },
+        daysDiff(str) { if (!str) return null; const p = str.split('-').map(Number); if (p.length !== 3) return null; const target = new Date(p[0], p[1] - 1, p[2]); const now = new Date(); const t = new Date(now.getFullYear(), now.getMonth(), now.getDate()); return Math.round((target - t) / 86400000); },
+        esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); },
+        tags(s) { return String(s || '').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 20); },
+      };
+
+      const STAGE_GUIDES = {
+        pmi_1: { write: ['Problema u oportunidad concreta que origina el proyecto.', 'Objetivo SMART (específico, medible, alcanzable, relevante y con plazo).', 'Alcance inicial: qué incluye y qué queda fuera.', 'Responsable principal, patrocinador e involucrados clave.'], questions: ['¿Por qué es prioritario ejecutar este proyecto ahora?', '¿Cuál es la línea base actual y la meta numérica esperada?', '¿Qué restricciones de tiempo, presupuesto o equipo existen?'], deliverable: 'Ficha o acta del proyecto aprobada con alcance, KPI de éxito y responsables.', template: '• Problema / Oportunidad:\n• Objetivo SMART:\n• Alcance (Incluye / No incluye):\n• Línea base y KPI meta:\n• Responsables clave:' },
+        pmi_2: { write: ['Plan de trabajo detallado con actividades, responsables y fechas.', 'Recursos necesarios: presupuesto, herramientas, proveedores o personal.', 'Mapa de riesgos principales y plan de mitigación preventivo.'], questions: ['¿Cuáles son los hitos críticos y sus fechas límite?', '¿Qué aprobaciones o insumos necesitamos antes de arrancar?', '¿Qué podría retrasar el proyecto y cómo lo prevenimos?'], deliverable: 'Plan de acción completo, cronograma de hitos y matriz básica de riesgos.', template: '• Hitos y fechas clave:\n• Recursos y presupuesto:\n• Riesgos identificados:\n• Plan de mitigación:' },
+        pmi_3: { write: ['Avance real de las acciones ejecutadas en campo o piloto.', 'Resultados preliminares de la prueba controlada y ajustes aplicados.', 'Estado de capacitación y adopción por parte del equipo operativo.'], questions: ['¿Qué funcionó bien en el piloto y qué requiere ajuste antes de escalar?', '¿El equipo cuenta con las herramientas y claridad para ejecutar?', '¿Existen bloqueos operativos que deban escalarse hoy?'], deliverable: 'Entregables operativos en marcha y equipo capacitado en campo.', template: '• Acciones ejecutadas:\n• Resultados del piloto / despliegue:\n• Capacitación y adopción:\n• Bloqueos a resolver:' },
+        pmi_4: { write: ['Comparativo entre avance real vs. planificado (tiempo, costo y alcance).', 'Evolución de los KPIs principales y desviaciones detectadas.', 'Acciones correctivas definidas con responsable y fecha de revisión.'], questions: ['¿Estamos cumpliendo la meta del KPI o hay brechas?', '¿Qué ajustes concretos aseguran recuperar el ritmo o la calidad?', '¿Qué indicadores debemos reportar en el próximo comité?'], deliverable: 'Reporte de seguimiento con medición de KPIs y plan de ajustes.', template: '• Avance real vs. plan:\n• Resultado actual de KPIs:\n• Desviaciones detectadas:\n• Acciones correctivas:' },
+        pmi_5: { write: ['Validación final del cumplimiento del objetivo y los KPIs.', 'Lecciones aprendidas: qué repetir y qué evitar en futuros proyectos.', 'Protocolo de sostenibilidad para mantener el resultado en la rutina diaria.'], questions: ['¿Se lograron los resultados comprometidos al inicio?', '¿Quién queda a cargo de sostener el estándar en el día a día?', '¿Qué documentación final debe quedar archivada?'], deliverable: 'Informe de cierre de resultados y protocolo de sostenibilidad operativa.', template: '• Resultados finales vs. meta:\n• Lecciones aprendidas:\n• Estándar y rutina de sostenibilidad:\n• Responsable de seguimiento continuo:' },
+        op_1: { write: ['Situación actual medida con datos reales (línea base operativa).', 'Brechas, cuellos de botella o pérdidas detectadas en la operación.', 'Oportunidad cuantificada de mejora y alcance inicial.'], questions: ['¿Dónde está concentrado el mayor impacto operativo o financiero?', '¿Qué datos confirman la causa raíz del problema?'], deliverable: 'Diagnóstico operativo con línea base y prioridades claras.', template: '• Línea base actual:\n• Brechas y causas raíz:\n• Oportunidad estimada:\n• Prioridades:' },
+        op_2: { write: ['Diseño del nuevo proceso, estándar o solución práctica.', 'Roles claros, formatos, herramientas y cronograma de despliegue.', 'Criterios de éxito para validar que la solución funciona.'], questions: ['¿El proceso diseñado es simple y replicable para el equipo?', '¿Qué recursos o permisos se requieren antes del piloto?'], deliverable: 'Proceso diseñado, herramientas listas y plan de piloto aprobado.', template: '• Solución / Proceso diseñado:\n• Roles y responsables:\n• Herramientas requeridas:\n• Criterios de éxito:' },
+        op_3: { write: ['Unidad, tienda o equipo seleccionado para la prueba controlada.', 'Hallazgos diarios del piloto, retroalimentación del equipo y ajustes.', 'Resultados comparados contra la línea base inicial.'], questions: ['¿Qué ajustes prácticos necesita el estándar antes del despliegue total?', '¿Los resultados del piloto justifican escalar la iniciativa?'], deliverable: 'Informe de piloto validado con estándar ajustado.', template: '• Alcance del piloto:\n• Resultados obtenidos:\n• Feedback del equipo:\n• Ajustes antes de escalar:' },
+        op_4: { write: ['Plan de despliegue por fases, tiendas o áreas.', 'Avance de capacitación en campo y acompañamiento a líderes.', 'Verificación de cumplimiento inicial y solución de incidencias.'], questions: ['¿Qué porcentaje de áreas ya opera bajo el nuevo estándar?', '¿Dónde se requiere refuerzo o acompañamiento adicional?'], deliverable: 'Despliegue completado y equipo operando el nuevo estándar.', template: '• Cobertura del despliegue:\n• Capacitación realizada:\n• Incidencias atendidas:\n• Nivel de cumplimiento:' },
+        op_5: { write: ['Impacto final medido en indicadores operativos y financieros.', 'Estándar definitivo documentado y calendario de auditorías.', 'Aprendizajes clave y reconocimiento al equipo.'], questions: ['¿Cómo aseguramos que el resultado se sostenga en los próximos 90 días?', '¿Qué frecuencia de auditoría o control queda establecida?'], deliverable: 'Cierre formal, estándar documentado y rutina de auditoría activa.', template: '• Impacto final en indicadores:\n• Estándar documentado:\n• Rutina de auditoría:\n• Lecciones aprendidas:' },
+        generic: { write: ['Objetivo específico y resultado esperado de esta etapa.', 'Avances concretos, decisiones tomadas y responsables.', 'Pendientes, riesgos o bloqueos que requieren seguimiento.'], questions: ['¿Qué debe quedar terminado para dar por cerrada esta etapa?', '¿Quién responde por cada acción y en qué fecha?'], deliverable: 'Entregable validado y lista de verificación al 100%.', template: '• Objetivo de la etapa:\n• Avances y decisiones:\n• Pendientes / Bloqueos:\n• Próximo paso:' },
+      };
+      function getStageGuide(st) {
+        if (st && st.guideKey && STAGE_GUIDES[st.guideKey]) return STAGE_GUIDES[st.guideKey];
+        const n = String((st && st.name) || '').toLowerCase();
+        if (n.includes('inicio')) return STAGE_GUIDES.pmi_1;
+        if (n.includes('planeaci')) return STAGE_GUIDES.pmi_2;
+        if (n.includes('ejecuci')) return STAGE_GUIDES.pmi_3;
+        if (n.includes('monitoreo') || n.includes('control')) return STAGE_GUIDES.pmi_4;
+        if (n.includes('cierre') && n.includes('seguimiento')) return STAGE_GUIDES.op_5;
+        if (n.includes('cierre')) return STAGE_GUIDES.pmi_5;
+        if (n.includes('diagn')) return STAGE_GUIDES.op_1;
+        if (n.includes('dise')) return STAGE_GUIDES.op_2;
+        if (n.includes('piloto')) return STAGE_GUIDES.op_3;
+        if (n.includes('implementaci')) return STAGE_GUIDES.op_4;
+        return STAGE_GUIDES.generic;
+      }
+      function buildPmiStages() {
+        return [
+          { key: 'pmi_1', name: '1. Inicio (Diagnóstico)', checks: ['Definir objetivo SMART y alcance', 'Asignar responsable y equipo', 'Establecer KPI de éxito'] },
+          { key: 'pmi_2', name: '2. Planeación (Diseño)', checks: ['Detallar cronograma e hitos', 'Definir recursos y presupuesto', 'Mapear riesgos principales'] },
+          { key: 'pmi_3', name: '3. Ejecución (Piloto e Implementación)', checks: ['Ejecutar piloto controlado', 'Capacitar al equipo en campo', 'Desplegar implementación general'] },
+          { key: 'pmi_4', name: '4. Monitoreo y Control', checks: ['Medir avance vs. plan', 'Revisar KPIs y desviaciones', 'Aplicar ajustes correctivos'] },
+          { key: 'pmi_5', name: '5. Cierre', checks: ['Validar entregables finales', 'Documentar lecciones aprendidas', 'Estandarizar rutina de sostenibilidad'] },
+        ].map((d) => ({ id: U.uid('st'), guideKey: d.key, name: d.name, owner: '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: d.checks.map((c) => ({ id: U.uid('ck'), text: c, done: false })) }));
+      }
+      function buildOpStages() {
+        return [
+          { key: 'op_1', name: '1. Diagnóstico', checks: ['Levantar línea base operativa', 'Identificar brechas y oportunidades', 'Validar alcance con involucrados'] },
+          { key: 'op_2', name: '2. Diseño', checks: ['Definir proceso y responsables', 'Preparar herramientas y formatos', 'Aprobar plan de trabajo'] },
+          { key: 'op_3', name: '3. Piloto', checks: ['Seleccionar unidad o tienda piloto', 'Ejecutar prueba controlada', 'Recoger aprendizajes y ajustar'] },
+          { key: 'op_4', name: '4. Implementación', checks: ['Capacitar al equipo operativo', 'Desplegar en todas las áreas', 'Verificar cumplimiento inicial'] },
+          { key: 'op_5', name: '5. Cierre y Seguimiento', checks: ['Medir impacto en indicadores', 'Documentar estándar operativo', 'Programar auditorías de rutina'] },
+        ].map((d) => ({ id: U.uid('st'), guideKey: d.key, name: d.name, owner: '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: d.checks.map((c) => ({ id: U.uid('ck'), text: c, done: false })) }));
+      }
+      function normStage(st, i) {
+        if (typeof st === 'string') return { id: U.uid('st'), guideKey: '', name: st, owner: '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: [] };
+        const status = ['Pendiente', 'En curso', 'Completada'].includes(st.status) ? st.status : (st.done ? 'Completada' : 'Pendiente');
+        const checklist = Array.isArray(st.checklist) ? st.checklist.map((c) => ({ id: c.id || U.uid('ck'), text: typeof c === 'string' ? c : (c.text || 'Ítem'), done: Boolean(c.done) })) : [];
+        const rawP = Array.isArray(st.points) ? st.points : (Array.isArray(st.updates) ? st.updates : []);
+        const points = rawP.map((pt) => ({ id: pt.id || U.uid('pt'), date: pt.date || U.shortDate(U.today()), text: typeof pt === 'string' ? pt : (pt.text || '') })).filter((pt) => pt.text);
+        const defP = status === 'Completada' ? 100 : (status === 'En curso' ? 50 : 0);
+        return { id: st.id || U.uid('st'), guideKey: st.guideKey || '', name: st.name || st.title || ('Etapa ' + (i + 1)), owner: st.owner || '', dueDate: st.dueDate || '', status, progress: Number.isFinite(Number(st.progress)) ? Math.max(0, Math.min(100, Number(st.progress))) : defP, notes: st.notes || '', points, checklist };
+      }
+      function seedDataset() {
+        const t = U.today(), tom = U.addDays(t, 1), b = Date.now();
+        return {
+          reminders: [
+            { id: 'rem_seed_1', docId: 'rem_seed_1', legacyId: b + 1, title: 'Revisar indicadores de venta y merma', date: t, time: '08:30', priority: 'Alta', origin: 'Trabajo', isAuto: false, autoEnabled: true, completed: false, notes: 'Validar tiendas con desviación en Fruver.' },
+            { id: 'rem_seed_2', docId: 'rem_seed_2', legacyId: b + 2, title: 'Confirmar turnos de fin de semana', date: tom, time: '11:00', priority: 'Media', origin: 'Jefe', isAuto: false, autoEnabled: true, completed: false, notes: 'Asegurar cobertura en horas pico.' },
+            { id: 'rem_seed_3', docId: 'rem_seed_3', legacyId: b + 3, title: 'Revisión de indicadores diarios', date: t, time: '07:00', priority: 'Alta', origin: 'Trabajo', isAuto: true, autoEnabled: true, completed: false, notes: 'Alerta automática de arranque.' },
+          ],
+          ideas: [
+            { id: 'note_seed_1', docId: 'note_seed_1', legacyId: b + 11, title: 'Exhibición cruzada en zona Fruver', folder: 'Operaciones Retail', impact: 'Alto', tags: ['fruver', 'ticket'], favorite: true, description: 'Ubicar aderezos junto a ensaladas listas para elevar el ticket promedio.' },
+            { id: 'note_seed_2', docId: 'note_seed_2', legacyId: b + 12, title: 'Control energético en cuartos fríos', folder: 'Finanzas y EBITDA', impact: 'Alto', tags: ['ebitda', 'ahorro'], favorite: false, description: 'Instalar sensores de puerta abierta para reducir consumo nocturno.' },
+          ],
+          projects: [{
+            id: 'proj_seed_1', docId: 'proj_seed_1', legacyId: b + 21,
+            name: 'MegaStock 2026 - Control de Inventario',
+            objective: 'Optimizar reposición automática y reducir quiebres de inventario en tiendas clave.',
+            owner: 'Donaldo', level: 'Crítico', startDate: U.addDays(t, -10), endDate: U.addDays(t, 40),
+            status: 'En curso', kpi: 'Quiebre de stock < 2%', risks: 'Homologación de códigos con proveedor lácteo.', progress: 52,
+            stages: [
+              { id: 'st_1', guideKey: 'pmi_1', name: '1. Inicio (Diagnóstico)', owner: 'Donaldo', dueDate: U.addDays(t, -5), status: 'Completada', progress: 100, notes: 'Diagnóstico completado en 12 tiendas. El 60% del quiebre se concentra en 40 SKUs top.', points: [{ id: 'pt_1', date: U.shortDate(U.addDays(t, -8)), text: 'Aprobada acta del proyecto con dirección.' }, { id: 'pt_2', date: U.shortDate(U.addDays(t, -5)), text: 'Línea base de quiebre medida en 4.8%.' }], checklist: [{ id: 'ck_1', text: 'Definir objetivo SMART y alcance', done: true }, { id: 'ck_2', text: 'Asignar responsable y equipo', done: true }, { id: 'ck_3', text: 'Establecer KPI de éxito', done: true }] },
+              { id: 'st_2', guideKey: 'pmi_2', name: '2. Planeación (Diseño)', owner: 'Líder Logística', dueDate: U.addDays(t, -1), status: 'Completada', progress: 100, notes: 'Cronograma cerrado y parámetros de stock mínimo cargados en ERP.', points: [{ id: 'pt_3', date: U.shortDate(U.addDays(t, -2)), text: 'Validado presupuesto de capacitación en campo.' }], checklist: [{ id: 'ck_4', text: 'Detallar cronograma e hitos', done: true }, { id: 'ck_5', text: 'Definir recursos y presupuesto', done: true }, { id: 'ck_6', text: 'Mapear riesgos principales', done: true }] },
+              { id: 'st_3', guideKey: 'pmi_3', name: '3. Ejecución (Piloto e Implementación)', owner: 'Jefes de Tienda', dueDate: U.addDays(t, 12), status: 'En curso', progress: 67, notes: 'Piloto activo en Tienda Norte y Calle 30 con reducción inicial del 1.9% en quiebres.', points: [{ id: 'pt_4', date: U.shortDate(t), text: 'Capacitados 18 administradores en el nuevo tablero.' }], checklist: [{ id: 'ck_7', text: 'Ejecutar piloto controlado', done: true }, { id: 'ck_8', text: 'Capacitar al equipo en campo', done: true }, { id: 'ck_9', text: 'Desplegar implementación general', done: false }] },
+              { id: 'st_4', guideKey: 'pmi_4', name: '4. Monitoreo y Control', owner: 'Donaldo', dueDate: U.addDays(t, 28), status: 'Pendiente', progress: 0, notes: '', points: [], checklist: [{ id: 'ck_10', text: 'Medir avance vs. plan', done: false }, { id: 'ck_11', text: 'Revisar KPIs y desviaciones', done: false }, { id: 'ck_12', text: 'Aplicar ajustes correctivos', done: false }] },
+              { id: 'st_5', guideKey: 'pmi_5', name: '5. Cierre', owner: 'Donaldo', dueDate: U.addDays(t, 40), status: 'Pendiente', progress: 0, notes: '', points: [], checklist: [{ id: 'ck_13', text: 'Validar entregables finales', done: false }, { id: 'ck_14', text: 'Documentar lecciones aprendidas', done: false }, { id: 'ck_15', text: 'Estandarizar rutina de sostenibilidad', done: false }] },
+            ],
+          }],
+          events: [
+            { id: 'ev_seed_1', docId: 'ev_seed_1', legacyId: b + 31, title: 'Comité de Operaciones', date: t, time: '09:30', endTime: '10:30', type: 'Reunión', modality: 'Presencial', place: 'Sala Ejecutiva', participants: 'Administradores', notes: 'Revisar venta, merma y MegaStock.' },
+            { id: 'ev_seed_2', docId: 'ev_seed_2', legacyId: b + 32, title: 'Revisión de EBITDA mensual', date: tom, time: '15:00', endTime: '16:00', type: 'Trabajo', modality: 'Híbrido', place: 'Sala Norte / Teams', participants: 'Finanzas', notes: 'Evaluar margen bruto y gasto.' },
+          ],
+        };
+      }
+      function normalizeDataset(raw) {
+        const s = raw && typeof raw === 'object' ? raw : {};
+        const arr = (k) => (Array.isArray(s[k]) ? s[k] : []);
+        const b = Date.now();
+        return {
+          reminders: arr('reminders').map((r, i) => { const id = U.safeId('rem', r.docId || r.id || U.uid('rem')); return { id, docId: id, legacyId: Number(r.legacyId) || b + i + 1, title: U.clamp(r.title || 'Recordatorio', 200), date: U.clamp(r.date || U.today(), 20), time: U.clamp(r.time || '', 16), priority: ['Alta', 'Media', 'Baja'].includes(r.priority) ? r.priority : 'Media', origin: ['Trabajo', 'Reunión', 'Correo', 'Jefe', 'Personal'].includes(r.origin) ? r.origin : 'Trabajo', isAuto: Boolean(r.isAuto), autoEnabled: r.autoEnabled !== undefined ? Boolean(r.autoEnabled) : true, completed: Boolean(r.completed), notes: U.clamp(r.notes || '', 2000), googleTaskId: U.clamp(r.googleTaskId || '', 256) }; }),
+          ideas: arr('ideas').map((n, i) => { const id = U.safeId('note', n.docId || n.id || U.uid('note')); return { id, docId: id, legacyId: Number(n.legacyId) || b + 100 + i + 1, title: U.clamp(n.title || 'Sin título', 200), folder: U.clamp(n.folder || 'Ideas y Mejora Continua', 100), impact: ['Alto', 'Medio', 'Bajo'].includes(n.impact) ? n.impact : 'Medio', tags: Array.isArray(n.tags) ? n.tags.map(String).slice(0, 20) : [], favorite: Boolean(n.favorite), description: U.clamp(n.description || n.text || '', 4000) }; }),
+          projects: arr('projects').map((p, i) => { const id = U.safeId('proj', p.docId || p.id || U.uid('proj')); const rs = Array.isArray(p.stages) ? p.stages : []; return { id, docId: id, legacyId: Number(p.legacyId) || b + 200 + i + 1, name: U.clamp(p.name || 'Proyecto', 180), objective: U.clamp(p.objective || p.desc || '', 2000), owner: U.clamp(p.owner || '', 120), level: ['Crítico', 'Alto', 'Normal'].includes(p.level) ? p.level : 'Alto', startDate: U.clamp(p.startDate || '', 20), endDate: U.clamp(p.endDate || p.targetDate || '', 20), status: ['Planeación', 'En curso', 'En pausa', 'Completado'].includes(p.status) ? p.status : 'En curso', kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Number.isFinite(Number(p.progress)) ? Math.max(0, Math.min(100, Number(p.progress))) : 0, stages: rs.slice(0, 20).map(normStage) }; }),
+          events: arr('events').map((e, i) => { const id = U.safeId('ev', e.docId || e.id || U.uid('ev')); return { id, docId: id, legacyId: Number(e.legacyId) || b + 300 + i + 1, title: U.clamp(e.title || 'Evento', 200), date: U.clamp(e.date || U.today(), 20), time: U.clamp(e.time || '', 16), endTime: U.clamp(e.endTime || '', 16), type: ['Reunión', 'Trabajo', 'Cita'].includes(e.type) ? e.type : 'Reunión', modality: ['Presencial', 'Virtual', 'Híbrido'].includes(e.modality) ? e.modality : 'Presencial', place: U.clamp(e.place || '', 200), participants: U.clamp(e.participants || '', 400), notes: U.clamp(e.notes || '', 2000), googleEventId: U.clamp(e.googleEventId || '', 256) }; }),
+        };
+      }
+
+      const MAE = {
+        data: { reminders: [], ideas: [], projects: [], events: [] },
+        remState: { tab: 'Activos', query: '' },
+        noteState: { folder: null, query: '', favOnly: false, impact: '' },
+        projState: { tab: 'Activos', query: '', formStages: [], expandedProj: {}, expandedStage: {}, expandedGuide: {} },
+        calState: { view: 'month', filter: 'day', selected: U.today(), cursor: U.today(), query: '' },
+        setBusy(msg) {
+          const el = document.getElementById('maeBusyBar');
+          if (!el) return;
+          el.textContent = msg ? '⏳ ' + msg : '';
+          el.style.display = msg ? 'block' : 'none';
+        },
+        saveLocal() { try { localStorage.setItem(MAE_STORAGE_KEY, JSON.stringify(this.data)); } catch (e) {} },
+        loadLocal() { try { const r = localStorage.getItem(MAE_STORAGE_KEY); if (r) this.data = normalizeDataset(JSON.parse(r)); } catch (e) {} },
+        applyFirestoreState(st) {
+          this.data = {
+            reminders: (st.recordatorios || []).map((r) => ({ ...r, id: r.docId || r.id })),
+            ideas: (st.apuntes || []).map((n) => ({ ...n, id: n.docId || n.id })),
+            projects: (st.proyectos || []).map((p) => ({ ...p, id: p.docId || p.id, stages: (p.stages || []).map(normStage) })),
+            events: (st.events || []).map((e) => ({ ...e, id: e.docId || e.id })),
+          };
+          this.saveLocal();
+          this.refreshAll();
+        },
+        async fsSaveReminder(r) {
+          if (!currentUserUid || !db) return;
+          const docId = U.safeId('rem', r.docId || r.id);
+          const ref = doc(db, 'users', currentUserUid, 'reminders', docId);
+          const fields = { title: U.clamp(r.title || 'Recordatorio', 200), notes: U.clamp(r.notes || '', 2000), origin: r.origin, priority: r.priority, date: U.clamp(r.date || U.today(), 20), time: U.clamp(r.time || '', 16), repeat: r.isAuto ? 'Diario' : 'Único', isAuto: Boolean(r.isAuto), autoEnabled: Boolean(r.autoEnabled), completed: Boolean(r.completed), enabled: r.isAuto ? Boolean(r.autoEnabled) : !r.completed, googleTaskId: U.clamp(r.googleTaskId || '', 256) };
+          const snap = await getDoc(ref);
+          if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(r.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+        },
+        async fsDelReminder(id) { if (currentUserUid && db) await deleteDoc(doc(db, 'users', currentUserUid, 'reminders', U.safeId('rem', id))); },
+        async fsSaveNote(n) {
+          if (!currentUserUid || !db) return;
+          const docId = U.safeId('note', n.docId || n.id);
+          const ref = doc(db, 'users', currentUserUid, 'notes', docId);
+          const title = U.clamp(n.title || 'Sin título', 200);
+          const description = U.clamp(n.description || '', 4000);
+          const fields = { title, folder: U.clamp(n.folder || 'Operaciones Retail', 100), text: U.clamp(description || title, 4000), description, impact: n.impact, tags: (n.tags || []).slice(0, 20), favorite: Boolean(n.favorite), dateLabel: U.clamp(U.shortDate(U.today()), 40) };
+          const snap = await getDoc(ref);
+          if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(n.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+        },
+        async fsDelNote(id) { if (currentUserUid && db) await deleteDoc(doc(db, 'users', currentUserUid, 'notes', U.safeId('note', id))); },
+        async fsSaveProject(p) {
+          if (!currentUserUid || !db) return;
+          const docId = U.safeId('proj', p.docId || p.id);
+          const ref = doc(db, 'users', currentUserUid, 'projects', docId);
+          const objective = U.clamp(p.objective || '', 2000);
+          const endDate = U.clamp(p.endDate || '', 20);
+          const stages = (p.stages || []).slice(0, 20).map((s) => ({ id: U.clamp(s.id || U.uid('st'), 64), guideKey: U.clamp(s.guideKey || '', 32), name: U.clamp(s.name || 'Etapa', 160), owner: U.clamp(s.owner || '', 120), dueDate: U.clamp(s.dueDate || '', 20), status: s.status, progress: Math.max(0, Math.min(100, Number(s.progress) || 0)), notes: U.clamp(s.notes || '', 2500), points: (s.points || []).slice(0, 50).map((pt) => ({ id: U.clamp(pt.id || U.uid('pt'), 64), date: U.clamp(pt.date || U.shortDate(U.today()), 30), text: U.clamp(pt.text || '', 500) })), checklist: (s.checklist || []).slice(0, 50).map((ck) => ({ id: U.clamp(ck.id || U.uid('ck'), 64), text: U.clamp(ck.text || 'Ítem', 300), done: Boolean(ck.done) })) }));
+          const fields = { name: U.clamp(p.name || 'Proyecto', 180), desc: objective, objective, owner: U.clamp(p.owner || '', 120), level: p.level, priority: p.level === 'Crítico' ? 'high' : (p.level === 'Normal' ? 'normal' : 'medium'), startDate: U.clamp(p.startDate || '', 20), endDate, targetDate: endDate, status: p.status, kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Math.max(0, Math.min(100, Number(p.progress) || 0)), stages };
+          const snap = await getDoc(ref);
+          if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(p.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+        },
+        async fsDelProject(id) { if (currentUserUid && db) await deleteDoc(doc(db, 'users', currentUserUid, 'projects', U.safeId('proj', id))); },
+        async fsSaveEvent(e) {
+          if (!currentUserUid || !db) return;
+          const docId = U.safeId('ev', e.docId || e.id);
+          const ref = doc(db, 'users', currentUserUid, 'events', docId);
+          const fields = { title: U.clamp(e.title || 'Evento', 200), date: U.clamp(e.date || U.today(), 20), time: U.clamp(e.time || '', 16), endTime: U.clamp(e.endTime || '', 16), type: e.type, modality: e.modality, place: U.clamp(e.place || '', 200), participants: U.clamp(e.participants || '', 400), notes: U.clamp(e.notes || '', 2000), googleEventId: U.clamp(e.googleEventId || '', 256) };
+          const snap = await getDoc(ref);
+          if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(e.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+        },
+        async fsDelEvent(id) { if (currentUserUid && db) await deleteDoc(doc(db, 'users', currentUserUid, 'events', U.safeId('ev', id))); },
+        async replaceAllInFirestore(nextData) {
+          if (!currentUserUid || !db) return;
+          const dels = [];
+          this.data.reminders.forEach((r) => { if (r.docId) dels.push((b) => b.delete(doc(db, 'users', currentUserUid, 'reminders', r.docId))); });
+          this.data.ideas.forEach((n) => { if (n.docId) dels.push((b) => b.delete(doc(db, 'users', currentUserUid, 'notes', n.docId))); });
+          this.data.projects.forEach((p) => { if (p.docId) dels.push((b) => b.delete(doc(db, 'users', currentUserUid, 'projects', p.docId))); });
+          this.data.events.forEach((e) => { if (e.docId) dels.push((b) => b.delete(doc(db, 'users', currentUserUid, 'events', e.docId))); });
+          for (let i = 0; i < dels.length; i += 400) { const batch = writeBatch(db); dels.slice(i, i + 400).forEach((fn) => fn(batch)); await batch.commit(); }
+          for (const r of nextData.reminders) await this.fsSaveReminder(r);
+          for (const n of nextData.ideas) await this.fsSaveNote(n);
+          for (const p of nextData.projects) await this.fsSaveProject(p);
+          for (const e of nextData.events) await this.fsSaveEvent(e);
+        },
+        applyTheme(theme, notify) {
+          const isDark = theme === 'dark';
+          const shell = document.getElementById('maeShell');
+          if (shell) shell.setAttribute('data-mae-theme', isDark ? 'dark' : 'light');
+          document.body.classList.toggle('dark-mode', isDark);
+          const dmBtn = document.getElementById('darkModeBtn');
+          if (dmBtn) dmBtn.textContent = isDark ? '☀️' : '🌙';
+          try { localStorage.setItem(MAE_THEME_KEY, theme); } catch (e) {}
+          const ic = document.getElementById('maeThemeToggleIcon'), tx = document.getElementById('maeThemeToggleText'), ck = document.getElementById('maeChkDarkMode');
+          if (ic) ic.textContent = isDark ? '☀️' : '🌙';
+          if (tx) tx.textContent = isDark ? 'Claro' : 'Oscuro';
+          if (ck) ck.checked = isDark;
+          if (notify) showToast(isDark ? 'Modo Oscuro activado' : 'Modo Claro activado');
+        },
+        go(view) {
+          this.closeQuick();
+          document.querySelectorAll('#maeShell .mae-view').forEach((v) => v.classList.remove('active'));
+          const t = document.getElementById('mae-view-' + view);
+          if (t) t.classList.add('active');
+          document.querySelectorAll('#maeBottomNav .mae-nav-item').forEach((n) => n.classList.toggle('active', n.dataset.maeNav === view));
+          if (view === 'more') this.renderMore();
+          document.getElementById('maeShell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        },
+        closeQuick() {
+          document.getElementById('maeQuickAddPanel')?.classList.remove('open');
+          document.getElementById('maeBtnNavPlus')?.classList.remove('open');
+        },
+        refreshAll() {
+          this.renderHome(); this.renderReminders(); this.renderNotes(); this.renderProjects(); this.renderCalendar(); this.renderMore();
+        },
+        renderHome() {
+          const remAct = this.data.reminders.filter((r) => !r.completed && (!r.isAuto || r.autoEnabled)).length;
+          const projAct = this.data.projects.filter((p) => p.status !== 'Completado').length;
+          const evToday = this.data.events.filter((e) => e.date === U.today()).length;
+          const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+          set('maeKpiReminders', remAct); set('maeKpiProjects', projAct); set('maeKpiEventsToday', evToday);
+          set('maeBadgeReminders', remAct); set('maeBadgeNotes', this.data.ideas.length); set('maeBadgeProjects', projAct); set('maeBadgeEvents', this.data.events.length);
+          const welcome = document.getElementById('maeEmptyWelcome');
+          if (welcome) welcome.style.display = (this.data.reminders.length + this.data.ideas.length + this.data.projects.length + this.data.events.length === 0) ? 'block' : 'none';
+        },
+        openRemForm(r) {
+          document.getElementById('maeRemFormError').classList.remove('visible');
+          document.getElementById('maeRemId').value = r ? r.id : '';
+          document.getElementById('maeRemTitle').value = r ? r.title : '';
+          document.getElementById('maeRemNotes').value = r ? r.notes : '';
+          document.getElementById('maeRemOrigin').value = r ? r.origin : 'Trabajo';
+          document.getElementById('maeRemPriority').value = r ? r.priority : 'Media';
+          document.getElementById('maeRemDate').value = r ? r.date : U.today();
+          document.getElementById('maeRemTime').value = r ? r.time : '';
+          document.getElementById('maeRemType').value = r ? (r.isAuto ? 'Automático' : 'Puntual') : (this.remState.tab === 'Automáticos' ? 'Automático' : 'Puntual');
+          document.getElementById('maeRemFormHeading').textContent = r ? 'Editar Recordatorio' : 'Nuevo Recordatorio';
+          document.getElementById('maeRemForm').classList.add('open');
+          document.getElementById('maeRemTitle').focus();
+        },
+        renderReminders() {
+          const el = document.getElementById('maeRemList');
+          if (!el) return;
+          const tab = this.remState.tab, q = this.remState.query;
+          const list = this.data.reminders.filter((r) => {
+            if (tab === 'Activos' && (r.completed || r.isAuto)) return false;
+            if (tab === 'Automáticos' && !r.isAuto) return false;
+            if (tab === 'Completados' && !r.completed) return false;
+            if (q && !(r.title + ' ' + r.origin + ' ' + r.notes).toLowerCase().includes(q)) return false;
+            return true;
+          });
+          if (!list.length) { el.innerHTML = '<div class="mae-empty-state"><strong>Sin recordatorios en "' + U.esc(tab) + '"</strong><p>Pulsa "+ Nuevo" para crear uno.</p></div>'; return; }
+          el.innerHTML = list.map((r) => {
+            const cls = 'mae-card mae-rem-card ' + (r.isAuto ? 'rem-auto' : ('prio-' + U.esc(r.priority)));
+            const pt = r.priority === 'Alta' ? 'mae-tag-red' : (r.priority === 'Media' ? 'mae-tag-amber' : 'mae-tag-emerald');
+            return '<article class="' + cls + '"><div style="display:flex;align-items:flex-start;gap:10px;">' +
+              (!r.isAuto ? '<button type="button" class="mae-check-circle ' + (r.completed ? 'checked' : '') + '" data-action="done" data-id="' + U.esc(r.id) + '">' + (r.completed ? '✓' : '') + '</button>' : '') +
+              '<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:700;' + (r.completed ? 'text-decoration:line-through;color:var(--mae-text-muted);' : '') + '">' + U.esc(r.title) + '</div>' +
+              (r.notes ? '<p style="margin:4px 0 0;font-size:13px;color:var(--mae-text-secondary);">' + U.esc(r.notes) + '</p>' : '') +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="mae-tag ' + pt + '">' + U.esc(r.priority) + '</span><span class="mae-tag mae-tag-blue">' + U.esc(r.origin) + '</span>' +
+              (r.isAuto ? '<span class="mae-tag mae-tag-violet">Automático</span>' : '') +
+              (r.date ? '<span class="mae-tag">📅 ' + U.shortDate(r.date) + (r.time ? ' · ' + U.esc(r.time) : '') + '</span>' : '') +
+              (r.googleTaskId ? '<span class="mae-tag mae-tag-emerald">✓ Google Tasks</span>' : '') + '</div></div>' +
+              (r.isAuto ? '<label class="mae-ios-switch"><input type="checkbox" data-action="auto" data-id="' + U.esc(r.id) + '" ' + (r.autoEnabled ? 'checked' : '') + ' /><span class="mae-ios-slider"></span></label>' : '') +
+              '</div><div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;flex-wrap:wrap;">' +
+              '<button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="askgtask" data-id="' + U.esc(r.id) + '">☑️ Google Tasks</button>' +
+              '<button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(r.id) + '">Editar</button>' +
+              '<button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(r.id) + '">Eliminar</button></div>' +
+              '<div class="mae-confirm-box info" id="mae-rgt-' + U.esc(r.id) + '"><span class="mae-confirm-text">¿Enviar este recordatorio a Google Tasks?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-primary mae-btn-xs" data-action="confgtask" data-id="' + U.esc(r.id) + '">Sí, enviar</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="candgtask" data-id="' + U.esc(r.id) + '">Cancelar</button></div></div>' +
+              '<div class="mae-confirm-box" id="mae-rdel-' + U.esc(r.id) + '"><span class="mae-confirm-text">¿Eliminar recordatorio?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(r.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(r.id) + '">No</button></div></div></article>';
+          }).join('');
+        },
+        openNoteForm(n) {
+          document.getElementById('maeNoteFormError').classList.remove('visible');
+          document.getElementById('maeNoteId').value = n ? n.id : '';
+          document.getElementById('maeNoteTitle').value = n ? n.title : '';
+          document.getElementById('maeNoteFolder').value = n ? n.folder : (this.noteState.folder && this.noteState.folder !== 'Todas' ? this.noteState.folder : 'Operaciones Retail');
+          document.getElementById('maeNoteImpact').value = n ? n.impact : 'Medio';
+          document.getElementById('maeNoteTags').value = n ? (n.tags || []).join(', ') : '';
+          document.getElementById('maeNoteDesc').value = n ? n.description : '';
+          document.getElementById('maeNoteFormHeading').textContent = n ? 'Editar Apunte' : 'Nuevo Apunte';
+          document.getElementById('maeNoteForm').classList.add('open');
+          document.getElementById('maeNoteTitle').focus();
+        },
+        renderNotes() {
+          const box = document.getElementById('maeNotesContainer');
+          if (!box) return;
+          const all = this.data.ideas, folder = this.noteState.folder, q = this.noteState.query, favOnly = this.noteState.favOnly, impact = this.noteState.impact;
+          document.getElementById('maeNotesHeaderTitle').textContent = folder || 'Mis Apuntes';
+          if (!folder && !q && !favOnly && !impact) {
+            box.innerHTML = '<div class="mae-folder-list"><button type="button" class="mae-folder-row" data-folder="Todas"><div class="mae-folder-left"><div class="mae-folder-icon" style="background:#312E81;">📁</div><span class="mae-folder-name">Todas las carpetas</span></div><span class="mae-folder-count">' + all.length + '</span></button>' +
+              MAE_FOLDERS.map((f) => {
+                const c = all.filter((n) => n.folder === f.name).length;
+                return '<button type="button" class="mae-folder-row" data-folder="' + U.esc(f.name) + '"><div class="mae-folder-left"><div class="mae-folder-icon" style="background:' + f.bg + ';"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><span class="mae-folder-name">' + U.esc(f.name) + '</span></div><span class="mae-folder-count">' + c + '</span></button>';
+              }).join('') + '</div>';
+            return;
+          }
+          const list = all.filter((n) => {
+            if (folder && folder !== 'Todas' && n.folder !== folder) return false;
+            if (favOnly && !n.favorite) return false;
+            if (impact && n.impact !== impact) return false;
+            if (q && !(n.title + ' ' + n.description + ' ' + n.folder + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q)) return false;
+            return true;
+          });
+          const backBtn = folder ? '<button type="button" id="maeBtnBackFolders" class="mae-btn mae-btn-secondary mae-btn-xs" style="margin-bottom:10px;">‹ Volver a carpetas</button>' : '';
+          if (!list.length) { box.innerHTML = backBtn + '<div class="mae-empty-state"><strong>Sin apuntes</strong><p>Pulsa "+ Nuevo" para registrar uno.</p></div>'; return; }
+          box.innerHTML = backBtn + list.map((n) => {
+            const it = n.impact === 'Alto' ? 'mae-tag-red' : (n.impact === 'Medio' ? 'mae-tag-amber' : 'mae-tag-emerald');
+            return '<article class="mae-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px;"><h3 style="margin:0;font-size:15px;font-weight:800;">' + U.esc(n.title) + '</h3><button type="button" class="mae-btn-star ' + (n.favorite ? 'active' : '') + '" data-action="fav" data-id="' + U.esc(n.id) + '">' + (n.favorite ? '★' : '☆') + '</button></div>' +
+              (n.description ? '<p style="margin:0 0 8px;font-size:13.5px;color:var(--mae-text-secondary);white-space:pre-line;">' + U.esc(n.description) + '</p>' : '') +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px;"><span class="mae-tag mae-tag-violet">' + U.esc(n.folder) + '</span><span class="mae-tag ' + it + '">Impacto ' + U.esc(n.impact) + '</span>' + (n.tags || []).map((t) => '<span class="mae-tag">#' + U.esc(t) + '</span>').join('') + '</div>' +
+              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;"><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(n.id) + '">Editar</button><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(n.id) + '">Eliminar</button></div>' +
+              '<div class="mae-confirm-box" id="mae-ndel-' + U.esc(n.id) + '"><span class="mae-confirm-text">¿Eliminar apunte?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(n.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(n.id) + '">No</button></div></div></article>';
+          }).join('');
+        },
+        updateFormStagesPreview() {
+          const box = document.getElementById('maeFormStagesPreview');
+          if (!box) return;
+          const st = this.projState.formStages;
+          if (!st.length) { box.textContent = 'Sin etapas precargadas aún (podrás añadirlas después).'; return; }
+          box.innerHTML = '<strong>' + st.length + ' etapas listas:</strong> ' + st.map((s) => U.esc(s.name)).join(' · ');
+        },
+        openProjForm(p) {
+          document.getElementById('maeProjFormError').classList.remove('visible');
+          document.getElementById('maeProjId').value = p ? p.id : '';
+          document.getElementById('maeProjName').value = p ? p.name : '';
+          document.getElementById('maeProjObjective').value = p ? p.objective : '';
+          document.getElementById('maeProjOwner').value = p ? p.owner : '';
+          document.getElementById('maeProjLevel').value = p ? p.level : 'Alto';
+          document.getElementById('maeProjStart').value = p ? p.startDate : U.today();
+          document.getElementById('maeProjEnd').value = p ? p.endDate : '';
+          document.getElementById('maeProjStatus').value = p ? p.status : 'En curso';
+          const prog = p ? p.progress : 0;
+          document.getElementById('maeProjProgress').value = prog;
+          document.getElementById('maeProjProgressVal').textContent = prog;
+          document.getElementById('maeProjKpi').value = p ? p.kpi : '';
+          document.getElementById('maeProjRisks').value = p ? p.risks : '';
+          this.projState.formStages = p ? p.stages.map((s) => ({ ...s })) : [];
+          this.updateFormStagesPreview();
+          document.getElementById('maeProjFormHeading').textContent = p ? 'Editar Proyecto' : 'Nuevo Proyecto';
+          document.getElementById('maeProjForm').classList.add('open');
+          document.getElementById('maeProjName').focus();
+        },
+        mutateStage(pid, sid, fn) {
+          const p = this.data.projects.find((x) => x.id === pid);
+          if (!p) return;
+          const stages = p.stages.map((s) => ({ ...s, points: (s.points || []).map((pt) => ({ ...pt })), checklist: (s.checklist || []).map((ck) => ({ ...ck })) }));
+          const st = stages.find((s) => s.id === sid);
+          if (!st) return;
+          fn(st, stages);
+          p.stages = stages;
+          this.saveLocal();
+          this.fsSaveProject(p).catch(console.error);
+        },
+        renderProjects() {
+          const el = document.getElementById('maeProjList');
+          if (!el) return;
+          const tab = this.projState.tab, q = this.projState.query;
+          const list = this.data.projects.filter((p) => {
+            if (tab === 'Activos' && p.status === 'Completado') return false;
+            if (tab === 'Finalizados' && p.status !== 'Completado') return false;
+            if (q && !(p.name + ' ' + p.objective + ' ' + p.owner + ' ' + p.kpi + ' ' + p.risks).toLowerCase().includes(q)) return false;
+            return true;
+          });
+          if (!list.length) { el.innerHTML = '<div class="mae-empty-state"><strong>Sin proyectos en "' + U.esc(tab) + '"</strong><p>Pulsa "+ Nuevo" para crear uno.</p></div>'; return; }
+          el.innerHTML = list.map((p) => {
+            const st = p.stages || [], doneCount = st.filter((s) => s.status === 'Completada').length, isOpen = Boolean(this.projState.expandedProj[p.id]);
+            const diff = p.status !== 'Completado' ? U.daysDiff(p.endDate) : null;
+            const diffTag = diff === null ? '' : (diff < 0 ? '<span class="mae-tag mae-tag-red">Retraso ' + Math.abs(diff) + 'd</span>' : (diff === 0 ? '<span class="mae-tag mae-tag-amber">Vence hoy</span>' : '<span class="mae-tag mae-tag-emerald">Faltan ' + diff + 'd</span>'));
+            const stTag = p.status === 'Completado' ? 'mae-tag-emerald' : (p.status === 'En pausa' ? 'mae-tag-amber' : 'mae-tag-blue');
+            const lvlTag = p.level === 'Crítico' ? 'mae-tag-red' : (p.level === 'Alto' ? 'mae-tag-amber' : '');
+            return '<article class="mae-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><h3 style="margin:0;font-size:16px;font-weight:800;color:var(--mae-text-primary);">' + U.esc(p.name) + '</h3><div style="font-size:12.5px;color:var(--mae-text-secondary);margin-top:2px;">👤 ' + U.esc(p.owner || 'Sin responsable') + '</div></div><span class="mae-tag ' + stTag + '">' + U.esc(p.status) + '</span></div>' +
+              (p.objective ? '<p style="margin:8px 0 0;font-size:13px;color:var(--mae-text-secondary);">' + U.esc(p.objective) + '</p>' : '') +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="mae-tag ' + lvlTag + '">Nivel ' + U.esc(p.level) + '</span>' + (p.kpi ? '<span class="mae-tag mae-tag-violet">KPI: ' + U.esc(p.kpi) + '</span>' : '') + (p.endDate ? '<span class="mae-tag">Fin: ' + U.shortDate(p.endDate) + '</span>' : '') + diffTag + '</div>' +
+              (st.length ? '<div style="margin-top:10px;"><div style="font-size:11.5px;font-weight:700;color:var(--mae-text-secondary);">Etapas (' + doneCount + '/' + st.length + ')</div><div class="mae-stage-segments">' + st.map((s) => '<div class="mae-stage-seg ' + (s.status === 'Completada' ? 'completada' : (s.status === 'En curso' ? 'en-curso' : '')) + '"></div>').join('') + '</div></div>' : '') +
+              '<div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>Avance general</span><span style="color:var(--mae-emerald);">' + p.progress + '%</span></div><div class="mae-progress-track"><div class="mae-progress-fill" style="width:' + p.progress + '%;"></div></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;"><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="minus" data-id="' + U.esc(p.id) + '">-10%</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="plus" data-id="' + U.esc(p.id) + '">+10%</button>' + (st.length ? '<button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="sync" data-id="' + U.esc(p.id) + '">Sincronizar %</button>' : '') + '</div></div>' +
+              (p.risks ? '<div class="mae-risk-box">⚠️ <strong>Riesgo:</strong> ' + U.esc(p.risks) + '</div>' : '') +
+              '<div style="margin-top:10px;"><button type="button" class="mae-btn mae-btn-emerald mae-btn-xs mae-btn-block" data-action="toggle" data-id="' + U.esc(p.id) + '">' + (isOpen ? ('▲ Ocultar Etapas (' + doneCount + '/' + st.length + ')') : ('▼ Gestionar Etapas (' + doneCount + '/' + st.length + ')')) + '</button></div>' +
+              '<div class="mae-stages-panel ' + (isOpen ? 'open' : '') + '">' +
+              (st.length ? st.map((s, idx) => {
+                const stOpen = Boolean(this.projState.expandedStage[s.id]), gOpen = Boolean(this.projState.expandedGuide[s.id]), g = getStageGuide(s), chk = s.checklist || [], chkDone = chk.filter((c) => c.done).length, pts = s.points || [];
+                return '<div class="mae-stage-acc ' + (stOpen ? 'open' : '') + '"><div class="mae-stage-head"><button type="button" class="mae-stage-trigger" data-action="toggleAcc" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '"><span class="mae-stage-num mae-sn-' + (idx % 5) + '">' + (idx + 1) + '</span><div style="min-width:0;"><span class="mae-stage-title">' + U.esc(s.name) + '</span><span class="mae-stage-meta"><span>' + chkDone + '/' + chk.length + ' ✓</span><span>· ' + s.progress + '%</span>' + (pts.length ? '<span>· ' + pts.length + ' pts</span>' : '') + '</span></div></button><button type="button" class="mae-stage-status-btn mae-st-' + s.status.replace(/\s+/g, '') + '" data-action="cycle" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">' + U.esc(s.status) + '</button></div>' +
+                  '<div class="mae-stage-body"><button type="button" class="mae-guide-toggle" data-action="toggleGuide" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '"><span>📖 ' + (gOpen ? 'Ocultar guía' : 'Guía: ¿Qué escribir en esta etapa?') + '</span><span>' + (gOpen ? '▲' : '▼') + '</span></button>' +
+                  '<div class="mae-guide-panel ' + (gOpen ? 'open' : '') + '"><div class="mae-guide-heading">Qué debes escribir aquí</div><ul class="mae-guide-list">' + g.write.map((w) => '<li>' + U.esc(w) + '</li>').join('') + '</ul><div class="mae-guide-heading">Preguntas clave para responder</div><ul class="mae-guide-list">' + g.questions.map((qu) => '<li>' + U.esc(qu) + '</li>').join('') + '</ul><div class="mae-guide-heading">Entregable esperado</div><div class="mae-guide-deliverable">📌 ' + U.esc(g.deliverable) + '</div><button type="button" class="mae-btn mae-btn-indigo mae-btn-xs mae-btn-block" data-action="insertTemplate" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">📝 Insertar plantilla en notas</button></div>' +
+                  '<div class="mae-stage-section"><div class="mae-stage-sec-title"><span>1. Datos de la etapa</span><span id="mae-st-pval-' + U.esc(s.id) + '">' + s.progress + '%</span></div><div class="mae-form-group"><label class="mae-form-label">Nombre</label><input type="text" id="mae-st-name-' + U.esc(s.id) + '" class="mae-form-control" value="' + U.esc(s.name) + '" /></div><div class="mae-form-row-2"><div class="mae-form-group"><label class="mae-form-label">Responsable</label><input type="text" id="mae-st-owner-' + U.esc(s.id) + '" class="mae-form-control" value="' + U.esc(s.owner) + '" placeholder="Ej. Donaldo" /></div><div class="mae-form-group"><label class="mae-form-label">Fecha límite</label><input type="date" id="mae-st-due-' + U.esc(s.id) + '" class="mae-form-control" value="' + U.esc(s.dueDate) + '" /></div></div><div class="mae-form-row-2"><div class="mae-form-group"><label class="mae-form-label">Estado</label><select id="mae-st-status-' + U.esc(s.id) + '" class="mae-form-control"><option value="Pendiente" ' + (s.status === 'Pendiente' ? 'selected' : '') + '>Pendiente</option><option value="En curso" ' + (s.status === 'En curso' ? 'selected' : '') + '>En curso</option><option value="Completada" ' + (s.status === 'Completada' ? 'selected' : '') + '>Completada</option></select></div><div class="mae-form-group"><label class="mae-form-label">% de avance</label><input type="range" id="mae-st-prog-' + U.esc(s.id) + '" data-stage-range="1" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" min="0" max="100" step="5" value="' + s.progress + '" style="width:100%;margin-top:8px;" /></div></div></div>' +
+                  '<div class="mae-stage-section"><div class="mae-stage-sec-title"><span>2. Notas / Avance escrito</span></div><textarea id="mae-st-notes-' + U.esc(s.id) + '" class="mae-form-control" placeholder="Escribe detalles, acuerdos o resumen de esta etapa...">' + U.esc(s.notes) + '</textarea><button type="button" class="mae-btn mae-btn-emerald mae-btn-xs mae-btn-block" style="margin-top:8px;" data-action="saveStage" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">Guardar etapa</button></div>' +
+                  '<div class="mae-stage-section"><div class="mae-stage-sec-title"><span>3. Avances y Puntos Clave</span><span>' + pts.length + '</span></div><div style="display:flex;gap:6px;margin-bottom:8px;"><input type="text" id="mae-st-pt-in-' + U.esc(s.id) + '" class="mae-form-control" placeholder="Escribe un avance o punto clave..." style="padding:8px 10px;" /><button type="button" class="mae-btn mae-btn-navy mae-btn-xs" data-action="addPoint" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">+ Punto</button></div>' +
+                  (pts.length ? pts.map((pt) => '<div class="mae-point-item"><span class="mae-point-date">' + U.esc(pt.date) + '</span><span style="flex:1;color:var(--mae-text-primary);">' + U.esc(pt.text) + '</span><button type="button" class="mae-btn-x" data-action="delPoint" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" data-item-id="' + U.esc(pt.id) + '">×</button></div>').join('') : '<p style="margin:0;font-size:12px;color:var(--mae-text-muted);">Sin puntos registrados aún.</p>') + '</div>' +
+                  '<div class="mae-stage-section"><div class="mae-stage-sec-title"><span>4. Lista de Verificación</span><span>' + chkDone + '/' + chk.length + ' ✓</span></div>' +
+                  (chk.length ? chk.map((c) => '<div class="mae-chk-item"><button type="button" class="mae-chk-box ' + (c.done ? 'done' : '') + '" data-action="toggleChk" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" data-item-id="' + U.esc(c.id) + '">' + (c.done ? '✓' : '') + '</button><span class="mae-chk-text ' + (c.done ? 'done' : '') + '">' + U.esc(c.text) + '</span><button type="button" class="mae-btn-x" data-action="delChk" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" data-item-id="' + U.esc(c.id) + '">×</button></div>').join('') : '<p style="margin:0 0 8px;font-size:12px;color:var(--mae-text-muted);">Sin ítems de verificación.</p>') +
+                  '<div style="display:flex;gap:6px;margin-top:8px;"><input type="text" id="mae-st-ck-in-' + U.esc(s.id) + '" class="mae-form-control" placeholder="+ Nuevo ítem de verificación" style="padding:8px 10px;" /><button type="button" class="mae-btn mae-btn-primary mae-btn-xs" data-action="addChk" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">+ Ítem</button></div></div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="display:flex;gap:6px;"><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="moveUp" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" ' + (idx === 0 ? 'disabled style="opacity:0.4;"' : '') + '>↑</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="moveDown" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" ' + (idx === st.length - 1 ? 'disabled style="opacity:0.4;"' : '') + '>↓</button></div><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">Eliminar etapa</button></div>' +
+                  '<div class="mae-confirm-box" id="mae-sdel-' + U.esc(s.id) + '"><span class="mae-confirm-text">¿Eliminar esta etapa?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">No</button></div></div></div></div>';
+              }).join('') : '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><button type="button" class="mae-btn mae-btn-emerald mae-btn-xs" data-action="tplPmi" data-id="' + U.esc(p.id) + '">Cargar PMI (5 etapas)</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="tplOp" data-id="' + U.esc(p.id) + '">Cargar Operativa (5 etapas)</button></div>') +
+              '<div style="display:flex;gap:6px;margin-top:8px;"><input type="text" id="mae-qs-' + U.esc(p.id) + '" class="mae-form-control" placeholder="+ Agregar etapa..." style="padding:8px 10px;" /><button type="button" class="mae-btn mae-btn-navy mae-btn-xs" data-action="qadd" data-id="' + U.esc(p.id) + '">+ Agregar etapa</button></div></div>' +
+              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;"><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(p.id) + '">Editar</button><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(p.id) + '">Eliminar</button></div>' +
+              '<div class="mae-confirm-box" id="mae-pdel-' + U.esc(p.id) + '"><span class="mae-confirm-text">¿Eliminar proyecto?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(p.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(p.id) + '">No</button></div></div></article>';
+          }).join('');
+        },
+        openEvForm(ev) {
+          document.getElementById('maeEvFormError').classList.remove('visible');
+          document.getElementById('maeEvId').value = ev ? ev.id : '';
+          document.getElementById('maeEvTitle').value = ev ? ev.title : '';
+          document.getElementById('maeEvDate').value = ev ? ev.date : this.calState.selected;
+          document.getElementById('maeEvTime').value = ev ? ev.time : '09:00';
+          document.getElementById('maeEvEndTime').value = ev ? ev.endTime : '10:00';
+          document.getElementById('maeEvType').value = ev ? ev.type : 'Reunión';
+          document.getElementById('maeEvModality').value = ev ? ev.modality : 'Presencial';
+          document.getElementById('maeEvPlace').value = ev ? ev.place : '';
+          document.getElementById('maeEvParticipants').value = ev ? ev.participants : '';
+          document.getElementById('maeEvNotes').value = ev ? ev.notes : '';
+          document.getElementById('maeEvFormHeading').textContent = ev ? 'Editar Evento' : 'Nuevo Evento';
+          document.getElementById('maeEvForm').classList.add('open');
+          document.getElementById('maeEvTitle').focus();
+        },
+        renderCalendar() {
+          const grid = document.getElementById('maeCalGrid'), label = document.getElementById('maeCalLabel');
+          if (!grid || !label) return;
+          const evs = this.data.events, today = U.today(), parts = this.calState.cursor.split('-').map(Number);
+          const cy = parts[0], cm = parts[1], cd = parts[2], cursor = new Date(cy, cm - 1, cd), days = [];
+          if (this.calState.view === 'week') {
+            const dow = (cursor.getDay() + 6) % 7, mon = new Date(cy, cm - 1, cd - dow);
+            label.textContent = mon.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+            for (let i = 0; i < 7; i++) { const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i); days.push({ str: U.toDateStr(d), n: d.getDate(), other: false }); }
+          } else {
+            label.textContent = cursor.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+            const first = new Date(cy, cm - 1, 1), off = (first.getDay() + 6) % 7;
+            for (let i = 0; i < 42; i++) { const d = new Date(cy, cm - 1, 1 - off + i); days.push({ str: U.toDateStr(d), n: d.getDate(), other: d.getMonth() !== cm - 1 }); }
+          }
+          const colors = { 'Reunión': '#2563EB', 'Trabajo': '#10B981', 'Cita': '#F59E0B' }, sel = this.calState.selected;
+          grid.innerHTML = days.map((d) => {
+            const dots = evs.filter((e) => e.date === d.str).slice(0, 3).map((e) => '<span class="mae-cal-dot" style="background:' + (colors[e.type] || '#2563EB') + ';"></span>').join('');
+            const cls = ['mae-cal-day', d.other ? 'other-month' : '', d.str === today ? 'today' : '', d.str === sel ? 'selected' : ''].join(' ');
+            return '<button type="button" class="' + cls + '" data-pick="' + d.str + '"><span>' + d.n + '</span><span class="mae-cal-dots">' + dots + '</span></button>';
+          }).join('');
+          this.renderEventsList();
+        },
+        renderEventsList() {
+          const el = document.getElementById('maeEvList');
+          if (!el) return;
+          const filter = this.calState.filter, sel = this.calState.selected, q = this.calState.query, lim7 = U.addDays(sel, 7), mon = sel.slice(0, 7);
+          const list = this.data.events.filter((e) => {
+            if (filter === 'day' && e.date !== sel) return false;
+            if (filter === 'next7' && (e.date < sel || e.date > lim7)) return false;
+            if (filter === 'month' && !e.date.startsWith(mon)) return false;
+            if (q && !(e.title + ' ' + e.place + ' ' + e.participants + ' ' + e.notes + ' ' + e.type).toLowerCase().includes(q)) return false;
+            return true;
+          }).sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+          if (!list.length) { el.innerHTML = '<div class="mae-empty-state"><strong>Sin eventos en esta vista</strong><p>Pulsa "+ Nuevo" para agendar uno.</p></div>'; return; }
+          el.innerHTML = list.map((e) => {
+            const tt = e.type === 'Reunión' ? 'mae-tag-blue' : (e.type === 'Trabajo' ? 'mae-tag-emerald' : 'mae-tag-violet');
+            return '<article class="mae-card mae-ev-card mae-ev-' + U.esc(e.type) + '"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><h3 style="margin:0;font-size:15px;font-weight:800;">' + U.esc(e.title) + '</h3><div style="font-size:12.5px;color:var(--mae-text-secondary);margin-top:2px;">📅 ' + U.shortDate(e.date) + (e.time ? (' · 🕒 ' + U.esc(e.time) + (e.endTime ? ' - ' + U.esc(e.endTime) : '')) : '') + '</div></div><span class="mae-tag ' + tt + '">' + U.esc(e.type) + '</span></div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="mae-tag">' + U.esc(e.modality) + '</span>' + (e.place ? '<span class="mae-tag">📍 ' + U.esc(e.place) + '</span>' : '') + (e.participants ? '<span class="mae-tag">👥 ' + U.esc(e.participants) + '</span>' : '') + (e.googleEventId ? '<span class="mae-tag mae-tag-emerald">✓ Google Calendar</span>' : '') + '</div>' +
+              (e.notes ? '<p style="margin:8px 0 0;font-size:13px;color:var(--mae-text-secondary);">' + U.esc(e.notes) + '</p>' : '') +
+              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="askgcal" data-id="' + U.esc(e.id) + '">📅 Google Calendar</button><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(e.id) + '">Editar</button><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(e.id) + '">Eliminar</button></div>' +
+              '<div class="mae-confirm-box info" id="mae-egc-' + U.esc(e.id) + '"><span class="mae-confirm-text">¿Agendar este evento en Google Calendar?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-primary mae-btn-xs" data-action="confgcal" data-id="' + U.esc(e.id) + '">Sí, agendar</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="candgcal" data-id="' + U.esc(e.id) + '">Cancelar</button></div></div>' +
+              '<div class="mae-confirm-box" id="mae-edel-' + U.esc(e.id) + '"><span class="mae-confirm-text">¿Eliminar evento?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(e.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(e.id) + '">No</button></div></div></article>';
+          }).join('');
+        },
+        renderMore() {
+          const remAct = this.data.reminders.filter((r) => !r.completed && (!r.isAuto || r.autoEnabled)).length;
+          let stDone = 0, stTotal = 0, ckDone = 0, ckTotal = 0;
+          this.data.projects.forEach((p) => (p.stages || []).forEach((s) => { stTotal++; if (s.status === 'Completada') stDone++; (s.checklist || []).forEach((c) => { ckTotal++; if (c.done) ckDone++; }); }));
+          const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+          set('maeMetRemActive', remAct); set('maeMetNotes', this.data.ideas.length); set('maeMetProjActive', this.data.projects.filter((p) => p.status !== 'Completado').length);
+          set('maeMetStages', stDone + '/' + stTotal); set('maeMetChecklist', ckDone + '/' + ckTotal); set('maeMetEvents', this.data.events.length);
+          const badge = document.getElementById('maeNotifBadge');
+          const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+          if (badge) { badge.textContent = perm === 'granted' ? 'Activas' : (perm === 'denied' ? 'Bloqueadas' : 'Pendiente'); badge.className = 'mae-tag ' + (perm === 'granted' ? 'mae-tag-emerald' : 'mae-tag-amber'); }
+          const histBox = document.getElementById('maeAutoHistoryBox');
+          if (histBox) {
+            try {
+              const hist = JSON.parse(localStorage.getItem('opsnotes_daily_automation_history_v1') || '[]');
+              histBox.innerHTML = hist.length ? ('<div style="font-weight:700;margin-bottom:3px;">Últimos cortes registrados:</div>' + hist.slice(0, 3).map((h) => '<div>• ' + U.esc(h.dateIso) + ' (' + U.esc(h.slotLabel) + ') — ' + (h.mode === 'catchup' ? 'Al reabrir' : (h.mode === 'manual' ? 'Manual' : 'En vivo')) + '</div>').join('')) : '';
+            } catch (e) {}
+          }
+        },
+        async ensureGoogleToken() {
+          if (gTasksAccessToken) return gTasksAccessToken;
+          if (!workspaceAuth || !googleProvider) { showToast('⚠️ Auth de Google no disponible'); return null; }
+          try {
+            const res = await signInWithPopup(workspaceAuth, googleProvider);
+            const cred = GoogleAuthProvider.credentialFromResult(res);
+            if (!cred?.accessToken) throw new Error('Sin token');
+            gTasksAccessToken = cred.accessToken;
+            return gTasksAccessToken;
+          } catch (e) { showToast('⚠️ Autoriza tu cuenta de Google primero'); return null; }
+        },
+        bind() {
+          this.loadLocal();
+          const savedTheme = (() => { try { return localStorage.getItem(MAE_THEME_KEY); } catch (e) { return null; } })();
+          this.applyTheme(savedTheme || (document.body.classList.contains('dark-mode') ? 'dark' : 'light'), false);
+          const hd = document.getElementById('maeHomeDate');
+          if (hd) hd.textContent = U.longDate(new Date());
+
+          document.getElementById('maeBtnThemeToggle')?.addEventListener('click', () => {
+            const isDark = document.getElementById('maeShell')?.getAttribute('data-mae-theme') === 'dark';
+            this.applyTheme(isDark ? 'light' : 'dark', true);
+          });
+          document.querySelectorAll('#maeShell [data-mae-nav]').forEach((el) => el.addEventListener('click', () => this.go(el.dataset.maeNav)));
+          document.getElementById('maeBtnNavPlus')?.addEventListener('click', () => {
+            const open = document.getElementById('maeQuickAddPanel').classList.toggle('open');
+            document.getElementById('maeBtnNavPlus').classList.toggle('open', open);
+          });
+          document.getElementById('maeBtnCloseQuick')?.addEventListener('click', () => this.closeQuick());
+          document.querySelectorAll('#maeShell [data-mae-quick]').forEach((b) => b.addEventListener('click', () => {
+            const t = b.dataset.maeQuick;
+            this.closeQuick();
+            if (t === 'reminder') { this.go('reminders'); this.openRemForm(); }
+            else if (t === 'note') { this.go('notes'); this.openNoteForm(); }
+            else if (t === 'project') { this.go('projects'); this.openProjForm(); }
+            else if (t === 'event') { this.go('calendar'); this.openEvForm(); }
+          }));
+          document.getElementById('maeBtnWelcomeSeed')?.addEventListener('click', () => { this.go('more'); document.getElementById('maeRestoreConfirm').classList.add('open'); });
+
+          // Reminders bindings
+          document.querySelectorAll('#maeRemTabs .mae-seg-btn').forEach((b) => b.addEventListener('click', () => {
+            this.remState.tab = b.dataset.remTab;
+            document.querySelectorAll('#maeRemTabs .mae-seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+            this.renderReminders();
+          }));
+          document.getElementById('maeRemSearch')?.addEventListener('input', (e) => { this.remState.query = e.target.value.trim().toLowerCase(); this.renderReminders(); });
+          document.getElementById('maeBtnOpenRemForm')?.addEventListener('click', () => this.openRemForm());
+          document.getElementById('maeBtnCancelRem')?.addEventListener('click', () => document.getElementById('maeRemForm').classList.remove('open'));
+          document.getElementById('maeRemForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('maeRemTitle').value.trim(), err = document.getElementById('maeRemFormError');
+            if (!title) { err.textContent = 'El título es obligatorio.'; err.classList.add('visible'); return; }
+            err.classList.remove('visible');
+            const editId = document.getElementById('maeRemId').value;
+            const ex = editId ? this.data.reminders.find((x) => x.id === editId) : null;
+            const id = ex ? ex.id : U.safeId('rem', U.uid('rem'));
+            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), title, notes: document.getElementById('maeRemNotes').value.trim(), origin: document.getElementById('maeRemOrigin').value, priority: document.getElementById('maeRemPriority').value, date: document.getElementById('maeRemDate').value || U.today(), time: document.getElementById('maeRemTime').value, isAuto: document.getElementById('maeRemType').value === 'Automático', autoEnabled: ex ? ex.autoEnabled : true, completed: ex ? ex.completed : false, googleTaskId: ex ? (ex.googleTaskId || '') : '' };
+            if (ex) this.data.reminders = this.data.reminders.map((x) => x.id === id ? item : x);
+            else this.data.reminders.unshift(item);
+            this.saveLocal();
+            document.getElementById('maeRemForm').classList.remove('open');
+            this.refreshAll();
+            await this.fsSaveReminder(item).catch(console.error);
+            showToast(ex ? 'Recordatorio actualizado' : 'Recordatorio guardado');
+          });
+          document.getElementById('maeRemList')?.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn || btn.tagName === 'INPUT') return;
+            const action = btn.dataset.action, id = btn.dataset.id, item = this.data.reminders.find((x) => x.id === id);
+            if (action === 'done' && item) { item.completed = !item.completed; this.saveLocal(); this.refreshAll(); await this.fsSaveReminder(item).catch(console.error); showToast(item.completed ? 'Completado' : 'Reactivado'); }
+            else if (action === 'edit' && item) { this.openRemForm(item); }
+            else if (action === 'askdel') { document.getElementById('mae-rdel-' + id)?.classList.add('open'); }
+            else if (action === 'canddel') { document.getElementById('mae-rdel-' + id)?.classList.remove('open'); }
+            else if (action === 'confdel') { this.data.reminders = this.data.reminders.filter((x) => x.id !== id); this.saveLocal(); this.refreshAll(); await this.fsDelReminder(id).catch(console.error); showToast('Eliminado'); }
+            else if (action === 'askgtask') { document.getElementById('mae-rgt-' + id)?.classList.add('open'); }
+            else if (action === 'candgtask') { document.getElementById('mae-rgt-' + id)?.classList.remove('open'); }
+            else if (action === 'confgtask' && item) {
+              document.getElementById('mae-rgt-' + id)?.classList.remove('open');
+              const tok = await this.ensureGoogleToken();
+              if (!tok) return;
+              this.setBusy('Enviando a Google Tasks...');
+              try {
+                const res = await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ title: '[' + item.origin + '] ' + item.title, notes: item.notes || 'Desde OpsNotes Mi Agenda', due: item.date ? (item.date + 'T00:00:00.000Z') : undefined, status: item.completed ? 'completed' : 'needsAction' }) });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const created = await res.json();
+                item.googleTaskId = created.id || 'synced';
+                this.saveLocal(); this.refreshAll(); await this.fsSaveReminder(item).catch(console.error);
+                showToast('✅ Enviado a Google Tasks');
+              } catch (err) { console.error(err); showToast('⚠️ Error enviando a Google Tasks'); } finally { this.setBusy(''); }
+            }
+          });
+          document.getElementById('maeRemList')?.addEventListener('change', async (e) => {
+            if (e.target.matches('[data-action="auto"]')) {
+              const item = this.data.reminders.find((x) => x.id === e.target.dataset.id);
+              if (item) { item.autoEnabled = e.target.checked; this.saveLocal(); this.renderHome(); this.renderMore(); await this.fsSaveReminder(item).catch(console.error); showToast(item.autoEnabled ? 'Alerta activada' : 'Alerta pausada'); }
+            }
+          });
+
+          // Notes bindings
+          document.getElementById('maeBtnNotesBack')?.addEventListener('click', () => { if (this.noteState.folder) { this.noteState.folder = null; this.renderNotes(); } else this.go('home'); });
+          document.getElementById('maeNoteSearch')?.addEventListener('input', (e) => { this.noteState.query = e.target.value.trim().toLowerCase(); this.renderNotes(); });
+          document.getElementById('maeBtnNoteFavOnly')?.addEventListener('click', (e) => { this.noteState.favOnly = !this.noteState.favOnly; e.currentTarget.classList.toggle('active-fav', this.noteState.favOnly); this.renderNotes(); });
+          document.querySelectorAll('#maeNoteFilterChips [data-impact]').forEach((b) => b.addEventListener('click', () => {
+            this.noteState.impact = b.dataset.impact;
+            document.querySelectorAll('#maeNoteFilterChips [data-impact]').forEach((x) => x.classList.toggle('active', x.dataset.impact === this.noteState.impact));
+            this.renderNotes();
+          }));
+          document.getElementById('maeBtnOpenNoteForm')?.addEventListener('click', () => this.openNoteForm());
+          document.getElementById('maeBtnCancelNote')?.addEventListener('click', () => document.getElementById('maeNoteForm').classList.remove('open'));
+          document.getElementById('maeNoteForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('maeNoteTitle').value.trim(), err = document.getElementById('maeNoteFormError');
+            if (!title) { err.textContent = 'El título es obligatorio.'; err.classList.add('visible'); return; }
+            err.classList.remove('visible');
+            const editId = document.getElementById('maeNoteId').value;
+            const ex = editId ? this.data.ideas.find((x) => x.id === editId) : null;
+            const id = ex ? ex.id : U.safeId('note', U.uid('note'));
+            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), title, folder: document.getElementById('maeNoteFolder').value, impact: document.getElementById('maeNoteImpact').value, tags: U.tags(document.getElementById('maeNoteTags').value), description: document.getElementById('maeNoteDesc').value.trim(), favorite: ex ? ex.favorite : false };
+            if (ex) this.data.ideas = this.data.ideas.map((x) => x.id === id ? item : x);
+            else this.data.ideas.unshift(item);
+            this.saveLocal(); document.getElementById('maeNoteForm').classList.remove('open'); this.refreshAll();
+            await this.fsSaveNote(item).catch(console.error);
+            showToast(ex ? 'Apunte actualizado' : 'Apunte guardado');
+          });
+          document.getElementById('maeNotesContainer')?.addEventListener('click', async (e) => {
+            const fBtn = e.target.closest('[data-folder]');
+            if (fBtn) { this.noteState.folder = fBtn.dataset.folder; this.renderNotes(); return; }
+            if (e.target.closest('#maeBtnBackFolders')) { this.noteState.folder = null; this.renderNotes(); return; }
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action, id = btn.dataset.id, item = this.data.ideas.find((x) => x.id === id);
+            if (action === 'fav' && item) { item.favorite = !item.favorite; this.saveLocal(); this.renderNotes(); await this.fsSaveNote(item).catch(console.error); }
+            else if (action === 'edit' && item) { this.openNoteForm(item); }
+            else if (action === 'askdel') { document.getElementById('mae-ndel-' + id)?.classList.add('open'); }
+            else if (action === 'canddel') { document.getElementById('mae-ndel-' + id)?.classList.remove('open'); }
+            else if (action === 'confdel') { this.data.ideas = this.data.ideas.filter((x) => x.id !== id); this.saveLocal(); this.refreshAll(); await this.fsDelNote(id).catch(console.error); showToast('Apunte eliminado'); }
+          });
+
+          // Projects bindings
+          document.querySelectorAll('#maeProjTabs .mae-seg-btn').forEach((b) => b.addEventListener('click', () => {
+            this.projState.tab = b.dataset.projTab;
+            document.querySelectorAll('#maeProjTabs .mae-seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+            this.renderProjects();
+          }));
+          document.getElementById('maeProjSearch')?.addEventListener('input', (e) => { this.projState.query = e.target.value.trim().toLowerCase(); this.renderProjects(); });
+          document.getElementById('maeProjProgress')?.addEventListener('input', (e) => { document.getElementById('maeProjProgressVal').textContent = e.target.value; });
+          document.getElementById('maeBtnOpenProjForm')?.addEventListener('click', () => this.openProjForm());
+          document.getElementById('maeBtnCancelProj')?.addEventListener('click', () => { document.getElementById('maeProjForm').classList.remove('open'); this.projState.formStages = []; });
+          document.getElementById('maeBtnLoadPmi')?.addEventListener('click', () => { this.projState.formStages = buildPmiStages(); this.updateFormStagesPreview(); showToast('5 etapas PMI precargadas'); });
+          document.getElementById('maeBtnLoadOp')?.addEventListener('click', () => { this.projState.formStages = buildOpStages(); this.updateFormStagesPreview(); showToast('5 etapas Operativas precargadas'); });
+          document.getElementById('maeProjForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('maeProjName').value.trim(), err = document.getElementById('maeProjFormError');
+            if (!name) { err.textContent = 'El nombre del proyecto es obligatorio.'; err.classList.add('visible'); return; }
+            err.classList.remove('visible');
+            const editId = document.getElementById('maeProjId').value;
+            const ex = editId ? this.data.projects.find((x) => x.id === editId) : null;
+            const id = ex ? ex.id : U.safeId('proj', U.uid('proj'));
+            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), name, objective: document.getElementById('maeProjObjective').value.trim(), owner: document.getElementById('maeProjOwner').value.trim(), level: document.getElementById('maeProjLevel').value, startDate: document.getElementById('maeProjStart').value, endDate: document.getElementById('maeProjEnd').value, status: document.getElementById('maeProjStatus').value, progress: Number(document.getElementById('maeProjProgress').value) || 0, kpi: document.getElementById('maeProjKpi').value.trim(), risks: document.getElementById('maeProjRisks').value.trim(), stages: this.projState.formStages.map((s) => ({ ...s })) };
+            if (ex) this.data.projects = this.data.projects.map((x) => x.id === id ? item : x);
+            else { this.data.projects.unshift(item); if (item.stages.length) this.projState.expandedProj[id] = true; }
+            this.saveLocal(); document.getElementById('maeProjForm').classList.remove('open'); this.projState.formStages = []; this.refreshAll();
+            await this.fsSaveProject(item).catch(console.error);
+            showToast(ex ? 'Proyecto actualizado' : 'Proyecto creado');
+          });
+          const projList = document.getElementById('maeProjList');
+          projList?.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action, pid = btn.dataset.id, sid = btn.dataset.stageId, itemId = btn.dataset.itemId;
+            const p = this.data.projects.find((x) => x.id === pid);
+            if (!p) return;
+            if (!sid) {
+              if (action === 'minus') { p.progress = Math.max(0, p.progress - 10); this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); }
+              else if (action === 'plus') { p.progress = Math.min(100, p.progress + 10); if (p.progress === 100) p.status = 'Completado'; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); }
+              else if (action === 'sync' && p.stages.length) {
+                const tot = p.stages.reduce((acc, st) => { const chk = st.checklist || []; const cp = chk.length ? (chk.filter((c) => c.done).length / chk.length) * 100 : st.progress; return acc + (st.status === 'Completada' ? 100 : Math.round((st.progress + cp) / 2)); }, 0);
+                p.progress = Math.round(tot / p.stages.length); if (p.progress === 100) p.status = 'Completado';
+                this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast('Avance sincronizado al ' + p.progress + '%');
+              } else if (action === 'toggle') { this.projState.expandedProj[pid] = !this.projState.expandedProj[pid]; this.renderProjects(); }
+              else if (action === 'tplPmi' || action === 'tplOp') { p.stages = action === 'tplPmi' ? buildPmiStages() : buildOpStages(); this.projState.expandedProj[pid] = true; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast(action === 'tplPmi' ? 'Plantilla PMI (5) cargada' : 'Plantilla Operativa (5) cargada'); }
+              else if (action === 'qadd') { const inp = document.getElementById('mae-qs-' + pid), nm = inp ? inp.value.trim() : ''; if (!nm) { showToast('Escribe el nombre de la etapa'); return; } const ns = { id: U.uid('st'), guideKey: '', name: nm, owner: p.owner || '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: [] }; p.stages = p.stages.concat([ns]); this.projState.expandedProj[pid] = true; this.projState.expandedStage[ns.id] = true; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast('Etapa agregada'); }
+              else if (action === 'edit') { this.openProjForm(p); }
+              else if (action === 'askdel') { document.getElementById('mae-pdel-' + pid)?.classList.add('open'); }
+              else if (action === 'canddel') { document.getElementById('mae-pdel-' + pid)?.classList.remove('open'); }
+              else if (action === 'confdel') { this.data.projects = this.data.projects.filter((x) => x.id !== pid); this.saveLocal(); this.refreshAll(); await this.fsDelProject(pid).catch(console.error); showToast('Proyecto eliminado'); }
+            } else {
+              if (action === 'toggleAcc') { this.projState.expandedStage[sid] = !this.projState.expandedStage[sid]; this.renderProjects(); }
+              else if (action === 'cycle') { const ord = ['Pendiente', 'En curso', 'Completada']; this.mutateStage(pid, sid, (st) => { const nx = ord[(ord.indexOf(st.status) + 1) % ord.length]; st.status = nx; if (nx === 'Completada') st.progress = 100; else if (nx === 'En curso' && st.progress === 0) st.progress = 50; else if (nx === 'Pendiente') st.progress = 0; }); this.refreshAll(); }
+              else if (action === 'toggleGuide') { this.projState.expandedGuide[sid] = !this.projState.expandedGuide[sid]; this.renderProjects(); }
+              else if (action === 'insertTemplate') { this.mutateStage(pid, sid, (st) => { const g = getStageGuide(st); const ta = document.getElementById('mae-st-notes-' + sid); const cur = (ta ? ta.value : st.notes || '').trim(); st.notes = cur ? (cur + '\n\n' + g.template) : g.template; }); this.refreshAll(); showToast('Plantilla insertada en notas'); }
+              else if (action === 'saveStage') { const nm = document.getElementById('mae-st-name-' + sid)?.value.trim(); if (!nm) { showToast('El nombre de la etapa es obligatorio'); return; } this.mutateStage(pid, sid, (st) => { st.name = nm; st.owner = document.getElementById('mae-st-owner-' + sid).value.trim(); st.dueDate = document.getElementById('mae-st-due-' + sid).value; st.status = document.getElementById('mae-st-status-' + sid).value; st.progress = Number(document.getElementById('mae-st-prog-' + sid).value) || 0; st.notes = document.getElementById('mae-st-notes-' + sid).value.trim(); }); this.refreshAll(); showToast('Etapa guardada'); }
+              else if (action === 'addPoint') { const inp = document.getElementById('mae-st-pt-in-' + sid), txt = inp ? inp.value.trim() : ''; if (!txt) { showToast('Escribe un avance o punto clave'); return; } this.mutateStage(pid, sid, (st) => { st.points.unshift({ id: U.uid('pt'), date: U.shortDate(U.today()), text: txt }); }); this.refreshAll(); showToast('Punto agregado'); }
+              else if (action === 'delPoint') { this.mutateStage(pid, sid, (st) => { st.points = st.points.filter((pt) => pt.id !== itemId); }); this.refreshAll(); }
+              else if (action === 'toggleChk') { this.mutateStage(pid, sid, (st) => { const it = st.checklist.find((c) => c.id === itemId); if (it) it.done = !it.done; if (st.checklist.length) { const dc = st.checklist.filter((c) => c.done).length; st.progress = Math.round((dc / st.checklist.length) * 100); st.status = st.progress === 100 ? 'Completada' : (st.progress > 0 ? 'En curso' : 'Pendiente'); } }); this.refreshAll(); }
+              else if (action === 'addChk') { const inp = document.getElementById('mae-st-ck-in-' + sid), txt = inp ? inp.value.trim() : ''; if (!txt) { showToast('Escribe el ítem de verificación'); return; } this.mutateStage(pid, sid, (st) => { st.checklist.push({ id: U.uid('ck'), text: txt, done: false }); st.progress = Math.round((st.checklist.filter((c) => c.done).length / st.checklist.length) * 100); if (st.status === 'Completada') st.status = 'En curso'; }); this.refreshAll(); showToast('Ítem agregado'); }
+              else if (action === 'delChk') { this.mutateStage(pid, sid, (st) => { st.checklist = st.checklist.filter((c) => c.id !== itemId); if (st.checklist.length) st.progress = Math.round((st.checklist.filter((c) => c.done).length / st.checklist.length) * 100); }); this.refreshAll(); }
+              else if (action === 'moveUp' || action === 'moveDown') { const arr = p.stages.slice(), idx = arr.findIndex((s) => s.id === sid), tgt = action === 'moveUp' ? idx - 1 : idx + 1; if (idx === -1 || tgt < 0 || tgt >= arr.length) return; [arr[idx], arr[tgt]] = [arr[tgt], arr[idx]]; p.stages = arr; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); }
+              else if (action === 'askdel') { document.getElementById('mae-sdel-' + sid)?.classList.add('open'); }
+              else if (action === 'canddel') { document.getElementById('mae-sdel-' + sid)?.classList.remove('open'); }
+              else if (action === 'confdel') { p.stages = p.stages.filter((s) => s.id !== sid); this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast('Etapa eliminada'); }
+            }
+          });
+          projList?.addEventListener('input', (e) => { if (e.target.matches('[data-stage-range]')) { const lbl = document.getElementById('mae-st-pval-' + e.target.dataset.stageId); if (lbl) lbl.textContent = e.target.value + '%'; } });
+          projList?.addEventListener('change', (e) => { if (e.target.matches('[data-stage-range]')) { const val = Number(e.target.value) || 0; this.mutateStage(e.target.dataset.id, e.target.dataset.stageId, (st) => { st.progress = val; st.status = val === 100 ? 'Completada' : (val > 0 ? 'En curso' : 'Pendiente'); }); this.refreshAll(); } });
+
+          // Calendar bindings
+          document.querySelectorAll('#maeCalViewTabs .mae-seg-btn').forEach((b) => b.addEventListener('click', () => { this.calState.view = b.dataset.calView; document.querySelectorAll('#maeCalViewTabs .mae-seg-btn').forEach((x) => x.classList.toggle('active', x === b)); this.renderCalendar(); }));
+          document.querySelectorAll('#maeCalFilterTabs .mae-seg-btn').forEach((b) => b.addEventListener('click', () => { this.calState.filter = b.dataset.calFilter; document.querySelectorAll('#maeCalFilterTabs .mae-seg-btn').forEach((x) => x.classList.toggle('active', x === b)); this.renderEventsList(); }));
+          document.getElementById('maeBtnCalPrev')?.addEventListener('click', () => { if (this.calState.view === 'week') this.calState.cursor = U.addDays(this.calState.cursor, -7); else { const p = this.calState.cursor.split('-').map(Number); this.calState.cursor = U.toDateStr(new Date(p[0], p[1] - 2, 1)); } this.renderCalendar(); });
+          document.getElementById('maeBtnCalNext')?.addEventListener('click', () => { if (this.calState.view === 'week') this.calState.cursor = U.addDays(this.calState.cursor, 7); else { const p = this.calState.cursor.split('-').map(Number); this.calState.cursor = U.toDateStr(new Date(p[0], p[1], 1)); } this.renderCalendar(); });
+          document.getElementById('maeBtnCalToday')?.addEventListener('click', () => { this.calState.selected = U.today(); this.calState.cursor = U.today(); this.renderCalendar(); });
+          document.getElementById('maeEvSearch')?.addEventListener('input', (e) => { this.calState.query = e.target.value.trim().toLowerCase(); this.renderEventsList(); });
+          document.getElementById('maeBtnOpenEvForm')?.addEventListener('click', () => this.openEvForm());
+          document.getElementById('maeBtnCancelEv')?.addEventListener('click', () => document.getElementById('maeEvForm').classList.remove('open'));
+          document.getElementById('maeCalGrid')?.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { this.calState.selected = b.dataset.pick; this.renderCalendar(); } });
+          document.getElementById('maeEvForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('maeEvTitle').value.trim(), date = document.getElementById('maeEvDate').value, err = document.getElementById('maeEvFormError');
+            if (!title || !date) { err.textContent = 'Nombre y fecha son obligatorios.'; err.classList.add('visible'); return; }
+            err.classList.remove('visible');
+            const editId = document.getElementById('maeEvId').value;
+            const ex = editId ? this.data.events.find((x) => x.id === editId) : null;
+            const id = ex ? ex.id : U.safeId('ev', U.uid('ev'));
+            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), title, date, time: document.getElementById('maeEvTime').value, endTime: document.getElementById('maeEvEndTime').value, type: document.getElementById('maeEvType').value, modality: document.getElementById('maeEvModality').value, place: document.getElementById('maeEvPlace').value.trim(), participants: document.getElementById('maeEvParticipants').value.trim(), notes: document.getElementById('maeEvNotes').value.trim(), googleEventId: ex ? (ex.googleEventId || '') : '' };
+            if (ex) this.data.events = this.data.events.map((x) => x.id === id ? item : x);
+            else this.data.events.unshift(item);
+            this.calState.selected = date; this.saveLocal(); document.getElementById('maeEvForm').classList.remove('open'); this.refreshAll();
+            await this.fsSaveEvent(item).catch(console.error);
+            showToast(ex ? 'Evento actualizado' : 'Evento guardado');
+          });
+          document.getElementById('maeEvList')?.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action, id = btn.dataset.id, item = this.data.events.find((x) => x.id === id);
+            if (action === 'edit' && item) { this.openEvForm(item); }
+            else if (action === 'askdel') { document.getElementById('mae-edel-' + id)?.classList.add('open'); }
+            else if (action === 'canddel') { document.getElementById('mae-edel-' + id)?.classList.remove('open'); }
+            else if (action === 'confdel') { this.data.events = this.data.events.filter((x) => x.id !== id); this.saveLocal(); this.refreshAll(); await this.fsDelEvent(id).catch(console.error); showToast('Evento eliminado'); }
+            else if (action === 'askgcal') { document.getElementById('mae-egc-' + id)?.classList.add('open'); }
+            else if (action === 'candgcal') { document.getElementById('mae-egc-' + id)?.classList.remove('open'); }
+            else if (action === 'confgcal' && item) {
+              document.getElementById('mae-egc-' + id)?.classList.remove('open');
+              const tok = await this.ensureGoogleToken();
+              if (!tok) return;
+              this.setBusy('Agendando en Google Calendar...');
+              try {
+                const startHm = item.time || '09:00', endHm = item.endTime || (String(Math.min(23, Number(startHm.split(':')[0] || 9) + 1)).padStart(2, '0') + ':' + (startHm.split(':')[1] || '00'));
+                const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ summary: '[' + item.type + '] ' + item.title, location: item.place || '', description: [item.modality ? 'Modalidad: ' + item.modality : '', item.participants ? 'Participantes: ' + item.participants : '', item.notes || ''].filter(Boolean).join('\n'), start: { dateTime: item.date + 'T' + startHm + ':00-05:00', timeZone: 'America/Bogota' }, end: { dateTime: item.date + 'T' + endHm + ':00-05:00', timeZone: 'America/Bogota' } }) });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const created = await res.json();
+                item.googleEventId = created.id || 'synced';
+                this.saveLocal(); this.refreshAll(); await this.fsSaveEvent(item).catch(console.error);
+                showToast('✅ Evento agendado en Google Calendar');
+              } catch (err) { console.error(err); showToast('⚠️ Error agendando en Google Calendar'); } finally { this.setBusy(''); }
+            }
+          });
+          document.getElementById('maeBtnImportGCal')?.addEventListener('click', async () => {
+            const tok = await this.ensureGoogleToken();
+            if (!tok) return;
+            this.setBusy('Consultando Google Calendar...');
+            try {
+              const parts = this.calState.cursor.split('-').map(Number);
+              const sIso = U.toDateStr(new Date(parts[0], parts[1] - 1, 1)), eIso = U.toDateStr(new Date(parts[0], parts[1], 0));
+              const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=40&timeMin=' + encodeURIComponent(sIso + 'T00:00:00-05:00') + '&timeMax=' + encodeURIComponent(eIso + 'T23:59:59-05:00'), { headers: { Authorization: 'Bearer ' + tok } });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const payload = await res.json();
+              const existing = new Set(this.data.events.map((e) => e.googleEventId).filter(Boolean));
+              let added = 0;
+              for (const ev of (payload.items || [])) {
+                if (existing.has(ev.id)) continue;
+                const dStr = ev.start?.dateTime ? ev.start.dateTime.slice(0, 10) : (ev.start?.date || '');
+                if (!dStr) continue;
+                const id = U.safeId('ev', 'gcal_' + ev.id);
+                const item = { id, docId: id, legacyId: Date.now() + added, title: U.clamp(ev.summary || '(Sin título)', 200), date: dStr, time: ev.start?.dateTime ? ev.start.dateTime.slice(11, 16) : '', endTime: ev.end?.dateTime ? ev.end.dateTime.slice(11, 16) : '', type: 'Reunión', modality: ev.location ? 'Presencial' : 'Virtual', place: U.clamp(ev.location || '', 200), participants: '', notes: U.clamp(ev.description || '', 2000), googleEventId: ev.id };
+                this.data.events.unshift(item);
+                await this.fsSaveEvent(item).catch(console.error);
+                added++;
+              }
+              this.saveLocal(); this.refreshAll();
+              showToast(added ? ('✅ ' + added + ' eventos importados') : 'Google Calendar al día');
+            } catch (err) { console.error(err); showToast('⚠️ Error consultando Google Calendar'); } finally { this.setBusy(''); }
+          });
+
+          // More & Backup bindings
+          document.getElementById('maeChkDarkMode')?.addEventListener('change', (e) => this.applyTheme(e.target.checked ? 'dark' : 'light', true));
+          document.getElementById('maeBtnEnableNotif')?.addEventListener('click', () => { window.enableBrowserNotifications?.(); setTimeout(() => this.renderMore(), 400); });
+          document.getElementById('maeBtnTestNotif')?.addEventListener('click', () => { window.testDailySummaryNotification?.('7'); setTimeout(() => this.renderMore(), 300); });
+          document.getElementById('maeBtnExportDownload')?.addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = url; a.download = 'mi_agenda_ejecutiva_' + U.today() + '.json';
+            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+            showToast('Respaldo descargado');
+          });
+          document.getElementById('maeBtnExportCopy')?.addEventListener('click', async () => {
+            const txt = JSON.stringify(this.data, null, 2);
+            document.getElementById('maeJsonImportArea').value = txt;
+            try { await navigator.clipboard.writeText(txt); showToast('JSON copiado'); } catch (e) { showToast('JSON cargado en vista previa'); }
+          });
+          document.getElementById('maeBtnAskDrive')?.addEventListener('click', () => document.getElementById('maeDriveConfirm').classList.add('open'));
+          document.getElementById('maeBtnCancelDrive')?.addEventListener('click', () => document.getElementById('maeDriveConfirm').classList.remove('open'));
+          document.getElementById('maeBtnConfirmDrive')?.addEventListener('click', async () => {
+            document.getElementById('maeDriveConfirm').classList.remove('open');
+            const tok = await this.ensureGoogleToken();
+            if (!tok) return;
+            this.setBusy('Subiendo respaldo a Google Drive...');
+            try {
+              const boundary = 'opsnotes_mae_' + Date.now();
+              const meta = { name: 'OpsNotes-MiAgenda-' + U.today() + '.json', mimeType: 'application/json' };
+              const body = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ exportedAt: new Date().toISOString(), ...this.data }, null, 2) + '\r\n--' + boundary + '--';
+              const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'multipart/related; boundary=' + boundary }, body });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const up = await res.json();
+              showToast('✅ Respaldo en Drive: ' + up.name);
+            } catch (err) { console.error(err); showToast('⚠️ Error subiendo a Google Drive'); } finally { this.setBusy(''); }
+          });
+          document.getElementById('maeJsonFileInput')?.addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0]; if (!f) return;
+            const r = new FileReader(); r.onload = () => { document.getElementById('maeJsonImportArea').value = String(r.result || ''); showToast('Archivo cargado. Pulsa "Importar JSON".'); }; r.readAsText(f);
+          });
+          document.getElementById('maeBtnAskImport')?.addEventListener('click', () => {
+            const txt = document.getElementById('maeJsonImportArea').value.trim(), err = document.getElementById('maeJsonError');
+            if (!txt) { err.textContent = 'Pega o selecciona un archivo JSON primero.'; err.classList.add('visible'); return; }
+            try { JSON.parse(txt); err.classList.remove('visible'); document.getElementById('maeImportConfirm').classList.add('open'); } catch (e) { err.textContent = 'El contenido no es un JSON válido.'; err.classList.add('visible'); }
+          });
+          document.getElementById('maeBtnCancelImport')?.addEventListener('click', () => document.getElementById('maeImportConfirm').classList.remove('open'));
+          document.getElementById('maeBtnConfirmImport')?.addEventListener('click', async () => {
+            const txt = document.getElementById('maeJsonImportArea').value.trim();
+            try {
+              const norm = normalizeDataset(JSON.parse(txt));
+              document.getElementById('maeImportConfirm').classList.remove('open');
+              this.setBusy('Importando respaldo...');
+              await this.replaceAllInFirestore(norm);
+              this.data = norm; this.saveLocal(); this.refreshAll();
+              showToast('Respaldo importado');
+            } catch (e) { const err = document.getElementById('maeJsonError'); err.textContent = 'Error al importar JSON.'; err.classList.add('visible'); } finally { this.setBusy(''); }
+          });
+          document.getElementById('maeBtnAskRestore')?.addEventListener('click', () => document.getElementById('maeRestoreConfirm').classList.add('open'));
+          document.getElementById('maeBtnCancelRestore')?.addEventListener('click', () => document.getElementById('maeRestoreConfirm').classList.remove('open'));
+          document.getElementById('maeBtnConfirmRestore')?.addEventListener('click', async () => {
+            document.getElementById('maeRestoreConfirm').classList.remove('open');
+            this.setBusy('Cargando datos de ejemplo...');
+            try {
+              const seeded = seedDataset();
+              await this.replaceAllInFirestore(seeded);
+              this.data = seeded; this.saveLocal(); this.refreshAll();
+              showToast('Datos de ejemplo restaurados');
+            } catch (e) { console.error(e); showToast('⚠️ Error restaurando ejemplos'); } finally { this.setBusy(''); }
+          });
+          this.refreshAll();
+        },
+      };
+      window.MAE = MAE;
+      MAE.bind();
+    })();
 
     window.setMode('recorrido');
 

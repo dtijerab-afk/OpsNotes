@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Private profile and workspace metadata for an authenticated OpsNotes user.",
+      "description": "Private profile and workspace metadata for the authorized OpsNotes user.",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -34,7 +34,7 @@
     },
     "AgendaTask": {
       "title": "AgendaTask",
-      "description": "Executive task in Mi Agenda with schedule, priority, project link, and Google Tasks sync metadata.",
+      "description": "Legacy executive task retained for backward compatibility.",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -61,13 +61,18 @@
     },
     "AgendaApunte": {
       "title": "AgendaApunte",
-      "description": "Folder-categorized executive note or idea inside Mis Apuntes.",
+      "description": "Executive note or idea inside Mis Apuntes with folder, impact, tags, and favorite status.",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "legacyId": { "type": "number" },
+        "title": { "type": "string", "maxLength": 200 },
         "folder": { "type": "string", "minLength": 1, "maxLength": 100 },
         "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "impact": { "type": "string", "enum": ["Alto", "Medio", "Bajo"], "maxLength": 16 },
+        "tags": { "type": "array" },
+        "favorite": { "type": "boolean" },
         "dateLabel": { "type": "string", "maxLength": 40 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -76,15 +81,25 @@
     },
     "AgendaProject": {
       "title": "AgendaProject",
-      "description": "Tracked project grouping tasks in Mi Agenda.",
+      "description": "Executive project with strategic metadata, KPI, risks, and interactive 5-stage PMI/Operativa tracker.",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "legacyId": { "type": "number" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
-        "desc": { "type": "string", "maxLength": 1000 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "desc": { "type": "string", "maxLength": 2000 },
+        "objective": { "type": "string", "maxLength": 2000 },
+        "owner": { "type": "string", "maxLength": 120 },
+        "level": { "type": "string", "enum": ["Crítico", "Alto", "Normal"], "maxLength": 16 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
         "targetDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Planeación", "En curso", "En pausa", "Completado"], "maxLength": 24 },
+        "kpi": { "type": "string", "maxLength": 300 },
+        "risks": { "type": "string", "maxLength": 1000 },
+        "progress": { "type": "number" },
         "priority": { "type": "string", "enum": ["high", "medium", "normal"], "maxLength": 16 },
+        "stages": { "type": "array" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -92,20 +107,49 @@
     },
     "AgendaReminder": {
       "title": "AgendaReminder",
-      "description": "Standalone scheduled reminder inside Mi Agenda.",
+      "description": "Executive reminder or automated recurring alert inside Mi Agenda.",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "legacyId": { "type": "number" },
         "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "origin": { "type": "string", "enum": ["Trabajo", "Reunión", "Correo", "Jefe", "Personal"], "maxLength": 24 },
+        "priority": { "type": "string", "enum": ["Alta", "Media", "Baja"], "maxLength": 16 },
         "date": { "type": "string", "maxLength": 20 },
         "time": { "type": "string", "maxLength": 16 },
         "repeat": { "type": "string", "enum": ["Único", "Diario", "Semanal"], "maxLength": 24 },
+        "isAuto": { "type": "boolean" },
+        "autoEnabled": { "type": "boolean" },
+        "completed": { "type": "boolean" },
         "enabled": { "type": "boolean" },
+        "googleTaskId": { "type": "string", "maxLength": 256 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "legacyId", "title", "date", "time", "repeat", "enabled", "createdAt", "updatedAt"]
+    },
+    "AgendaEvent": {
+      "title": "AgendaEvent",
+      "description": "Scheduled calendar event in Mi Agenda Ejecutiva with modality, location, participants, and optional Google Calendar link.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "legacyId": { "type": "number" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "date": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "time": { "type": "string", "maxLength": 16 },
+        "endTime": { "type": "string", "maxLength": 16 },
+        "type": { "type": "string", "enum": ["Reunión", "Trabajo", "Cita"], "maxLength": 24 },
+        "modality": { "type": "string", "enum": ["Presencial", "Virtual", "Híbrido"], "maxLength": 24 },
+        "place": { "type": "string", "maxLength": 200 },
+        "participants": { "type": "string", "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "googleEventId": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "legacyId", "title", "date", "type", "modality", "createdAt", "updatedAt"]
     },
     "AgendaSettings": {
       "title": "AgendaSettings",
@@ -128,7 +172,7 @@
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Private profile document for each authenticated user."
+      "description": "Private profile document for the authorized user."
     },
     "/users/{userId}/recorridos/{itemId}": {
       "schema": { "$ref": "#/entities/RecorridoNote" },
@@ -136,7 +180,7 @@
     },
     "/users/{userId}/tasks/{taskId}": {
       "schema": { "$ref": "#/entities/AgendaTask" },
-      "description": "Tasks and daily schedule items owned by userId."
+      "description": "Legacy tasks owned by userId."
     },
     "/users/{userId}/notes/{noteId}": {
       "schema": { "$ref": "#/entities/AgendaApunte" },
@@ -144,11 +188,15 @@
     },
     "/users/{userId}/projects/{projectId}": {
       "schema": { "$ref": "#/entities/AgendaProject" },
-      "description": "Projects tracked in Mi Agenda owned by userId."
+      "description": "Projects with 5 interactive stages owned by userId."
     },
     "/users/{userId}/reminders/{reminderId}": {
       "schema": { "$ref": "#/entities/AgendaReminder" },
-      "description": "Independent reminders owned by userId."
+      "description": "Executive reminders and automatic alerts owned by userId."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/AgendaEvent" },
+      "description": "Calendar events owned by userId."
     },
     "/users/{userId}/settings/{settingId}": {
       "schema": { "$ref": "#/entities/AgendaSettings" },

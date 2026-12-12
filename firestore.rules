@@ -41,6 +41,18 @@ service cloud.firestore {
       return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
     }
 
+    function isOptBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function isOptEnum(data, field, allowed) {
+      return !(field in data) || (data[field] is string && data[field] in allowed);
+    }
+
+    function isOptNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
     // =========================================================================
     // VALIDATION BLUEPRINTS (Anti-Update-Gap — synced with firebase-blueprint.json)
     // =========================================================================
@@ -131,6 +143,11 @@ service cloud.firestore {
         && data.text.size() <= 4000
         && data.dateLabel is string
         && data.dateLabel.size() <= 40
+        && isOptString(data, 'title', 200)
+        && isOptString(data, 'description', 4000)
+        && isOptEnum(data, 'impact', ['Alto', 'Medio', 'Bajo'])
+        && (!('tags' in data) || (data.tags is list && data.tags.size() <= 20))
+        && isOptBool(data, 'favorite')
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -143,12 +160,22 @@ service cloud.firestore {
         && data.legacyId is number
         && data.name is string
         && data.name.size() >= 1
-        && data.name.size() <= 150
+        && data.name.size() <= 180
         && data.priority is string
         && data.priority.size() <= 16
         && data.priority in ['high', 'medium', 'normal']
-        && isOptString(data, 'desc', 1000)
+        && isOptString(data, 'desc', 2000)
+        && isOptString(data, 'objective', 2000)
+        && isOptString(data, 'owner', 120)
+        && isOptEnum(data, 'level', ['Crítico', 'Alto', 'Normal'])
+        && isOptString(data, 'startDate', 20)
+        && isOptString(data, 'endDate', 20)
         && isOptString(data, 'targetDate', 20)
+        && isOptEnum(data, 'status', ['Planeación', 'En curso', 'En pausa', 'Completado'])
+        && isOptString(data, 'kpi', 300)
+        && isOptString(data, 'risks', 1000)
+        && isOptNumberRange(data, 'progress', 0, 100)
+        && (!('stages' in data) || (data.stages is list && data.stages.size() <= 20))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -170,6 +197,39 @@ service cloud.firestore {
         && data.repeat.size() <= 24
         && data.repeat in ['Único', 'Diario', 'Semanal']
         && data.enabled is bool
+        && isOptString(data, 'notes', 2000)
+        && isOptEnum(data, 'origin', ['Trabajo', 'Reunión', 'Correo', 'Jefe', 'Personal'])
+        && isOptEnum(data, 'priority', ['Alta', 'Media', 'Baja'])
+        && isOptBool(data, 'isAuto')
+        && isOptBool(data, 'autoEnabled')
+        && isOptBool(data, 'completed')
+        && isOptString(data, 'googleTaskId', 256)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvent(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.legacyId is number
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.date is string
+        && data.date.size() >= 1
+        && data.date.size() <= 20
+        && data.type is string
+        && data.type in ['Reunión', 'Trabajo', 'Cita']
+        && data.modality is string
+        && data.modality in ['Presencial', 'Virtual', 'Híbrido']
+        && isOptString(data, 'time', 16)
+        && isOptString(data, 'endTime', 16)
+        && isOptString(data, 'place', 200)
+        && isOptString(data, 'participants', 400)
+        && isOptString(data, 'notes', 2000)
+        && isOptString(data, 'googleEventId', 256)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -192,14 +252,14 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // CONNECTION CHECK DOCUMENT (Non-PII, read-only get for signed-in users)
+    // CONNECTION CHECK DOCUMENT (Non-PII, read-only get for authorized user)
     // =========================================================================
     match /test/connection {
       allow get: if isAuthorizedAccount();
     }
 
     // =========================================================================
-    // USER WORKSPACE & SUBCOLLECTIONS (Strict Owner Isolation)
+    // USER WORKSPACE & SUBCOLLECTIONS (Strict Exclusive Owner Isolation)
     // =========================================================================
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
@@ -240,7 +300,7 @@ service cloud.firestore {
         allow delete: if isOwner(userId) && isValidId(itemId) && existing().ownerId == request.auth.uid;
       }
 
-      // 2. TAREAS DE MI AGENDA
+      // 2. TAREAS (COMPATIBILIDAD HISTÓRICA)
       match /tasks/{taskId} {
         allow get: if isOwner(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
@@ -275,14 +335,17 @@ service cloud.firestore {
         allow delete: if isOwner(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
       }
 
-      // 3. MIS APUNTES
+      // 3. MIS APUNTES (CARPETAS, IMPACTO, ETIQUETAS, FAVORITOS)
       match /notes/{noteId} {
         allow get: if isOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(noteId)
           && incoming().keys().hasAll(['ownerId', 'legacyId', 'folder', 'text', 'dateLabel', 'createdAt', 'updatedAt'])
-          && incoming().keys().hasOnly(['ownerId', 'legacyId', 'folder', 'text', 'dateLabel', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly([
+            'ownerId', 'legacyId', 'title', 'folder', 'text', 'description',
+            'impact', 'tags', 'favorite', 'dateLabel', 'createdAt', 'updatedAt'
+          ])
           && isValidApunte(incoming(), userId)
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time;
@@ -293,18 +356,24 @@ service cloud.firestore {
           && incoming().legacyId == existing().legacyId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['folder', 'text', 'dateLabel', 'updatedAt']);
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'folder', 'text', 'description', 'impact', 'tags', 'favorite', 'dateLabel', 'updatedAt'
+          ]);
         allow delete: if isOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
       }
 
-      // 4. PROYECTOS
+      // 4. PROYECTOS CON 5 ETAPAS INTERACTIVAS
       match /projects/{projectId} {
         allow get: if isOwner(userId) && isValidId(projectId) && existing().ownerId == request.auth.uid;
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(projectId)
           && incoming().keys().hasAll(['ownerId', 'legacyId', 'name', 'priority', 'createdAt', 'updatedAt'])
-          && incoming().keys().hasOnly(['ownerId', 'legacyId', 'name', 'desc', 'targetDate', 'priority', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly([
+            'ownerId', 'legacyId', 'name', 'desc', 'objective', 'owner', 'level',
+            'startDate', 'endDate', 'targetDate', 'status', 'kpi', 'risks',
+            'progress', 'priority', 'stages', 'createdAt', 'updatedAt'
+          ])
           && isValidProject(incoming(), userId)
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time;
@@ -315,18 +384,25 @@ service cloud.firestore {
           && incoming().legacyId == existing().legacyId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'desc', 'targetDate', 'priority', 'updatedAt']);
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'desc', 'objective', 'owner', 'level', 'startDate', 'endDate',
+            'targetDate', 'status', 'kpi', 'risks', 'progress', 'priority', 'stages', 'updatedAt'
+          ]);
         allow delete: if isOwner(userId) && isValidId(projectId) && existing().ownerId == request.auth.uid;
       }
 
-      // 5. RECORDATORIOS
+      // 5. RECORDATORIOS (PUNTUALES, AUTOMÁTICOS Y COMPLETADOS)
       match /reminders/{reminderId} {
         allow get: if isOwner(userId) && isValidId(reminderId) && existing().ownerId == request.auth.uid;
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(reminderId)
           && incoming().keys().hasAll(['ownerId', 'legacyId', 'title', 'date', 'time', 'repeat', 'enabled', 'createdAt', 'updatedAt'])
-          && incoming().keys().hasOnly(['ownerId', 'legacyId', 'title', 'date', 'time', 'repeat', 'enabled', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly([
+            'ownerId', 'legacyId', 'title', 'notes', 'origin', 'priority',
+            'date', 'time', 'repeat', 'isAuto', 'autoEnabled', 'completed',
+            'enabled', 'googleTaskId', 'createdAt', 'updatedAt'
+          ])
           && isValidReminder(incoming(), userId)
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time;
@@ -337,14 +413,43 @@ service cloud.firestore {
           && incoming().legacyId == existing().legacyId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && (
-            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']) ||
-            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'date', 'time', 'repeat', 'enabled', 'updatedAt'])
-          );
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'notes', 'origin', 'priority', 'date', 'time', 'repeat',
+            'isAuto', 'autoEnabled', 'completed', 'enabled', 'googleTaskId', 'updatedAt'
+          ]);
         allow delete: if isOwner(userId) && isValidId(reminderId) && existing().ownerId == request.auth.uid;
       }
 
-      // 6. CONFIGURACIÓN DE AGENDA
+      // 6. EVENTOS DE CALENDARIO
+      match /events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(eventId)
+          && incoming().keys().hasAll(['ownerId', 'legacyId', 'title', 'date', 'type', 'modality', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly([
+            'ownerId', 'legacyId', 'title', 'date', 'time', 'endTime',
+            'type', 'modality', 'place', 'participants', 'notes', 'googleEventId',
+            'createdAt', 'updatedAt'
+          ])
+          && isValidEvent(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(eventId)
+          && isValidEvent(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().legacyId == existing().legacyId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'date', 'time', 'endTime', 'type', 'modality',
+            'place', 'participants', 'notes', 'googleEventId', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(eventId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 7. CONFIGURACIÓN DE AGENDA
       match /settings/{settingId} {
         allow get: if isOwner(userId) && isValidId(settingId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
