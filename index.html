@@ -3081,6 +3081,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       if (!workspaceAuth || authGateBusy) return;
       authGateBusy = true;
       gTasksIsSigningIn = true;
+      let gateMessage;
       updateAuthGateUI(currentUser);
       try {
         const result = await signInWithPopup(workspaceAuth, googleTasksProvider);
@@ -3088,7 +3089,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           await workspaceAuth.signOut();
           gTasksAccessToken = null;
           gTasksConnected = false;
-          updateAuthGateUI(null, 'Acceso restringido exclusivamente a la cuenta autorizada (' + ALLOWED_OWNER_EMAIL + ').');
+          gateMessage = 'Acceso restringido exclusivamente a la cuenta autorizada (' + ALLOWED_OWNER_EMAIL + ').';
           return;
         }
         const credential = GoogleAuthProvider.credentialFromResult(result);
@@ -3102,14 +3103,20 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         }
         showToast('✅ Sesión iniciada con Google');
       } catch (err) {
-        let msg = 'No se pudo iniciar sesión con Google. Intenta de nuevo.';
-        if (err && err.code === 'auth/popup-closed-by-user') msg = 'Ventana cerrada antes de completar el acceso.';
-        else if (err && err.code === 'auth/unauthorized-domain') msg = 'Dominio no autorizado en Firebase Auth.';
-        updateAuthGateUI(currentUser, msg);
+        const code = err && err.code;
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          gateMessage = 'Inicio de sesión cancelado. Puedes intentarlo de nuevo cuando quieras.';
+        } else if (code === 'auth/popup-blocked') {
+          gateMessage = 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes e intenta de nuevo.';
+        } else if (code === 'auth/unauthorized-domain') {
+          gateMessage = 'Dominio no autorizado en Firebase Auth.';
+        } else {
+          gateMessage = 'No se pudo iniciar sesión con Google. Intenta de nuevo.';
+        }
       } finally {
         gTasksIsSigningIn = false;
         authGateBusy = false;
-        updateAuthGateUI(currentUser);
+        updateAuthGateUI(currentUser, gateMessage);
       }
     };
 
@@ -4687,11 +4694,16 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         void loadDriveBackupList();
         showToast('✅ Conectado a Google Workspace (Tasks, Calendar y Drive)');
       } catch (err) {
-        gTasksConnected = false;
-        gTasksAccessToken = null;
-        if (err && err.code === 'auth/popup-closed-by-user') showToast('ℹ️ Inicio de sesión cancelado');
-        else if (err && err.code === 'auth/unauthorized-domain') showToast('⚠️ Agrega este dominio en Firebase Auth');
-        else showToast('⚠️ No se pudo conectar con Google Workspace');
+        const code = err && err.code;
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          showToast('ℹ️ Inicio de sesión cancelado');
+        } else {
+          gTasksConnected = false;
+          gTasksAccessToken = null;
+          if (code === 'auth/popup-blocked') showToast('⚠️ Permite ventanas emergentes para conectar con Google');
+          else if (code === 'auth/unauthorized-domain') showToast('⚠️ Agrega este dominio en Firebase Auth');
+          else showToast('⚠️ No se pudo conectar con Google Workspace');
+        }
       } finally {
         gTasksIsSigningIn = false;
         gTasksBusy = false;
@@ -5822,14 +5834,24 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         },
         async ensureGoogleToken() {
           if (gTasksAccessToken) return gTasksAccessToken;
-          if (!workspaceAuth || !googleProvider) { showToast('⚠️ Auth de Google no disponible'); return null; }
+          if (!workspaceAuth || !googleTasksProvider) { showToast('⚠️ Auth de Google no disponible'); return null; }
           try {
-            const res = await signInWithPopup(workspaceAuth, googleProvider);
+            const res = await signInWithPopup(workspaceAuth, googleTasksProvider);
             const cred = GoogleAuthProvider.credentialFromResult(res);
             if (!cred?.accessToken) throw new Error('Sin token');
             gTasksAccessToken = cred.accessToken;
             return gTasksAccessToken;
-          } catch (e) { showToast('⚠️ Autoriza tu cuenta de Google primero'); return null; }
+          } catch (err) {
+            const code = err && err.code;
+            if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+              showToast('ℹ️ Inicio de sesión cancelado');
+            } else if (code === 'auth/popup-blocked') {
+              showToast('⚠️ Permite las ventanas emergentes para conectar Google');
+            } else {
+              showToast('⚠️ Autoriza tu cuenta de Google primero');
+            }
+            return null;
+          }
         },
         bind() {
           this.loadLocal();
