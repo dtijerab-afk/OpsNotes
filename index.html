@@ -2327,7 +2327,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           <header class="mae-sub-header mae-hdr-more">
             <div class="mae-sub-left">
               <button type="button" class="mae-btn-back" data-mae-nav="home" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-              <h2 class="mae-sub-title">Más y Respaldo</h2>
+              <h2 class="mae-sub-title">Más y Ajustes</h2>
             </div>
           </header>
           <div class="mae-content">
@@ -2355,28 +2355,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
                 <button type="button" id="maeBtnTestNotif" class="mae-btn mae-btn-secondary mae-btn-xs">Probar 7:00 a. m.</button>
               </div>
               <div id="maeAutoHistoryBox" style="margin-top:8px;font-size:12px;color:var(--mae-text-secondary);"></div>
-            </div>
-            <div class="mae-card">
-              <h3 style="margin:0 0 6px;font-size:15.5px;color:var(--mae-text-primary);">Respaldo JSON y Nube</h3>
-              <p style="margin:0 0 12px;font-size:13px;color:var(--mae-text-secondary);">Tus datos se sincronizan en tiempo real con Firebase Firestore. Además puedes exportar, importar o respaldar en Google Drive.</p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                <button type="button" id="maeBtnExportDownload" class="mae-btn mae-btn-indigo mae-btn-sm">Exportar respaldo (.json)</button>
-                <button type="button" id="maeBtnExportCopy" class="mae-btn mae-btn-secondary mae-btn-sm">Copiar JSON</button>
-                <button type="button" id="maeBtnAskDrive" class="mae-btn mae-btn-emerald mae-btn-sm">💾 Respaldar en Drive</button>
-              </div>
-              <div id="maeDriveConfirm" class="mae-confirm-box info" style="margin-bottom:12px;">
-                <span class="mae-confirm-text">¿Guardar una copia JSON en tu Google Drive?</span>
-                <div class="mae-confirm-actions"><button type="button" id="maeBtnConfirmDrive" class="mae-btn mae-btn-emerald mae-btn-xs">Sí, subir</button><button type="button" id="maeBtnCancelDrive" class="mae-btn mae-btn-secondary mae-btn-xs">Cancelar</button></div>
-              </div>
-              <div class="mae-form-group"><label class="mae-form-label" for="maeJsonFileInput">Cargar archivo .json</label><input type="file" id="maeJsonFileInput" accept=".json,application/json" class="mae-form-control" style="padding:8px;" /></div>
-              <div class="mae-form-group"><label class="mae-form-label" for="maeJsonImportArea">Vista previa / Pegar respaldo JSON</label><textarea id="maeJsonImportArea" class="mae-form-control" placeholder='{"reminders":[], "ideas":[], "projects":[], "events":[]}'></textarea></div>
-              <div id="maeJsonError" class="mae-form-error"></div>
-              <button type="button" id="maeBtnAskImport" class="mae-btn mae-btn-navy mae-btn-sm mae-btn-block">Importar JSON</button>
-              <div id="maeImportConfirm" class="mae-confirm-box"><span class="mae-confirm-text">¿Sobrescribir los datos actuales?</span><div class="mae-confirm-actions"><button type="button" id="maeBtnConfirmImport" class="mae-btn mae-btn-danger mae-btn-xs">Sí, sobrescribir</button><button type="button" id="maeBtnCancelImport" class="mae-btn mae-btn-secondary mae-btn-xs">Cancelar</button></div></div>
-              <div style="border-top:1px solid var(--mae-border);padding-top:12px;margin-top:14px;">
-                <button type="button" id="maeBtnAskRestore" class="mae-btn mae-btn-ghost-danger mae-btn-sm" style="padding-left:0;">Restaurar datos de ejemplo</button>
-                <div id="maeRestoreConfirm" class="mae-confirm-box"><span class="mae-confirm-text">¿Restaurar todo a los ejemplos iniciales?</span><div class="mae-confirm-actions"><button type="button" id="maeBtnConfirmRestore" class="mae-btn mae-btn-danger mae-btn-xs">Sí, restaurar</button><button type="button" id="maeBtnCancelRestore" class="mae-btn mae-btn-secondary mae-btn-xs">Cancelar</button></div></div>
-              </div>
             </div>
           </div>
         </section>
