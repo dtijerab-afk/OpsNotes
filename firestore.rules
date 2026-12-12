@@ -280,7 +280,7 @@ service cloud.firestore {
 
       // 1. RECORRIDOS DE TIENDA & NOTAS HISTÓRICAS
       match /recorridos/{itemId} {
-        allow get: if isOwner(userId) && isValidId(itemId) && existing().ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(itemId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(itemId)
@@ -302,7 +302,7 @@ service cloud.firestore {
 
       // 2. TAREAS (COMPATIBILIDAD HISTÓRICA)
       match /tasks/{taskId} {
-        allow get: if isOwner(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(taskId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(taskId)
@@ -337,7 +337,7 @@ service cloud.firestore {
 
       // 3. MIS APUNTES (CARPETAS, IMPACTO, ETIQUETAS, FAVORITOS)
       match /notes/{noteId} {
-        allow get: if isOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(noteId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(noteId)
@@ -364,7 +364,7 @@ service cloud.firestore {
 
       // 4. PROYECTOS CON 5 ETAPAS INTERACTIVAS
       match /projects/{projectId} {
-        allow get: if isOwner(userId) && isValidId(projectId) && existing().ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(projectId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(projectId)
@@ -393,7 +393,7 @@ service cloud.firestore {
 
       // 5. RECORDATORIOS (PUNTUALES, AUTOMÁTICOS Y COMPLETADOS)
       match /reminders/{reminderId} {
-        allow get: if isOwner(userId) && isValidId(reminderId) && existing().ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(reminderId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(reminderId)
@@ -422,7 +422,7 @@ service cloud.firestore {
 
       // 6. EVENTOS DE CALENDARIO
       match /events/{eventId} {
-        allow get: if isOwner(userId) && isValidId(eventId) && existing().ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(eventId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(eventId)
@@ -451,7 +451,7 @@ service cloud.firestore {
 
       // 7. CONFIGURACIÓN DE AGENDA
       match /settings/{settingId} {
-        allow get: if isOwner(userId) && isValidId(settingId) && existing().ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(settingId) && (resource == null || existing().ownerId == request.auth.uid);
         allow create: if isOwner(userId)
           && isValidId(settingId)
           && settingId == 'agenda'
