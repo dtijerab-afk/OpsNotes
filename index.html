@@ -2020,7 +2020,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       </div>
     </div>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;">
-      <button type="button" onclick="openAccountModal()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.15);border:none;border-radius:8px;color:white;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;">👤 Cuenta y Nube</button>
       <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" style="display:none;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.35);border-radius:8px;color:white;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:inherit;">📲 Instalar App</button>
     </div>
   </div>
@@ -2593,23 +2592,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
     </div>
   </div>
 
-  <div class="modal-overlay" id="accountModalOverlay" style="z-index:1090;">
-    <div class="modal" style="max-width:380px;">
-      <div class="modal-header">
-        <h2>☁️ Cuenta y Nube</h2>
-        <button class="modal-close" onclick="closeAccountModal()">✕</button>
-      </div>
-      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
-        <p style="font-size:0.84rem;"><strong>👤 Cuenta:</strong> <span id="modalUserEmail">Verificando...</span></p>
-        <p style="font-size:0.82rem;color:var(--text-light);"><strong>🗄️ Base segura:</strong> <code>smart-momentum-389616</code> → <code>users/{uid}/...</code></p>
-        <button type="button" id="modalDriveBackupBtn" onclick="backupAgendaToDrive()" style="width:100%;padding:11px;border-radius:10px;border:none;background:linear-gradient(135deg,#0754C5,#0875FF);color:white;font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;">💾 Respaldar Agenda en Google Drive</button>
-        <div id="driveBackupListWrap" style="font-size:0.75rem;color:var(--text-light);"></div>
-        <button type="button" id="modalImportLegacyBtn" onclick="importLegacyData()" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;">📥 Importar registros históricos desde opsnotes-mega (solo lectura)</button>
-        <button type="button" onclick="signOutOpsNotes()" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(220,38,38,0.35);background:transparent;color:#ef4444;font-weight:700;font-size:0.8rem;cursor:pointer;font-family:inherit;">🚪 Cerrar sesión de Google</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script type="module">
@@ -3117,16 +3099,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       }
     }
 
-    window.openAccountModal = function () {
-      updateAuthGateUI(currentUser);
-      renderDriveBackupList();
-      if (gTasksConnected && gTasksAccessToken) void loadDriveBackupList();
-      document.getElementById('accountModalOverlay')?.classList.add('visible');
-    };
-    window.closeAccountModal = function () {
-      document.getElementById('accountModalOverlay')?.classList.remove('visible');
-    };
-
     window.signInOpsNotes = async function () {
       if (!workspaceAuth || authGateBusy) return;
       authGateBusy = true;
@@ -3171,7 +3143,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       gCalendarEvents = []; gDriveBackups = [];
       try { localStorage.removeItem('opsnotes_backup'); } catch (e) {}
       try { if (workspaceAuth) await workspaceAuth.signOut(); } catch (e) {}
-      window.closeAccountModal();
       renderNotes(); updateStats(); updateAuthGateUI(null);
       showToast('👋 Sesión cerrada correctamente');
     };
@@ -5366,10 +5337,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       ];
       workspaceUnsub = () => unsubs.forEach((u) => u());
     }
-
-    document.getElementById('accountModalOverlay')?.addEventListener('click', (e) => {
-      if (e.target === document.getElementById('accountModalOverlay')) window.closeAccountModal();
-    });
 
     /* ==================== MI AGENDA EJECUTIVA v2 CONTROLLER ==================== */
     (function initMaeModule() {
