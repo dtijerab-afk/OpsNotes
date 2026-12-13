@@ -32,14 +32,8 @@
     }
     h1, h2, h3 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
     .sidebar {
-      width: 230px;
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      padding: 20px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex-shrink: 0;
+      width: 230px; background: var(--panel); border-right: 1px solid var(--border);
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
     }
     .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
     .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
@@ -52,8 +46,7 @@
     .nav-btn:hover { background: var(--card); color: var(--text); }
     .nav-btn.active {
       background: linear-gradient(90deg, rgba(245, 158, 11, 0.25), rgba(245, 158, 11, 0.06));
-      border-color: rgba(245, 158, 11, 0.45);
-      color: var(--text);
+      border-color: rgba(245, 158, 11, 0.45); color: var(--text);
     }
     .back-link {
       margin-top: auto; padding: 10px 12px; border-radius: 10px;
@@ -86,10 +79,10 @@
     .tile.active, .tile:hover {
       background: var(--gold-soft); border-color: rgba(245, 158, 11, 0.55); color: var(--text);
     }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
     .grid { display: grid; grid-template-columns: 1.2fr 0.9fr 1fr; gap: 16px; align-items: start; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
-    }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
     .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .card-hdr h2 { font-size: 15px; font-weight: 800; }
     .pill {
@@ -144,13 +137,13 @@
       </svg>
       <span class="brand-name">Notiq</span>
     </div>
-    <button class="nav-btn active" onclick="setTab(this, 'Inicio')">🏠 Inicio</button>
-    <button class="nav-btn" onclick="setTab(this, 'Mi Día')">☀️ Mi Día</button>
-    <button class="nav-btn" onclick="setTab(this, 'Calendario')">📅 Calendario</button>
-    <button class="nav-btn" onclick="setTab(this, 'Proyectos')">🎯 Proyectos</button>
-    <button class="nav-btn" onclick="setTab(this, 'Recorrido Tienda')">🏪 Recorrido Tienda</button>
-    <button class="nav-btn" onclick="setTab(this, 'Revisión de Frescos')">🥩 Revisión de Frescos</button>
-    <button class="nav-btn" onclick="setTab(this, 'Apuntes')">📝 Apuntes</button>
+    <button class="nav-btn active" data-view="inicio" onclick="goView('inicio')">🏠 Inicio</button>
+    <button class="nav-btn" data-view="midia" onclick="goView('midia')">☀️ Mi Día</button>
+    <button class="nav-btn" data-view="agenda" onclick="goView('agenda')">📅 Calendario</button>
+    <button class="nav-btn" data-view="proyectos" onclick="goView('proyectos')">🎯 Proyectos</button>
+    <button class="nav-btn" data-view="tienda" onclick="goView('tienda')">🏪 Recorrido Tienda</button>
+    <button class="nav-btn" data-view="frescos" onclick="goView('frescos')">🥩 Revisión de Frescos</button>
+    <button class="nav-btn" data-view="apuntes" onclick="goView('apuntes')">📝 Apuntes</button>
     <a class="back-link" href="./">← Volver a Notiq Real</a>
   </aside>
 
@@ -169,65 +162,121 @@
     </section>
 
     <div class="strip">
-      <button class="tile active" onclick="setTile(this)">☀️ Mi Día</button>
-      <button class="tile" onclick="setTile(this)">📅 Agenda</button>
-      <button class="tile" onclick="setTile(this)">🎯 Proyectos</button>
-      <button class="tile" onclick="setTile(this)">🏪 Tienda</button>
-      <button class="tile" onclick="setTile(this)">🥩 Frescos</button>
-      <button class="tile" onclick="setTile(this)">📝 Apuntes</button>
+      <button class="tile active" data-view="midia" onclick="goView('midia')">☀️ Mi Día</button>
+      <button class="tile" data-view="agenda" onclick="goView('agenda')">📅 Agenda</button>
+      <button class="tile" data-view="proyectos" onclick="goView('proyectos')">🎯 Proyectos</button>
+      <button class="tile" data-view="tienda" onclick="goView('tienda')">🏪 Tienda</button>
+      <button class="tile" data-view="frescos" onclick="goView('frescos')">🥩 Frescos</button>
+      <button class="tile" data-view="apuntes" onclick="goView('apuntes')">📝 Apuntes</button>
     </div>
 
-    <section class="grid">
-      <div style="display:flex;flex-direction:column;gap:16px;">
-        <div class="card">
-          <div class="card-hdr">
-            <h2>🎯 Mi Enfoque Hoy</h2>
-            <span class="pill" id="prioCount">3 prioridades</span>
+    <div id="view-inicio" class="view-panel active">
+      <section class="grid">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-hdr">
+              <h2>🎯 Mi Enfoque Hoy</h2>
+              <span class="pill" id="prioCount">2 pendientes</span>
+            </div>
+            <div class="todo done" onclick="toggleTodo(this)"><div class="chk">✓</div><span>Revisión de indicadores regionales</span></div>
+            <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Recorrido Tienda — Calle 30</span></div>
+            <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Seguimiento Escuela de Administradores</span></div>
           </div>
-          <div class="todo done" onclick="toggleTodo(this)"><div class="chk">✓</div><span>Revisión de indicadores regionales</span></div>
-          <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Recorrido Tienda — Calle 30</span></div>
-          <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Seguimiento Escuela de Administradores</span></div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <h2>🚀 Proyectos en Curso (3)</h2>
+              <span style="font-size:11.5px;color:var(--muted);">Toca para avanzar +10%</span>
+            </div>
+            <div class="proj-row" onclick="bumpProj(this, '#10B981')">
+              <div class="proj-top"><span>Escuela de Administradores</span><span class="pct">45%</span></div>
+              <div class="bar-bg"><div class="bar-fill" style="width:45%;background:#10B981;"></div></div>
+            </div>
+            <div class="proj-row" onclick="bumpProj(this, '#3B82F6')">
+              <div class="proj-top"><span>Reducción de Merma — Fruver</span><span class="pct">70%</span></div>
+              <div class="bar-bg"><div class="bar-fill" style="width:70%;background:#3B82F6;"></div></div>
+            </div>
+            <div class="proj-row" onclick="bumpProj(this, '#F59E0B')">
+              <div class="proj-top"><span>Tablero Operaciones</span><span class="pct">30%</span></div>
+              <div class="bar-bg"><div class="bar-fill" style="width:30%;background:#F59E0B;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="motive">
+          <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1px;margin-bottom:8px;">MODO EJECUTIVO</div>
+          <h3>Enfoque<br>Ejecución<br>Resultados</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:10px;">Demo interactivo: haz clic en cualquier pestaña, prioridad o proyecto.</p>
         </div>
 
         <div class="card">
           <div class="card-hdr">
-            <h2>🚀 Proyectos en Curso (3)</h2>
-            <span style="font-size:11.5px;color:var(--muted);">Toca para avanzar +10%</span>
+            <h2>📅 Mi Agenda Hoy</h2>
+            <span class="pill">6 bloques</span>
           </div>
-          <div class="proj-row" onclick="bumpProj(this, '#10B981')">
-            <div class="proj-top"><span>Escuela de Administradores</span><span class="pct">45%</span></div>
-            <div class="bar-bg"><div class="bar-fill" style="width:45%;background:#10B981;"></div></div>
-          </div>
-          <div class="proj-row" onclick="bumpProj(this, '#3B82F6')">
-            <div class="proj-top"><span>Reducción de Merma — Fruver</span><span class="pct">70%</span></div>
-            <div class="bar-bg"><div class="bar-fill" style="width:70%;background:#3B82F6;"></div></div>
-          </div>
-          <div class="proj-row" onclick="bumpProj(this, '#F59E0B')">
-            <div class="proj-top"><span>Tablero Operaciones</span><span class="pct">30%</span></div>
-            <div class="bar-bg"><div class="bar-fill" style="width:30%;background:#F59E0B;"></div></div>
-          </div>
+          <div class="tl-item"><div class="tl-time">7:30 a. m.</div>Reunión Regional Operaciones</div>
+          <div class="tl-item"><div class="tl-time">9:00 a. m.</div>Recorrido Tienda — Calle 30</div>
+          <div class="tl-item"><div class="tl-time">11:00 a. m.</div>Seguimiento Escuela</div>
+          <div class="tl-item now"><div class="tl-time">12:30 p. m. · AHORA</div>Almuerzo ejecutivo</div>
+          <div class="tl-item"><div class="tl-time">2:00 p. m.</div>Revisión de Frescos (Fruver)</div>
+          <div class="tl-item"><div class="tl-time">4:00 p. m.</div>Cierre y compromisos</div>
         </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="motive">
-        <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1px;margin-bottom:8px;">MODO EJECUTIVO</div>
-        <h3>Enfoque<br>Ejecución<br>Resultados</h3>
-        <p style="font-size:12.5px;color:var(--muted);margin-top:10px;">Demo interactivo: marca prioridades o toca un proyecto para probar el avance.</p>
-      </div>
-
+    <div id="view-midia" class="view-panel">
       <div class="card">
-        <div class="card-hdr">
-          <h2>📅 Mi Agenda Hoy</h2>
-          <span class="pill">6 bloques</span>
-        </div>
+        <div class="card-hdr"><h2>☀️ Mi Día — Prioridades</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
+        <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Validar inventario de carnes y fruver antes de las 10:00 a. m.</span></div>
+        <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Enviar resumen ejecutivo semanal</span></div>
+        <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Confirmar reunión de cierre con administradores</span></div>
+      </div>
+    </div>
+
+    <div id="view-agenda" class="view-panel">
+      <div class="card">
+        <div class="card-hdr"><h2>📅 Calendario de Hoy</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
         <div class="tl-item"><div class="tl-time">7:30 a. m.</div>Reunión Regional Operaciones</div>
         <div class="tl-item"><div class="tl-time">9:00 a. m.</div>Recorrido Tienda — Calle 30</div>
-        <div class="tl-item"><div class="tl-time">11:00 a. m.</div>Seguimiento Escuela</div>
         <div class="tl-item now"><div class="tl-time">12:30 p. m. · AHORA</div>Almuerzo ejecutivo</div>
         <div class="tl-item"><div class="tl-time">2:00 p. m.</div>Revisión de Frescos (Fruver)</div>
-        <div class="tl-item"><div class="tl-time">4:00 p. m.</div>Cierre y compromisos</div>
       </div>
-    </section>
+    </div>
+
+    <div id="view-proyectos" class="view-panel">
+      <div class="card">
+        <div class="card-hdr"><h2>🎯 Proyectos (5 Etapas)</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
+        <div class="proj-row" onclick="bumpProj(this, '#10B981')">
+          <div class="proj-top"><span>Escuela de Administradores · Etapa 3/5: Ejecución</span><span class="pct">45%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:45%;background:#10B981;"></div></div>
+        </div>
+        <div class="proj-row" onclick="bumpProj(this, '#3B82F6')">
+          <div class="proj-top"><span>Reducción de Merma Fruver · Etapa 4/5: Seguimiento</span><span class="pct">70%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:70%;background:#3B82F6;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-tienda" class="view-panel">
+      <div class="card">
+        <div class="card-hdr"><h2>🏪 Recorrido Tienda</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
+        <p style="font-size:13.5px;color:var(--muted);">Vista previa de Recorrido Tienda: aquí registras hallazgos positivos, negativos y temas por tienda.</p>
+      </div>
+    </div>
+
+    <div id="view-frescos" class="view-panel">
+      <div class="card">
+        <div class="card-hdr"><h2>🥩 Revisión de Frescos</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
+        <p style="font-size:13.5px;color:var(--muted);">Vista previa de Revisión de Frescos: temperaturas, rotación y exhibición de carnes y fruver.</p>
+      </div>
+    </div>
+
+    <div id="view-apuntes" class="view-panel">
+      <div class="card">
+        <div class="card-hdr"><h2>📝 Apuntes Ejecutivos</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
+        <p style="font-size:13.5px;color:var(--muted);">Carpetas organizadas: Operaciones Retail, Finanzas, Liderazgo, Proyectos e Ideas.</p>
+      </div>
+    </div>
 
     <section class="quarter">
       <div>
@@ -244,19 +293,22 @@
   </main>
 
   <script>
-    function setTab(btn, name) {
-      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('activeViewLabel').textContent = 'Vista Demo: ' + name + ' · Dirección, enfoque y ejecución.';
-    }
-    function setTile(btn) {
-      document.querySelectorAll('.tile').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+    const LABELS = {
+      inicio: 'Inicio', midia: 'Mi Día', agenda: 'Calendario',
+      proyectos: 'Proyectos', tienda: 'Recorrido Tienda', frescos: 'Revisión de Frescos', apuntes: 'Apuntes'
+    };
+    function goView(key) {
+      document.querySelectorAll('.view-panel').forEach((v) => v.classList.remove('active'));
+      const target = document.getElementById('view-' + key);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === key));
+      document.querySelectorAll('.tile').forEach((t) => t.classList.toggle('active', t.dataset.view === key));
+      document.getElementById('activeViewLabel').textContent = 'Vista Demo: ' + (LABELS[key] || 'Inicio') + ' · Dirección, enfoque y ejecución.';
     }
     function toggleTodo(el) {
       el.classList.toggle('done');
       el.querySelector('.chk').textContent = el.classList.contains('done') ? '✓' : '';
-      const pending = document.querySelectorAll('.todo:not(.done)').length;
+      const pending = document.querySelectorAll('#view-inicio .todo:not(.done)').length;
       document.getElementById('prioCount').textContent = pending + ' pendiente(s)';
     }
     function bumpProj(el, color) {
