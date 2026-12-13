@@ -5567,7 +5567,8 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               '<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:700;color:var(--mae-text-primary);">' + U.esc(r.title) + '</div>' +
               (r.notes ? '<p style="margin:3px 0 0;font-size:13px;color:var(--mae-text-secondary);">' + U.esc(r.notes) + '</p>' : '') +
               '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;"><span class="mae-tag ' + pt + '">' + U.esc(r.priority) + '</span>' +
-              (r.date ? '<span class="mae-tag">📅 ' + U.shortDate(r.date) + (r.time ? ' · ' + U.esc(r.time) : '') + '</span>' : '') + '</div></div></article>';
+              (r.date ? '<span class="mae-tag">📅 ' + U.shortDate(r.date) + (r.time ? ' · ' + U.esc(r.time) : '') + '</span>' : '') + '</div></div>' +
+              '<button type="button" class="mae-btn ' + (r.googleTaskId ? 'mae-btn-emerald' : 'mae-btn-ghost') + ' mae-btn-xs" data-today-gtask="' + U.esc(r.id) + '" title="Enviar a Google Tasks">' + (r.googleTaskId ? '✓ Tasks' : '☑️ Tasks') + '</button></article>';
           }).join('') : '<div class="mae-empty-state"><strong>Todo al día</strong><p>No tienes recordatorios pendientes para hoy.</p></div>';
           eEl.innerHTML = evList.length ? evList.map((e) =>
             '<article class="mae-card"><div style="font-size:15px;font-weight:700;color:var(--mae-text-primary);">' + U.esc(e.title) + '</div>' +
@@ -5614,7 +5615,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               (r.googleTaskId ? '<span class="mae-tag mae-tag-emerald">✓ Google Tasks</span>' : '') + '</div></div>' +
               (r.isAuto ? '<label class="mae-ios-switch"><input type="checkbox" data-action="auto" data-id="' + U.esc(r.id) + '" ' + (r.autoEnabled ? 'checked' : '') + ' /><span class="mae-ios-slider"></span></label>' : '') +
               '</div><div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;flex-wrap:wrap;">' +
-              '<button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="askgtask" data-id="' + U.esc(r.id) + '">☑️ Google Tasks</button>' +
+              '<button type="button" class="mae-btn ' + (r.googleTaskId ? 'mae-btn-emerald' : 'mae-btn-ghost') + ' mae-btn-xs" data-action="confgtask" data-id="' + U.esc(r.id) + '" title="Enviar a Google Tasks">' + (r.googleTaskId ? '✓ Tasks' : '☑️ Tasks') + '</button>' +
               '<button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(r.id) + '">Editar</button>' +
               '<button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(r.id) + '">Eliminar</button></div>' +
               '<div class="mae-confirm-box info" id="mae-rgt-' + U.esc(r.id) + '"><span class="mae-confirm-text">¿Enviar este recordatorio a Google Tasks?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-primary mae-btn-xs" data-action="confgtask" data-id="' + U.esc(r.id) + '">Sí, enviar</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="candgtask" data-id="' + U.esc(r.id) + '">Cancelar</button></div></div>' +
@@ -6303,6 +6304,32 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           document.getElementById('maeBtnTodayGoCal')?.addEventListener('click', () => this.go('calendar'));
           document.getElementById('maeBtnConnectGoogle')?.addEventListener('click', async () => { const tk = await this.ensureGoogleToken(); if (tk) { gTasksConnected = true; await loadGoogleTaskLists(); void loadGoogleCalendarWeek(); this.renderMore(); showToast('✅ Google conectado (Drive, Tasks y Calendario)'); } });
           document.getElementById('maeTodayReminders')?.addEventListener('click', async (e) => {
+            const gtBtn = e.target.closest('[data-today-gtask]');
+            if (gtBtn) {
+              const item = this.data.reminders.find((r) => String(r.id) === String(gtBtn.dataset.todayGtask));
+              if (!item) return;
+              const token = await this.ensureGoogleToken();
+              if (!token) return;
+              try {
+                const payload = { title: item.title || 'Recordatorio', notes: (item.notes || '') + ' · Origen: ' + (item.origin || 'Trabajo') };
+                if (item.date) payload.due = item.date + 'T12:00:00.000Z';
+                const res = await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks', {
+                  method: 'POST',
+                  headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Tasks ' + res.status);
+                const data = await res.json();
+                item.googleTaskId = data.id || 'synced';
+                this.saveLocal(); this.refreshAll();
+                await this.fsSaveReminder(item).catch(() => {});
+                showToast('☑️ Enviado a Google Tasks');
+              } catch (err) {
+                console.error(err);
+                showToast('⚠️ No se pudo enviar a Google Tasks');
+              }
+              return;
+            }
             const btn = e.target.closest('[data-today-toggle]');
             if (!btn) return;
             const item = this.data.reminders.find((r) => String(r.id) === String(btn.dataset.todayToggle));
