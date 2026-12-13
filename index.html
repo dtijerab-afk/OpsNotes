@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpsNotes — Agenda Inteligente Ejecutiva</title>
-  <meta name="description" content="OpsNotes — Agenda Inteligente Ejecutiva y Recorridos en Tienda con sincronización Firebase, PWA instalable e integración Google Workspace (Tasks, Calendar y Drive)." />
-  <meta name="theme-color" content="#0875FF" />
+  <title>Notiq — Mi Agenda Ejecutiva</title>
+  <meta name="description" content="Notiq — Mi Agenda Ejecutiva con sincronización en tiempo real en la nube e integración con Google Drive, Tasks y Calendar." />
+  <meta name="theme-color" content="#0B0F19" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="OpsNotes" />
+  <meta name="apple-mobile-web-app-title" content="Notiq" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -41,21 +41,21 @@
       --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
     }
     body.dark-mode {
-      --primary: #0875FF;
-      --primary-light: #3894ff;
-      --primary-dark: #0754C5;
-      --success-bg: rgba(5,150,105,0.18);
-      --danger-bg: rgba(220,38,38,0.2);
+      --primary: #3B82F6;
+      --primary-light: #60A5FA;
+      --primary-dark: #2563EB;
+      --success-bg: rgba(16,185,129,0.18);
+      --danger-bg: rgba(239,68,68,0.2);
       --neutral-bg: rgba(148,163,184,0.15);
-      --warning-bg: rgba(217,119,6,0.2);
-      --bg: #0B1729;
-      --card: #1B2B3E;
-      --card-secondary: #24384F;
-      --text: #FFFFFF;
+      --warning-bg: rgba(245,158,11,0.2);
+      --bg: #0B0F19;
+      --card: #111827;
+      --card-secondary: #161F30;
+      --text: #F8FAFC;
       --text-light: #94A3B8;
-      --border: #30465C;
-      --shadow: 0 2px 6px rgba(0,0,0,0.35);
-      --shadow-lg: 0 10px 20px -3px rgba(0,0,0,0.45), 0 4px 8px -4px rgba(0,0,0,0.35);
+      --border: #1F2937;
+      --shadow: 0 2px 8px rgba(0,0,0,0.42);
+      --shadow-lg: 0 10px 24px -3px rgba(0,0,0,0.55), 0 4px 8px -4px rgba(0,0,0,0.4);
     }
     body.dark-mode .mode-btn.active {
       border-color: #0875FF;
@@ -71,7 +71,7 @@
     body.dark-mode .wa-link-area { background: rgba(37,211,102,0.15); }
     body.dark-mode .wa-link-area p, body.dark-mode .wa-link-area .wa-fallback { color: #6ee7a0; }
     body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px; }
-    .header { background: linear-gradient(135deg, #0754C5, #0875FF); color: white; padding: 16px 20px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-lg); }
+    .header { background: linear-gradient(135deg, #0B0F19 0%, #111827 65%, #161F30 100%); color: #F8FAFC; padding: 14px 20px; position: sticky; top: 0; z-index: 100; border-bottom: 1.5px solid rgba(59,130,246,0.35); box-shadow: var(--shadow-lg); }
     .header-top { display: flex; align-items: center; justify-content: space-between; }
     .header h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .header-subtitle { font-size: 0.75rem; opacity: 0.8; margin-top: 2px; }
@@ -1713,20 +1713,20 @@ body.dark-mode .agenda-action-option.selected {
 }
 .mae-shell[data-mae-theme="dark"],
 body.dark-mode .mae-shell {
-    --mae-bg-app: #090D16;
-    --mae-bg-card: #121A27;
-    --mae-bg-subtle: #1A2436;
-    --mae-bg-input: #1A2436;
-    --mae-bg-seg: #1A2436;
-    --mae-bg-nav: rgba(13, 20, 32, 0.96);
-    --mae-text-primary: #F1F5F9;
+    --mae-bg-app: #0B0F19;
+    --mae-bg-card: #111827;
+    --mae-bg-subtle: #161F30;
+    --mae-bg-input: #161F30;
+    --mae-bg-seg: #161F30;
+    --mae-bg-nav: rgba(11, 15, 25, 0.96);
+    --mae-text-primary: #F8FAFC;
     --mae-text-secondary: #94A3B8;
     --mae-text-muted: #64748B;
-    --mae-border: #223047;
-    --mae-border-subtle: #1E2B40;
+    --mae-border: #1F2937;
+    --mae-border-subtle: #1F2937;
     --mae-blue: #3B82F6;
-    --mae-cobalt: #38BDF8;
-    --mae-sky: #38BDF8;
+    --mae-cobalt: #3B82F6;
+    --mae-sky: #3B82F6;
     --mae-copper: #F59E0B;
     --mae-amber: #F59E0B;
     --mae-indigo: #818CF8;
@@ -1804,7 +1804,7 @@ body.dark-mode .mae-shell {
 .mae-module-card { background: var(--mae-bg-card); border-radius: var(--mae-radius-card); padding: 14px 13px; text-align: left; box-shadow: var(--mae-shadow-card); border: 1px solid var(--mae-border); border-top: 4px solid var(--mae-cobalt); display: flex; flex-direction: column; gap: 10px; transition: transform 0.14s ease, border-color 0.15s ease; }
 .mae-module-card:active { transform: scale(0.97); }
 .mae-shell[data-mae-theme="dark"] .mae-module-card,
-body.dark-mode .mae-shell .mae-module-card { background: #141E30; border: 1px solid rgba(148, 163, 184, 0.38); border-top-width: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+body.dark-mode .mae-shell .mae-module-card { background: #161F30; border: 1px solid rgba(148, 163, 184, 0.28); border-top-width: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
 .mae-shell[data-mae-theme="dark"] .mae-kpi-pill,
 body.dark-mode .mae-shell .mae-kpi-pill { border: 1px solid rgba(148, 163, 184, 0.24); border-top-width: 3px; }
 .mae-mc-amber { border-top-color: #D97706 !important; }
@@ -1894,7 +1894,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
 .mae-stage-seg.en-curso { background: #2563EB; }
 .mae-stage-seg.completada { background: #10B981; }
 .mae-progress-track { width: 100%; height: 9px; background: var(--mae-border); border-radius: 99px; overflow: hidden; }
-.mae-progress-fill { height: 100%; background: linear-gradient(90deg, #059669 0%, #0284C7 100%); border-radius: 99px; transition: width 0.2s; }
+.mae-progress-fill { height: 100%; background: linear-gradient(90deg, #3B82F6 0%, #10B981 100%); border-radius: 99px; transition: width 0.2s; }
 .mae-risk-box { background: var(--mae-risk-bg); border: 1px solid var(--mae-risk-border); color: var(--mae-risk-text); padding: 8px 10px; border-radius: 11px; font-size: 12.5px; margin-top: 8px; }
 .mae-stages-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--mae-border); }
 .mae-stages-panel.open { display: block; }
@@ -2052,10 +2052,17 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
   </style>
 </head>
 <body>
-  <div id="authGateScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#0754C5,#0875FF);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;">
+  <div id="authGateScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#0B0F19 0%,#111827 60%,#161F30 100%);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;">
     <div style="background:white;border-radius:20px;padding:32px 28px;max-width:360px;width:100%;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,0.28);">
-      <div style="font-size:2.4rem;margin-bottom:8px;">🛡️</div>
-      <h2 style="font-size:1.25rem;font-weight:700;color:#1e293b;margin-bottom:6px;">OpsNotes — Mi Agenda Ejecutiva</h2>
+      <div style="display:flex;justify-content:center;margin-bottom:12px;">
+        <svg width="54" height="54" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0B0F19"/>
+          <path d="M20 46V20L36 40V22" stroke="#F8FAFC" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 46L44 22" stroke="#3B82F6" stroke-width="6.5" stroke-linecap="round"/>
+          <circle cx="44" cy="13" r="4.2" fill="#3B82F6"/>
+        </svg>
+      </div>
+      <h2 style="font-size:1.25rem;font-weight:800;color:#0B0F19;margin-bottom:6px;">Notiq — Mi Agenda Ejecutiva</h2>
       <p style="font-size:0.84rem;color:#64748b;margin-bottom:22px;line-height:1.45;">Inicia sesión con tu cuenta de Google para acceder a tus notas, agenda y sincronización segura en tiempo real.</p>
       <button type="button" id="authGateSignInBtn" class="gsi-material-button" onclick="signInOpsNotes()" style="width:100%;height:44px;justify-content:center;">
         <div class="gsi-material-button-state"></div>
@@ -2079,14 +2086,16 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
   <div class="header">
     <div class="header-top">
       <div>
-        <h1>
-          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+        <h1 style="gap:10px;">
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-label="Notiq">
+            <rect width="64" height="64" rx="16" fill="#161F30" stroke="#1F2937" stroke-width="2"/>
+            <path d="M20 46V20L36 40V22" stroke="#F8FAFC" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 46L44 22" stroke="#3B82F6" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="44" cy="13" r="4.2" fill="#3B82F6"/>
           </svg>
-          OpsNotes
+          <span style="font-weight:800;letter-spacing:-0.02em;color:#F8FAFC;">Not<span style="position:relative;display:inline-block;">&#305;<span style="position:absolute;left:50%;top:0.12em;width:0.22em;height:0.22em;background:#3B82F6;border-radius:50%;transform:translateX(-50%);"></span></span>q</span>
         </h1>
-        <div class="header-subtitle">Notas de Operaciones — MI AGENDA EJECUTIVA</div>
+        <div class="header-subtitle" style="color:#94A3B8;opacity:1;">Mi Agenda Ejecutiva</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
         <button class="dark-toggle" id="darkModeBtn" onclick="toggleDarkMode()" title="Cambiar a modo oscuro">🌙</button>
@@ -6000,20 +6009,27 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             }
           };
 
-          // Corporate Header
-          docPdf.setFillColor(15, 23, 42);
-          docPdf.rect(0, 0, W, 86, 'F');
-          docPdf.setTextColor(255, 255, 255);
+          // Notiq Corporate Header
+          docPdf.setFillColor(11, 15, 25);
+          docPdf.rect(0, 0, W, 88, 'F');
+          docPdf.setFillColor(59, 130, 246);
+          docPdf.rect(0, 86, W, 3, 'F');
+          docPdf.setTextColor(248, 250, 252);
           docPdf.setFont('helvetica', 'bold');
           docPdf.setFontSize(17);
-          docPdf.text(docPdf.splitTextToSize(p.name || 'Proyecto', CW - 140), M, 34);
+          docPdf.text(docPdf.splitTextToSize(p.name || 'Proyecto', CW - 120), M, 34);
+          docPdf.setFontSize(15);
+          docPdf.setTextColor(248, 250, 252);
+          docPdf.text('Notiq', W - M, 32, { align: 'right' });
+          docPdf.setFillColor(59, 130, 246);
+          docPdf.circle(W - M - 10, 18, 2.5, 'F');
           docPdf.setFont('helvetica', 'normal');
           docPdf.setFontSize(9.5);
-          docPdf.setTextColor(203, 213, 225);
+          docPdf.setTextColor(148, 163, 184);
           const issuedAt = new Date().toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
           docPdf.text('Resumen Ejecutivo · Emitido: ' + issuedAt, M, 56);
           docPdf.text('Estado: ' + m.statusLabel + '   |   Etapa activa: ' + (m.activeStage ? ((m.activeStageIndex + 1) + '/5 ' + m.activeStage.name) : 'N/A'), M, 72);
-          y = 104;
+          y = 106;
 
           // Highlighted Objective
           const objLines = docPdf.splitTextToSize(parsedObj.cleanText || 'Sin objetivo definido', CW - 24);
@@ -6054,7 +6070,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           docPdf.setFillColor(226, 232, 240);
           docPdf.roundedRect(M, y, CW, 10, 4, 4, 'F');
           if (m.progress > 0) {
-            docPdf.setFillColor(16, 185, 129);
+            if (m.allDone) docPdf.setFillColor(16, 185, 129); else docPdf.setFillColor(59, 130, 246);
             docPdf.roundedRect(M, y, Math.max(8, (CW * m.progress) / 100), 10, 4, 4, 'F');
           }
           y += 26;
@@ -6116,7 +6132,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             docPdf.setFont('helvetica', 'normal');
             docPdf.setFontSize(8.5);
             docPdf.setTextColor(100, 116, 139);
-            docPdf.text('Mi Agenda Ejecutiva · Resumen de Proyecto', M, H - 22);
+            docPdf.text('Notiq · Mi Agenda Ejecutiva · Resumen de Proyecto', M, H - 22);
             docPdf.text('Página ' + i + ' de ' + totalPages, W - M, H - 22, { align: 'right' });
           }
 
@@ -6848,7 +6864,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       deferredPwaPrompt = null;
       const btn = document.getElementById('pwaInstallBtn');
       if (btn) btn.style.display = 'none';
-      showToast('📲 OpsNotes instalada en tu dispositivo');
+      showToast('📲 Notiq instalada en tu dispositivo');
     });
     const isIosSafari = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
     if (isIosSafari) {

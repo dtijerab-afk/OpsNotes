@@ -1,14 +1,21 @@
 {
-  "id": "./",
-  "name": "OpsNotes — Agenda Ejecutiva",
-  "short_name": "OpsNotes",
-  "description": "Notas de operaciones, recorridos de tienda y agenda ejecutiva de Megatiendas con sincronización segura.",
+  "name": "Notiq — Mi Agenda Ejecutiva",
+  "short_name": "Notiq",
+  "description": "Notiq — Mi Agenda Ejecutiva con sincronización en tiempo real en la nube e integración con Google Workspace.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#0875FF",
-  "background_color": "#0754C5",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
+  "lang": "es",
   "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "./pwa-192x192.png",
       "sizes": "192x192",
