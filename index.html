@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -2017,6 +2018,37 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
 .mae-att-link:hover { text-decoration: underline; }
 .mae-att-del { color: var(--mae-text-muted); font-size: 14px; line-height: 1; padding: 0 2px; cursor: pointer; }
 .mae-att-del:hover { color: var(--mae-danger); }
+.mae-obj-highlight { background: linear-gradient(135deg, rgba(16,185,129,0.10), rgba(37,99,235,0.08)); border: 1px solid rgba(16,185,129,0.32); border-left: 4px solid #10B981; border-radius: 14px; padding: 12px 14px; }
+.mae-obj-highlight-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--mae-emerald); margin-bottom: 4px; display: block; }
+.mae-team-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.mae-team-box { background: var(--mae-bg-subtle); border: 1px solid var(--mae-border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.mae-team-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--mae-text-muted); }
+.mae-team-val { font-size: 13px; font-weight: 700; color: var(--mae-text-primary); margin-top: 2px; word-break: break-word; }
+.mae-fstage-acc { background: var(--mae-bg-card); border: 1px solid var(--mae-border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+.mae-fstage-head { width: 100%; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font-weight: 800; font-size: 13.5px; color: var(--mae-text-primary); background: var(--mae-bg-subtle); }
+.mae-fstage-body { display: none; padding: 10px 12px; }
+.mae-fstage-acc.open .mae-fstage-body { display: block; }
+.mae-fstage-item { background: var(--mae-bg-subtle); border: 1px solid var(--mae-border); border-radius: 10px; padding: 9px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+.mae-fstage-meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.mae-stepper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+.mae-step-btn { background: var(--mae-bg-card); border: 1.5px solid var(--mae-border); border-radius: 12px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.15s ease; }
+.mae-step-num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: var(--mae-bg-subtle); color: var(--mae-text-secondary); border: 1px solid var(--mae-border); }
+.mae-step-lbl { font-size: 11px; font-weight: 700; color: var(--mae-text-secondary); line-height: 1.2; }
+.mae-step-btn.done { border-color: rgba(16,185,129,0.55); background: var(--mae-emerald-soft); }
+.mae-step-btn.done .mae-step-num { background: #10B981; color: #FFFFFF; border-color: #10B981; }
+.mae-step-btn.done .mae-step-lbl { color: var(--mae-emerald); }
+.mae-step-btn.active { border-color: var(--mae-cobalt); background: var(--mae-cobalt-soft); box-shadow: 0 0 0 2px rgba(56,189,248,0.22); }
+.mae-step-btn.active .mae-step-num { background: var(--mae-cobalt); color: #FFFFFF; border-color: var(--mae-cobalt); }
+.mae-step-btn.active .mae-step-lbl { color: var(--mae-text-primary); font-weight: 800; }
+.mae-step-btn.selected { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+.mae-exec-item { background: var(--mae-bg-subtle); border: 1px solid var(--mae-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
+.mae-exec-item.done { opacity: 0.78; }
+.mae-exec-top { display: flex; align-items: flex-start; gap: 10px; }
+.mae-exec-meta-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding-left: 34px; }
+@media (max-width: 640px) {
+  .mae-stepper { grid-template-columns: repeat(5, minmax(58px, 1fr)); overflow-x: auto; padding-bottom: 4px; }
+  .mae-fstage-meta, .mae-exec-meta-grid { grid-template-columns: 1fr; padding-left: 0; }
+}
   </style>
 </head>
 <body>
@@ -2294,34 +2326,56 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               <h3 id="maeProjFormHeading" class="mae-form-title">Nuevo Proyecto</h3>
               <input type="hidden" id="maeProjId" />
               <div id="maeProjFormError" class="mae-form-error"></div>
-              <div class="mae-form-group"><label class="mae-form-label" for="maeProjName">Nombre *</label><input type="text" id="maeProjName" class="mae-form-control" placeholder="Ej. MegaStock 2026" /></div>
-              <div class="mae-form-group"><label class="mae-form-label" for="maeProjObjective">Objetivo</label><textarea id="maeProjObjective" class="mae-form-control" placeholder="Resultado esperado..."></textarea></div>
+              <div class="mae-form-group"><label class="mae-form-label" for="maeProjName">Nombre del proyecto *</label><input type="text" id="maeProjName" class="mae-form-control" placeholder="Ej. MegaStock 2026" /></div>
+              <div class="mae-form-group mae-obj-highlight"><label class="mae-obj-highlight-label" for="maeProjObjective">🎯 Objetivo del proyecto *</label><textarea id="maeProjObjective" class="mae-form-control" placeholder="Describe claramente qué se busca lograr con este proyecto..."></textarea></div>
               <div class="mae-form-row-2">
                 <div class="mae-form-group"><label class="mae-form-label" for="maeProjOwner">Responsable</label><input type="text" id="maeProjOwner" class="mae-form-control" placeholder="Ej. Donaldo" /></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeProjSupportTeam">Equipo de apoyo</label><input type="text" id="maeProjSupportTeam" class="mae-form-control" placeholder="Ej. Compras, Logística" /></div>
+              </div>
+              <div class="mae-form-row-2">
                 <div class="mae-form-group"><label class="mae-form-label" for="maeProjLevel">Nivel estratégico</label><select id="maeProjLevel" class="mae-form-control"><option value="Crítico">Crítico</option><option value="Alto" selected>Alto</option><option value="Normal">Normal</option></select></div>
+                <div class="mae-form-group"><label class="mae-form-label" for="maeProjKpi">KPI de éxito</label><input type="text" id="maeProjKpi" class="mae-form-control" placeholder="Ej. Quiebre de stock &lt; 2%" /></div>
               </div>
               <div class="mae-form-row-2">
                 <div class="mae-form-group"><label class="mae-form-label" for="maeProjStart">Fecha inicio</label><input type="date" id="maeProjStart" class="mae-form-control" /></div>
                 <div class="mae-form-group"><label class="mae-form-label" for="maeProjEnd">Fecha fin</label><input type="date" id="maeProjEnd" class="mae-form-control" /></div>
               </div>
-              <div class="mae-form-row-2">
-                <div class="mae-form-group"><label class="mae-form-label" for="maeProjStatus">Estado</label><select id="maeProjStatus" class="mae-form-control"><option value="Planeación">Planeación</option><option value="En curso" selected>En curso</option><option value="En pausa">En pausa</option><option value="Completado">Completado</option></select></div>
-                <div class="mae-form-group"><label class="mae-form-label" for="maeProjProgress">Avance: <span id="maeProjProgressVal">0</span>%</label><input type="range" id="maeProjProgress" min="0" max="100" step="5" value="0" style="width:100%;margin-top:8px;" /></div>
-              </div>
-              <div class="mae-form-group"><label class="mae-form-label" for="maeProjKpi">KPI de éxito</label><input type="text" id="maeProjKpi" class="mae-form-control" placeholder="Ej. Quiebre de stock &lt; 2%" /></div>
               <div class="mae-form-group"><label class="mae-form-label" for="maeProjRisks">Riesgos / bloqueos</label><input type="text" id="maeProjRisks" class="mae-form-control" placeholder="Ej. Retraso en proveedor" /></div>
               <div style="background:var(--mae-bg-subtle);border:1px solid var(--mae-border);border-radius:14px;padding:12px;margin-top:10px;">
-                <strong style="font-size:13px;color:var(--mae-text-primary);display:block;margin-bottom:8px;">Precargar 5 etapas con checklist</strong>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                  <button type="button" id="maeBtnLoadPmi" class="mae-btn mae-btn-emerald mae-btn-xs">Cargar PMI (5 etapas)</button>
-                  <button type="button" id="maeBtnLoadOp" class="mae-btn mae-btn-secondary mae-btn-xs">Cargar Operativa (5 etapas)</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                  <strong style="font-size:13.5px;color:var(--mae-text-primary);">Etapas del Proyecto (5 etapas universales)</strong>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" id="maeBtnResetStages" class="mae-btn mae-btn-emerald mae-btn-xs">Restaurar 5 etapas</button>
+                    <button type="button" id="maeBtnBlankStages" class="mae-btn mae-btn-secondary mae-btn-xs">Empezar con etapas en blanco</button>
+                  </div>
                 </div>
-                <div id="maeFormStagesPreview" style="font-size:12px;color:var(--mae-text-secondary);"></div>
+                <div id="maeFormStagesEditor"></div>
               </div>
               <div class="mae-form-actions"><button type="submit" class="mae-btn mae-btn-emerald mae-btn-block">Guardar Proyecto</button><button type="button" id="maeBtnCancelProj" class="mae-btn mae-btn-secondary">Cancelar</button></div>
             </form>
             <div id="maeProjList"></div>
           </div>
+        </section>
+
+        <!-- VISTA EJECUCIÓN DE PROYECTO -->
+        <section id="mae-view-proj-exec" class="mae-view">
+          <header class="mae-sub-header mae-hdr-projects">
+            <div class="mae-sub-left" style="min-width:0;">
+              <button type="button" class="mae-btn-back" data-mae-nav="projects" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <div style="min-width:0;">
+                <h2 id="maeExecTitle" class="mae-sub-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Proyecto</h2>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;">
+                  <span id="maeExecStatusBadge" class="mae-tag mae-tag-blue">En curso</span>
+                  <span id="maeExecStageBadge" class="mae-tag mae-tag-emerald">Etapa 1/5</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" id="maeExecBtnEdit" class="mae-btn-header-add">Editar</button>
+              <button type="button" id="maeExecBtnPdf" class="mae-btn-header-add">📄 Descargar Resumen PDF</button>
+            </div>
+          </header>
+          <div id="maeProjExecBody" class="mae-content"></div>
         </section>
 
         <!-- VISTA 5: CALENDARIO -->
@@ -5124,12 +5178,15 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           state.proyectos = snap.docs.map((d) => {
             const v = d.data();
             const level = ['Crítico', 'Alto', 'Normal'].includes(v.level) ? v.level : (v.priority === 'high' ? 'Crítico' : (v.priority === 'normal' ? 'Normal' : 'Alto'));
+            const rawDesc = String(v.desc || '');
+            const supportTeam = rawDesc.startsWith('__TEAM__:') ? rawDesc.slice(9).trim() : '';
             return {
               id: d.id, docId: d.id, legacyId: Number(v.legacyId) || Date.now(),
               name: v.name || 'Proyecto',
-              desc: v.desc || '',
-              objective: v.objective !== undefined ? String(v.objective) : String(v.desc || ''),
+              desc: rawDesc,
+              objective: v.objective !== undefined ? String(v.objective) : (rawDesc.startsWith('__TEAM__:') ? '' : rawDesc),
               owner: String(v.owner || ''),
+              supportTeam,
               level,
               startDate: String(v.startDate || ''),
               endDate: String(v.endDate || v.targetDate || ''),
@@ -5252,28 +5309,32 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         if (n.includes('implementaci')) return STAGE_GUIDES.op_4;
         return STAGE_GUIDES.generic;
       }
-      function buildPmiStages() {
-        return [
-          { key: 'pmi_1', name: '1. Inicio (Diagnóstico)', checks: ['Definir objetivo SMART y alcance', 'Asignar responsable y equipo', 'Establecer KPI de éxito'] },
-          { key: 'pmi_2', name: '2. Planeación (Diseño)', checks: ['Detallar cronograma e hitos', 'Definir recursos y presupuesto', 'Mapear riesgos principales'] },
-          { key: 'pmi_3', name: '3. Ejecución (Piloto e Implementación)', checks: ['Ejecutar piloto controlado', 'Capacitar al equipo en campo', 'Desplegar implementación general'] },
-          { key: 'pmi_4', name: '4. Monitoreo y Control', checks: ['Medir avance vs. plan', 'Revisar KPIs y desviaciones', 'Aplicar ajustes correctivos'] },
-          { key: 'pmi_5', name: '5. Cierre', checks: ['Validar entregables finales', 'Documentar lecciones aprendidas', 'Estandarizar rutina de sostenibilidad'] },
-        ].map((d) => ({ id: U.uid('st'), guideKey: d.key, name: d.name, owner: '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: d.checks.map((c) => ({ id: U.uid('ck'), text: c, done: false })) }));
+      const UNIVERSAL_STAGE_DEFS = [
+        { key: 'pmi_1', name: 'Inicio', checks: ['Definir objetivo y problema a resolver', 'Definir alcance (qué entra y qué no)', 'Confirmar responsable principal y aprobación'] },
+        { key: 'pmi_2', name: 'Planificación', checks: ['Definir tareas y responsables', 'Establecer fechas clave y cronograma', 'Definir KPI de éxito y riesgos principales'] },
+        { key: 'pmi_3', name: 'Ejecución', checks: ['Ejecutar actividades planificadas', 'Coordinar avances con el equipo', 'Completar entregables clave'] },
+        { key: 'pmi_4', name: 'Seguimiento y Control', checks: ['Comparar avance real vs. planeado', 'Revisar KPI de éxito', 'Resolver bloqueos y aplicar acciones correctivas'] },
+        { key: 'pmi_5', name: 'Cierre', checks: ['Validar cumplimiento del objetivo y KPI', 'Entregar resultado final', 'Documentar lecciones aprendidas'] },
+      ];
+      function buildUniversalStages(blank) {
+        return UNIVERSAL_STAGE_DEFS.map((d) => ({
+          id: U.uid('st'), guideKey: d.key, name: d.name, owner: '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [],
+          checklist: blank ? [] : d.checks.map((c) => ({ id: U.uid('ck'), text: c, done: false, owner: '', supportTeam: '', dueDate: '' })),
+        }));
       }
-      function buildOpStages() {
-        return [
-          { key: 'op_1', name: '1. Diagnóstico', checks: ['Levantar línea base operativa', 'Identificar brechas y oportunidades', 'Validar alcance con involucrados'] },
-          { key: 'op_2', name: '2. Diseño', checks: ['Definir proceso y responsables', 'Preparar herramientas y formatos', 'Aprobar plan de trabajo'] },
-          { key: 'op_3', name: '3. Piloto', checks: ['Seleccionar unidad o tienda piloto', 'Ejecutar prueba controlada', 'Recoger aprendizajes y ajustar'] },
-          { key: 'op_4', name: '4. Implementación', checks: ['Capacitar al equipo operativo', 'Desplegar en todas las áreas', 'Verificar cumplimiento inicial'] },
-          { key: 'op_5', name: '5. Cierre y Seguimiento', checks: ['Medir impacto en indicadores', 'Documentar estándar operativo', 'Programar auditorías de rutina'] },
-        ].map((d) => ({ id: U.uid('st'), guideKey: d.key, name: d.name, owner: '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: d.checks.map((c) => ({ id: U.uid('ck'), text: c, done: false })) }));
-      }
+      function buildPmiStages() { return buildUniversalStages(false); }
+      function buildOpStages() { return buildUniversalStages(false); }
       function normStage(st, i) {
         if (typeof st === 'string') return { id: U.uid('st'), guideKey: '', name: st, owner: '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: [] };
         const status = ['Pendiente', 'En curso', 'Completada'].includes(st.status) ? st.status : (st.done ? 'Completada' : 'Pendiente');
-        const checklist = Array.isArray(st.checklist) ? st.checklist.map((c) => ({ id: c.id || U.uid('ck'), text: typeof c === 'string' ? c : (c.text || 'Ítem'), done: Boolean(c.done) })) : [];
+        const checklist = Array.isArray(st.checklist) ? st.checklist.map((c) => ({
+          id: c.id || U.uid('ck'),
+          text: typeof c === 'string' ? c : (c.text || 'Ítem'),
+          done: Boolean(c.done),
+          owner: String((c && c.owner) || ''),
+          supportTeam: String((c && c.supportTeam) || ''),
+          dueDate: String((c && c.dueDate) || ''),
+        })) : [];
         const rawP = Array.isArray(st.points) ? st.points : (Array.isArray(st.updates) ? st.updates : []);
         const points = rawP.map((pt) => ({ id: pt.id || U.uid('pt'), date: pt.date || U.shortDate(U.today()), text: typeof pt === 'string' ? pt : (pt.text || '') })).filter((pt) => pt.text);
         const defP = status === 'Completada' ? 100 : (status === 'En curso' ? 50 : 0);
@@ -5318,7 +5379,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         return {
           reminders: arr('reminders').map((r, i) => { const id = U.safeId('rem', r.docId || r.id || U.uid('rem')); return { id, docId: id, legacyId: Number(r.legacyId) || b + i + 1, title: U.clamp(r.title || 'Recordatorio', 200), date: U.clamp(r.date || U.today(), 20), time: U.clamp(r.time || '', 16), priority: ['Alta', 'Media', 'Baja'].includes(r.priority) ? r.priority : 'Media', origin: ['Trabajo', 'Reunión', 'Correo', 'Jefe', 'Personal'].includes(r.origin) ? r.origin : 'Trabajo', isAuto: Boolean(r.isAuto), autoEnabled: r.autoEnabled !== undefined ? Boolean(r.autoEnabled) : true, completed: Boolean(r.completed), notes: U.clamp(r.notes || '', 2000), googleTaskId: U.clamp(r.googleTaskId || '', 256) }; }),
           ideas: arr('ideas').map((n, i) => { const id = U.safeId('note', n.docId || n.id || U.uid('note')); return { id, docId: id, legacyId: Number(n.legacyId) || b + 100 + i + 1, title: U.clamp(n.title || 'Sin título', 200), folder: U.clamp(n.folder || 'Ideas y Mejora Continua', 100), impact: ['Alto', 'Medio', 'Bajo'].includes(n.impact) ? n.impact : 'Medio', tags: Array.isArray(n.tags) ? n.tags.map(String).slice(0, 20) : [], favorite: Boolean(n.favorite), description: U.clamp(n.description || n.text || '', 4000) }; }),
-          projects: arr('projects').map((p, i) => { const id = U.safeId('proj', p.docId || p.id || U.uid('proj')); const rs = Array.isArray(p.stages) ? p.stages : []; return { id, docId: id, legacyId: Number(p.legacyId) || b + 200 + i + 1, name: U.clamp(p.name || 'Proyecto', 180), objective: U.clamp(p.objective || p.desc || '', 2000), owner: U.clamp(p.owner || '', 120), level: ['Crítico', 'Alto', 'Normal'].includes(p.level) ? p.level : 'Alto', startDate: U.clamp(p.startDate || '', 20), endDate: U.clamp(p.endDate || p.targetDate || '', 20), status: ['Planeación', 'En curso', 'En pausa', 'Completado'].includes(p.status) ? p.status : 'En curso', kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Number.isFinite(Number(p.progress)) ? Math.max(0, Math.min(100, Number(p.progress))) : 0, stages: rs.slice(0, 20).map(normStage) }; }),
+          projects: arr('projects').map((p, i) => { const id = U.safeId('proj', p.docId || p.id || U.uid('proj')); const rs = Array.isArray(p.stages) ? p.stages : []; return { id, docId: id, legacyId: Number(p.legacyId) || b + 200 + i + 1, name: U.clamp(p.name || 'Proyecto', 180), objective: U.clamp((String(p.objective || '').startsWith('__TEAM__:') ? '' : (p.objective || (String(p.desc || '').startsWith('__TEAM__:') ? '' : p.desc) || '')), 2000), owner: U.clamp(p.owner || '', 120), supportTeam: U.clamp(p.supportTeam || (String(p.desc || '').startsWith('__TEAM__:') ? String(p.desc).slice(9) : ''), 200), level: ['Crítico', 'Alto', 'Normal'].includes(p.level) ? p.level : 'Alto', startDate: U.clamp(p.startDate || '', 20), endDate: U.clamp(p.endDate || p.targetDate || '', 20), status: ['Planeación', 'En curso', 'En pausa', 'Completado'].includes(p.status) ? p.status : 'En curso', kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Number.isFinite(Number(p.progress)) ? Math.max(0, Math.min(100, Number(p.progress))) : 0, stages: rs.slice(0, 20).map(normStage) }; }),
           events: arr('events').map((e, i) => { const id = U.safeId('ev', e.docId || e.id || U.uid('ev')); return { id, docId: id, legacyId: Number(e.legacyId) || b + 300 + i + 1, title: U.clamp(e.title || 'Evento', 200), date: U.clamp(e.date || U.today(), 20), time: U.clamp(e.time || '', 16), endTime: U.clamp(e.endTime || '', 16), type: ['Reunión', 'Trabajo', 'Cita'].includes(e.type) ? e.type : 'Reunión', modality: ['Presencial', 'Virtual', 'Híbrido'].includes(e.modality) ? e.modality : 'Presencial', place: U.clamp(e.place || '', 200), participants: U.clamp(e.participants || '', 400), notes: U.clamp(e.notes || '', 2000), googleEventId: U.clamp(e.googleEventId || '', 256) }; }),
         };
       }
@@ -5327,7 +5388,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         data: { reminders: [], ideas: [], projects: [], events: [] },
         remState: { tab: 'Activos', query: '' },
         noteState: { folder: null, query: '', favOnly: false, impact: '' },
-        projState: { tab: 'Activos', query: '', formStages: [], expandedProj: {}, expandedStage: {}, expandedGuide: {} },
+        projState: { tab: 'Activos', query: '', formStages: [], formOpenStage: 0, execProjId: null, execStageIdx: 0, expandedProj: {}, expandedStage: {}, expandedGuide: {} },
         calState: { view: 'month', filter: 'day', selected: U.today(), cursor: U.today(), query: '' },
         setBusy(msg) {
           const el = document.getElementById('maeBusyBar');
@@ -5387,9 +5448,20 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             const docId = U.safeId('proj', p.docId || p.id);
             const ref = doc(db, 'users', currentUserUid, 'projects', docId);
             const objective = U.clamp(p.objective || '', 2000);
+            const supportTeam = U.clamp(p.supportTeam || '', 200);
+            const desc = supportTeam ? ('__TEAM__:' + supportTeam) : objective;
             const endDate = U.clamp(p.endDate || '', 20);
-            const stages = (p.stages || []).slice(0, 20).map((s) => ({ id: U.clamp(s.id || U.uid('st'), 64), guideKey: U.clamp(s.guideKey || '', 32), name: U.clamp(s.name || 'Etapa', 160), owner: U.clamp(s.owner || '', 120), dueDate: U.clamp(s.dueDate || '', 20), status: s.status, progress: Math.max(0, Math.min(100, Number(s.progress) || 0)), notes: U.clamp(s.notes || '', 2500), points: (s.points || []).slice(0, 50).map((pt) => ({ id: U.clamp(pt.id || U.uid('pt'), 64), date: U.clamp(pt.date || U.shortDate(U.today()), 30), text: U.clamp(pt.text || '', 500) })), checklist: (s.checklist || []).slice(0, 50).map((ck) => ({ id: U.clamp(ck.id || U.uid('ck'), 64), text: U.clamp(ck.text || 'Ítem', 300), done: Boolean(ck.done) })) }));
-            const fields = { name: U.clamp(p.name || 'Proyecto', 180), desc: objective, objective, owner: U.clamp(p.owner || '', 120), level: p.level, priority: p.level === 'Crítico' ? 'high' : (p.level === 'Normal' ? 'normal' : 'medium'), startDate: U.clamp(p.startDate || '', 20), endDate, targetDate: endDate, status: p.status, kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Math.max(0, Math.min(100, Number(p.progress) || 0)), stages };
+            const stages = (p.stages || []).slice(0, 20).map((s) => ({
+              id: U.clamp(s.id || U.uid('st'), 64), guideKey: U.clamp(s.guideKey || '', 32), name: U.clamp(s.name || 'Etapa', 160),
+              owner: U.clamp(s.owner || '', 120), dueDate: U.clamp(s.dueDate || '', 20), status: s.status,
+              progress: Math.max(0, Math.min(100, Number(s.progress) || 0)), notes: U.clamp(s.notes || '', 2500),
+              points: (s.points || []).slice(0, 50).map((pt) => ({ id: U.clamp(pt.id || U.uid('pt'), 64), date: U.clamp(pt.date || U.shortDate(U.today()), 30), text: U.clamp(pt.text || '', 500) })),
+              checklist: (s.checklist || []).slice(0, 50).map((ck) => ({
+                id: U.clamp(ck.id || U.uid('ck'), 64), text: U.clamp(ck.text || 'Ítem', 300), done: Boolean(ck.done),
+                owner: U.clamp(ck.owner || '', 120), supportTeam: U.clamp(ck.supportTeam || '', 200), dueDate: U.clamp(ck.dueDate || '', 20)
+              }))
+            }));
+            const fields = { name: U.clamp(p.name || 'Proyecto', 180), desc, objective, owner: U.clamp(p.owner || '', 120), level: p.level, priority: p.level === 'Crítico' ? 'high' : (p.level === 'Normal' ? 'normal' : 'medium'), startDate: U.clamp(p.startDate || '', 20), endDate, targetDate: endDate, status: p.status === 'Finalizado' ? 'Completado' : p.status, kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Math.max(0, Math.min(100, Number(p.progress) || 0)), stages };
             const snap = await getDoc(ref);
             if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(p.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
             else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
@@ -5464,7 +5536,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           document.getElementById('maeBtnNavPlus')?.classList.remove('open');
         },
         refreshAll() {
-          this.renderHome(); this.renderToday(); this.renderReminders(); this.renderNotes(); this.renderProjects(); this.renderCalendar(); this.renderMore();
+          this.renderHome(); this.renderToday(); this.renderReminders(); this.renderNotes(); this.renderProjects(); this.renderProjectExec(); this.renderCalendar(); this.renderMore();
         },
         renderHome() {
           const today = U.today();
@@ -5706,91 +5778,398 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               '<div class="mae-confirm-box" id="mae-ndel-' + U.esc(n.id) + '"><span class="mae-confirm-text">¿Eliminar apunte?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(n.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(n.id) + '">No</button></div></div></article>';
           }).join('');
         },
-        updateFormStagesPreview() {
-          const box = document.getElementById('maeFormStagesPreview');
+        getDueBadge(dueDate, done) {
+          if (done || !dueDate) return null;
+          const diff = U.daysDiff(dueDate);
+          if (diff === null) return null;
+          if (diff < 0) return { label: 'Vencido (' + Math.abs(diff) + 'd)', cls: 'mae-tag-red', overdue: true };
+          if (diff === 0) return { label: 'Vence hoy', cls: 'mae-tag-amber', overdue: false };
+          if (diff <= 3) return { label: 'Próximo (' + diff + 'd)', cls: 'mae-tag-amber', overdue: false };
+          return null;
+        },
+        computeProjectMetrics(p) {
+          const stages = Array.isArray(p.stages) ? p.stages : [];
+          let totalItems = 0, doneItems = 0, overdueCount = 0;
+          let activeStageIndex = -1;
+          const stageInfo = stages.map((s, idx) => {
+            const chk = Array.isArray(s.checklist) ? s.checklist : [];
+            const sDone = chk.filter((c) => c.done).length;
+            const sTotal = chk.length;
+            totalItems += sTotal;
+            doneItems += sDone;
+            chk.forEach((c) => {
+              const b = this.getDueBadge(c.dueDate, c.done);
+              if (b && b.overdue) overdueCount++;
+            });
+            const isDone = sTotal > 0 ? (sDone === sTotal) : (s.status === 'Completada');
+            if (!isDone && activeStageIndex === -1) activeStageIndex = idx;
+            return { isDone, sDone, sTotal };
+          });
+          const allDone = stages.length > 0 && stageInfo.every((x) => x.isDone) && totalItems > 0;
+          if (activeStageIndex === -1) activeStageIndex = Math.max(0, stages.length - 1);
+          const progress = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : (allDone ? 100 : 0);
+          const statusLabel = allDone ? 'Finalizado' : (doneItems > 0 ? 'En curso' : 'En curso');
+          const activeStage = stages[activeStageIndex] || null;
+          return { totalItems, doneItems, pendingItems: Math.max(0, totalItems - doneItems), overdueCount, activeStageIndex, activeStage, allDone, progress, statusLabel, stageInfo };
+        },
+        recomputeProject(p) {
+          const m = this.computeProjectMetrics(p);
+          p.progress = m.progress;
+          p.status = m.allDone ? 'Completado' : 'En curso';
+          (p.stages || []).forEach((s, idx) => {
+            const info = m.stageInfo[idx];
+            if (!info) return;
+            s.progress = info.sTotal > 0 ? Math.round((info.sDone / info.sTotal) * 100) : (s.status === 'Completada' ? 100 : 0);
+            s.status = info.isDone ? 'Completada' : (idx === m.activeStageIndex ? 'En curso' : 'Pendiente');
+          });
+          return m;
+        },
+        renderFormStagesEditor() {
+          const box = document.getElementById('maeFormStagesEditor');
           if (!box) return;
-          const st = this.projState.formStages;
-          if (!st.length) { box.textContent = 'Sin etapas precargadas aún (podrás añadirlas después).'; return; }
-          box.innerHTML = '<strong>' + st.length + ' etapas listas:</strong> ' + st.map((s) => U.esc(s.name)).join(' · ');
+          const st = this.projState.formStages || [];
+          if (!st.length) { box.innerHTML = '<p style="margin:0;font-size:12px;color:var(--mae-text-muted);">Sin etapas.</p>'; return; }
+          box.innerHTML = st.map((s, idx) => {
+            const open = this.projState.formOpenStage === idx;
+            const chk = s.checklist || [];
+            return '<div class="mae-fstage-acc ' + (open ? 'open' : '') + '">' +
+              '<button type="button" class="mae-fstage-head" data-fstage-toggle="' + idx + '"><span>' + (idx + 1) + '. ' + U.esc(s.name) + ' (' + chk.length + ' ítems)</span><span>' + (open ? '▲' : '▼') + '</span></button>' +
+              '<div class="mae-fstage-body">' +
+              chk.map((c, cIdx) =>
+                '<div class="mae-fstage-item">' +
+                  '<div style="display:flex;gap:6px;align-items:center;">' +
+                    '<input type="text" class="mae-form-control" data-fstage-idx="' + idx + '" data-fitem-idx="' + cIdx + '" data-fitem-field="text" value="' + U.esc(c.text) + '" placeholder="Descripción del ítem..." />' +
+                    '<button type="button" class="mae-btn-x" data-fstage-del="' + idx + '" data-fitem-del="' + cIdx + '" title="Eliminar ítem">×</button>' +
+                  '</div>' +
+                  '<div class="mae-fstage-meta">' +
+                    '<input type="text" class="mae-form-control" data-fstage-idx="' + idx + '" data-fitem-idx="' + cIdx + '" data-fitem-field="owner" value="' + U.esc(c.owner || '') + '" placeholder="Responsable" />' +
+                    '<input type="text" class="mae-form-control" data-fstage-idx="' + idx + '" data-fitem-idx="' + cIdx + '" data-fitem-field="supportTeam" value="' + U.esc(c.supportTeam || '') + '" placeholder="Equipo de apoyo" />' +
+                    '<input type="date" class="mae-form-control" data-fstage-idx="' + idx + '" data-fitem-idx="' + cIdx + '" data-fitem-field="dueDate" value="' + U.esc(c.dueDate || '') + '" title="Fecha límite" />' +
+                  '</div>' +
+                '</div>'
+              ).join('') +
+              '<button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-fstage-add="' + idx + '">+ Agregar ítem a ' + U.esc(s.name) + '</button>' +
+              '</div></div>';
+          }).join('');
         },
         openProjForm(p) {
           document.getElementById('maeProjFormError').classList.remove('visible');
           document.getElementById('maeProjId').value = p ? p.id : '';
           document.getElementById('maeProjName').value = p ? p.name : '';
           document.getElementById('maeProjObjective').value = p ? this.parseAttachments(p.objective).cleanText : '';
-          document.getElementById('maeProjOwner').value = p ? p.owner : '';
+          document.getElementById('maeProjOwner').value = p ? (p.owner || '') : '';
+          document.getElementById('maeProjSupportTeam').value = p ? (p.supportTeam || '') : '';
           document.getElementById('maeProjLevel').value = p ? p.level : 'Alto';
           document.getElementById('maeProjStart').value = p ? p.startDate : U.today();
           document.getElementById('maeProjEnd').value = p ? p.endDate : '';
-          document.getElementById('maeProjStatus').value = p ? p.status : 'En curso';
-          const prog = p ? p.progress : 0;
-          document.getElementById('maeProjProgress').value = prog;
-          document.getElementById('maeProjProgressVal').textContent = prog;
-          document.getElementById('maeProjKpi').value = p ? p.kpi : '';
-          document.getElementById('maeProjRisks').value = p ? p.risks : '';
-          this.projState.formStages = p ? p.stages.map((s) => ({ ...s })) : [];
-          this.updateFormStagesPreview();
+          document.getElementById('maeProjKpi').value = p ? (p.kpi || '') : '';
+          document.getElementById('maeProjRisks').value = p ? (p.risks || '') : '';
+          this.projState.formStages = (p && Array.isArray(p.stages) && p.stages.length)
+            ? p.stages.map((s) => ({ ...s, checklist: (s.checklist || []).map((c) => ({ ...c })) }))
+            : buildUniversalStages(false);
+          this.projState.formOpenStage = 0;
+          this.renderFormStagesEditor();
           document.getElementById('maeProjFormHeading').textContent = p ? 'Editar Proyecto' : 'Nuevo Proyecto';
           document.getElementById('maeProjForm').classList.add('open');
           document.getElementById('maeProjName').focus();
         },
-        mutateStage(pid, sid, fn) {
+        openProjectExec(pid) {
           const p = this.data.projects.find((x) => x.id === pid);
           if (!p) return;
-          const stages = p.stages.map((s) => ({ ...s, points: (s.points || []).map((pt) => ({ ...pt })), checklist: (s.checklist || []).map((ck) => ({ ...ck })) }));
-          const st = stages.find((s) => s.id === sid);
-          if (!st) return;
-          fn(st, stages);
-          p.stages = stages;
-          this.saveLocal();
-          this.fsSaveProject(p).catch(console.error);
+          if (!Array.isArray(p.stages) || !p.stages.length) {
+            p.stages = buildUniversalStages(false);
+            this.recomputeProject(p);
+            this.saveLocal();
+            void this.fsSaveProject(p).catch(() => {});
+          }
+          const m = this.computeProjectMetrics(p);
+          this.projState.execProjId = pid;
+          this.projState.execStageIdx = m.activeStageIndex;
+          this.go('proj-exec');
+          this.renderProjectExec();
+        },
+        renderProjectExec() {
+          const body = document.getElementById('maeProjExecBody');
+          if (!body || !this.projState.execProjId) return;
+          const p = this.data.projects.find((x) => x.id === this.projState.execProjId);
+          if (!p) return;
+          const m = this.computeProjectMetrics(p);
+          const stages = p.stages || [];
+          const selIdx = Math.max(0, Math.min(stages.length - 1, this.projState.execStageIdx));
+          const selStage = stages[selIdx];
+          const parsedObj = this.parseAttachments(p.objective);
+
+          const titleEl = document.getElementById('maeExecTitle');
+          const stBadge = document.getElementById('maeExecStatusBadge');
+          const sgBadge = document.getElementById('maeExecStageBadge');
+          if (titleEl) titleEl.textContent = p.name;
+          if (stBadge) { stBadge.textContent = m.statusLabel; stBadge.className = 'mae-tag ' + (m.allDone ? 'mae-tag-emerald' : 'mae-tag-blue'); }
+          if (sgBadge) sgBadge.textContent = m.activeStage ? ('Etapa ' + (m.activeStageIndex + 1) + '/' + stages.length + ': ' + m.activeStage.name) : 'Sin etapas';
+
+          const stepperHtml = '<div class="mae-stepper">' + stages.map((s, idx) => {
+            const info = m.stageInfo[idx] || { isDone: false };
+            const cls = info.isDone ? 'done' : (idx === m.activeStageIndex ? 'active' : 'pending');
+            return '<button type="button" class="mae-step-btn ' + cls + (idx === selIdx ? ' selected' : '') + '" data-exec-step="' + idx + '">' +
+              '<span class="mae-step-num">' + (info.isDone ? '✓' : (idx + 1)) + '</span>' +
+              '<span class="mae-step-lbl">' + U.esc(s.name) + '</span></button>';
+          }).join('') + '</div>';
+
+          const chk = selStage ? (selStage.checklist || []) : [];
+          const itemsHtml = chk.length ? chk.map((c) => {
+            const badge = this.getDueBadge(c.dueDate, c.done);
+            return '<div class="mae-exec-item ' + (c.done ? 'done' : '') + '">' +
+              '<div class="mae-exec-top">' +
+                '<button type="button" class="mae-check-circle ' + (c.done ? 'checked' : '') + '" data-exec-toggle="' + U.esc(c.id) + '">' + (c.done ? '✓' : '') + '</button>' +
+                '<input type="text" class="mae-form-control" style="flex:1;font-weight:700;" data-exec-item="' + U.esc(c.id) + '" data-exec-field="text" value="' + U.esc(c.text) + '" />' +
+                (badge ? '<span class="mae-tag ' + badge.cls + '" style="flex-shrink:0;">' + U.esc(badge.label) + '</span>' : '') +
+                '<button type="button" class="mae-btn-x" data-exec-del="' + U.esc(c.id) + '" title="Eliminar">×</button>' +
+              '</div>' +
+              '<div class="mae-exec-meta-grid">' +
+                '<input type="text" class="mae-form-control" data-exec-item="' + U.esc(c.id) + '" data-exec-field="owner" value="' + U.esc(c.owner || '') + '" placeholder="Responsable" />' +
+                '<input type="text" class="mae-form-control" data-exec-item="' + U.esc(c.id) + '" data-exec-field="supportTeam" value="' + U.esc(c.supportTeam || '') + '" placeholder="Equipo de apoyo" />' +
+                '<input type="date" class="mae-form-control" data-exec-item="' + U.esc(c.id) + '" data-exec-field="dueDate" value="' + U.esc(c.dueDate || '') + '" />' +
+              '</div></div>';
+          }).join('') : '<div class="mae-empty-state" style="padding:16px;"><strong>Etapa sin ítems</strong><p>Agrega el primer punto abajo.</p></div>';
+
+          body.innerHTML =
+            '<div class="mae-obj-highlight" style="margin-bottom:12px;">' +
+              '<span class="mae-obj-highlight-label">🎯 Objetivo del Proyecto</span>' +
+              '<div style="font-size:14px;color:var(--mae-text-primary);white-space:pre-line;font-weight:600;">' + U.esc(parsedObj.cleanText || 'Sin objetivo definido') + '</div>' +
+              this.renderAttachmentChips('project', p.id, parsedObj.attachments) +
+            '</div>' +
+            '<div class="mae-card" style="margin-bottom:14px;">' +
+              '<div class="mae-team-row" style="margin-top:0;">' +
+                '<div class="mae-team-box"><div class="mae-team-lbl">Responsable</div><div class="mae-team-val">👤 ' + U.esc(p.owner || 'Sin asignar') + '</div></div>' +
+                '<div class="mae-team-box"><div class="mae-team-lbl">Equipo de apoyo</div><div class="mae-team-val">🤝 ' + U.esc(p.supportTeam || 'Sin asignar') + '</div></div>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">' +
+                (p.kpi ? '<span class="mae-tag mae-tag-violet">KPI: ' + U.esc(p.kpi) + '</span>' : '') +
+                (p.startDate ? '<span class="mae-tag">Inicio: ' + U.shortDate(p.startDate) + '</span>' : '') +
+                (p.endDate ? '<span class="mae-tag">Fin: ' + U.shortDate(p.endDate) + '</span>' : '') +
+                (m.overdueCount > 0 ? '<span class="mae-tag mae-tag-red">⚠️ ' + m.overdueCount + ' vencido(s)</span>' : '') +
+              '</div>' +
+              (p.risks ? '<div class="mae-risk-box">⚠️ <strong>Riesgos / bloqueos:</strong> ' + U.esc(p.risks) + '</div>' : '') +
+              '<div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:5px;"><span>Avance global (' + m.doneItems + '/' + m.totalItems + ' ítems)</span><span style="color:var(--mae-emerald);">' + m.progress + '%</span></div><div class="mae-progress-track"><div class="mae-progress-fill" style="width:' + m.progress + '%;"></div></div></div>' +
+            '</div>' +
+            stepperHtml +
+            (selStage ? (
+              '<div class="mae-card">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">' +
+                  '<div><h3 style="margin:0;font-size:16px;font-weight:800;color:var(--mae-text-primary);">Etapa ' + (selIdx + 1) + ': ' + U.esc(selStage.name) + '</h3>' +
+                  '<div style="font-size:12px;color:var(--mae-text-secondary);margin-top:2px;">' + (m.stageInfo[selIdx]?.sDone || 0) + ' de ' + (m.stageInfo[selIdx]?.sTotal || 0) + ' completados</div></div>' +
+                  '<span class="mae-tag ' + (m.stageInfo[selIdx]?.isDone ? 'mae-tag-emerald' : (selIdx === m.activeStageIndex ? 'mae-tag-blue' : '')) + '">' + (m.stageInfo[selIdx]?.isDone ? 'Completada' : (selIdx === m.activeStageIndex ? 'En curso (Actual)' : 'Pendiente')) + '</span>' +
+                '</div>' +
+                itemsHtml +
+                '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--mae-border);">' +
+                  '<div style="font-size:12.5px;font-weight:800;color:var(--mae-text-primary);margin-bottom:8px;">+ Agregar nuevo punto a esta etapa</div>' +
+                  '<input type="text" id="maeExecNewText" class="mae-form-control" placeholder="Descripción del punto..." style="margin-bottom:6px;" />' +
+                  '<div class="mae-fstage-meta" style="margin-bottom:8px;">' +
+                    '<input type="text" id="maeExecNewOwner" class="mae-form-control" placeholder="Responsable" />' +
+                    '<input type="text" id="maeExecNewTeam" class="mae-form-control" placeholder="Equipo de apoyo" />' +
+                    '<input type="date" id="maeExecNewDue" class="mae-form-control" />' +
+                  '</div>' +
+                  '<button type="button" id="maeExecBtnAddItem" class="mae-btn mae-btn-emerald mae-btn-xs">+ Agregar punto</button>' +
+                '</div>' +
+              '</div>'
+            ) : '');
+        },
+        downloadProjectPdf(pid) {
+          const p = this.data.projects.find((x) => x.id === pid);
+          if (!p) return;
+          if (!window.jspdf || !window.jspdf.jsPDF) {
+            showToast('⚠️ La librería PDF aún está cargando, intenta en un segundo');
+            return;
+          }
+          const { jsPDF } = window.jspdf;
+          const docPdf = new jsPDF({ unit: 'pt', format: 'a4' });
+          const W = docPdf.internal.pageSize.getWidth();
+          const H = docPdf.internal.pageSize.getHeight();
+          const M = 40;
+          const CW = W - M * 2;
+          const m = this.computeProjectMetrics(p);
+          const parsedObj = this.parseAttachments(p.objective);
+          let y = 0;
+
+          const ensureSpace = (need) => {
+            if (y + need > H - 50) {
+              docPdf.addPage();
+              y = 44;
+            }
+          };
+
+          // Corporate Header
+          docPdf.setFillColor(15, 23, 42);
+          docPdf.rect(0, 0, W, 86, 'F');
+          docPdf.setTextColor(255, 255, 255);
+          docPdf.setFont('helvetica', 'bold');
+          docPdf.setFontSize(17);
+          docPdf.text(docPdf.splitTextToSize(p.name || 'Proyecto', CW - 140), M, 34);
+          docPdf.setFont('helvetica', 'normal');
+          docPdf.setFontSize(9.5);
+          docPdf.setTextColor(203, 213, 225);
+          const issuedAt = new Date().toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+          docPdf.text('Resumen Ejecutivo · Emitido: ' + issuedAt, M, 56);
+          docPdf.text('Estado: ' + m.statusLabel + '   |   Etapa activa: ' + (m.activeStage ? ((m.activeStageIndex + 1) + '/5 ' + m.activeStage.name) : 'N/A'), M, 72);
+          y = 104;
+
+          // Highlighted Objective
+          const objLines = docPdf.splitTextToSize(parsedObj.cleanText || 'Sin objetivo definido', CW - 24);
+          const objH = Math.max(46, objLines.length * 13 + 28);
+          docPdf.setFillColor(236, 253, 245);
+          docPdf.setDrawColor(16, 185, 129);
+          docPdf.roundedRect(M, y, CW, objH, 6, 6, 'FD');
+          docPdf.setFont('helvetica', 'bold');
+          docPdf.setFontSize(9);
+          docPdf.setTextColor(5, 150, 105);
+          docPdf.text('OBJETIVO DEL PROYECTO', M + 12, y + 16);
+          docPdf.setFont('helvetica', 'normal');
+          docPdf.setFontSize(10);
+          docPdf.setTextColor(30, 41, 59);
+          docPdf.text(objLines, M + 12, y + 32);
+          y += objH + 14;
+
+          // General Info & Metrics
+          ensureSpace(95);
+          docPdf.setFillColor(248, 250, 252);
+          docPdf.setDrawColor(226, 232, 240);
+          docPdf.roundedRect(M, y, CW, 76, 6, 6, 'FD');
+          docPdf.setFont('helvetica', 'bold');
+          docPdf.setFontSize(9.5);
+          docPdf.setTextColor(15, 23, 42);
+          docPdf.text('Responsable: ' + (p.owner || 'Sin asignar'), M + 12, y + 18);
+          docPdf.text('Equipo de apoyo: ' + (p.supportTeam || 'Sin asignar'), M + CW / 2, y + 18);
+          docPdf.setFont('helvetica', 'normal');
+          docPdf.text('Inicio: ' + (p.startDate || '-') + '   |   Fin: ' + (p.endDate || '-'), M + 12, y + 35);
+          docPdf.text('KPI: ' + (p.kpi || 'Sin definir'), M + CW / 2, y + 35);
+          const riskLines = docPdf.splitTextToSize('Riesgos / bloqueos: ' + (p.risks || 'Ninguno reportado'), CW - 24);
+          docPdf.text(riskLines[0] || '', M + 12, y + 52);
+          docPdf.setFont('helvetica', 'bold');
+          docPdf.text('Avance: ' + m.progress + '%  (' + m.doneItems + '/' + m.totalItems + ' completados · ' + m.overdueCount + ' vencidos)', M + 12, y + 68);
+          y += 88;
+
+          // Visual Progress Bar
+          docPdf.setFillColor(226, 232, 240);
+          docPdf.roundedRect(M, y, CW, 10, 4, 4, 'F');
+          if (m.progress > 0) {
+            docPdf.setFillColor(16, 185, 129);
+            docPdf.roundedRect(M, y, Math.max(8, (CW * m.progress) / 100), 10, 4, 4, 'F');
+          }
+          y += 26;
+
+          // 5 Stages Breakdown
+          (p.stages || []).forEach((s, idx) => {
+            ensureSpace(54);
+            const info = m.stageInfo[idx] || { isDone: false, sDone: 0, sTotal: 0 };
+            const sStatus = info.isDone ? 'Completada' : (idx === m.activeStageIndex ? 'En curso' : 'Pendiente');
+            docPdf.setFillColor(241, 245, 249);
+            docPdf.rect(M, y, CW, 22, 'F');
+            docPdf.setFont('helvetica', 'bold');
+            docPdf.setFontSize(10.5);
+            docPdf.setTextColor(15, 23, 42);
+            docPdf.text('Etapa ' + (idx + 1) + ': ' + s.name, M + 8, y + 15);
+            docPdf.setFontSize(9);
+            docPdf.setTextColor(info.isDone ? 5 : 37, info.isDone ? 150 : 99, info.isDone ? 105 : 235);
+            docPdf.text(sStatus + ' (' + info.sDone + '/' + info.sTotal + ')', W - M - 8, y + 15, { align: 'right' });
+            y += 30;
+
+            const chk = s.checklist || [];
+            if (!chk.length) {
+              docPdf.setFont('helvetica', 'italic');
+              docPdf.setFontSize(9);
+              docPdf.setTextColor(100, 116, 139);
+              docPdf.text('Sin ítems registrados en esta etapa.', M + 10, y);
+              y += 18;
+            } else {
+              chk.forEach((c) => {
+                const badge = this.getDueBadge(c.dueDate, c.done);
+                const itemStatus = c.done ? 'Completado' : (badge && badge.overdue ? 'Vencido' : 'Pendiente');
+                const descLines = docPdf.splitTextToSize(c.text || 'Ítem', CW - 20);
+                const rowH = descLines.length * 12 + 18;
+                ensureSpace(rowH + 6);
+                docPdf.setFont('helvetica', 'bold');
+                docPdf.setFontSize(8.5);
+                if (itemStatus === 'Completado') docPdf.setTextColor(5, 150, 105);
+                else if (itemStatus === 'Vencido') docPdf.setTextColor(220, 38, 38);
+                else docPdf.setTextColor(217, 119, 6);
+                docPdf.text('[' + itemStatus + ']', M + 8, y);
+                docPdf.setFont('helvetica', 'normal');
+                docPdf.setFontSize(9.5);
+                docPdf.setTextColor(30, 41, 59);
+                docPdf.text(descLines, M + 74, y);
+                y += descLines.length * 12;
+                docPdf.setFontSize(8);
+                docPdf.setTextColor(100, 116, 139);
+                docPdf.text('Resp: ' + (c.owner || '-') + '  |  Equipo: ' + (c.supportTeam || '-') + '  |  Límite: ' + (c.dueDate || '-'), M + 74, y);
+                y += 15;
+              });
+            }
+            y += 6;
+          });
+
+          // Footer Pagination
+          const totalPages = docPdf.getNumberOfPages();
+          for (let i = 1; i <= totalPages; i++) {
+            docPdf.setPage(i);
+            docPdf.setFont('helvetica', 'normal');
+            docPdf.setFontSize(8.5);
+            docPdf.setTextColor(100, 116, 139);
+            docPdf.text('Mi Agenda Ejecutiva · Resumen de Proyecto', M, H - 22);
+            docPdf.text('Página ' + i + ' de ' + totalPages, W - M, H - 22, { align: 'right' });
+          }
+
+          const safeName = (p.name || 'proyecto').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          docPdf.save('resumen-' + (safeName || 'proyecto') + '.pdf');
+          showToast('📄 Resumen PDF descargado');
         },
         renderProjects() {
           const el = document.getElementById('maeProjList');
           if (!el) return;
           const tab = this.projState.tab, q = this.projState.query;
           const list = this.data.projects.filter((p) => {
-            if (tab === 'Activos' && p.status === 'Completado') return false;
-            if (tab === 'Finalizados' && p.status !== 'Completado') return false;
-            if (q && !(p.name + ' ' + p.objective + ' ' + p.owner + ' ' + p.kpi + ' ' + p.risks).toLowerCase().includes(q)) return false;
+            const m = this.computeProjectMetrics(p);
+            if (tab === 'Activos' && m.allDone) return false;
+            if (tab === 'Finalizados' && !m.allDone) return false;
+            if (q && !(p.name + ' ' + p.objective + ' ' + p.owner + ' ' + (p.supportTeam || '') + ' ' + p.kpi + ' ' + p.risks).toLowerCase().includes(q)) return false;
             return true;
           });
           if (!list.length) { el.innerHTML = '<div class="mae-empty-state"><strong>Sin proyectos en "' + U.esc(tab) + '"</strong><p>Pulsa "+ Nuevo" para crear uno.</p></div>'; return; }
           el.innerHTML = list.map((p) => {
-            const st = p.stages || [], doneCount = st.filter((s) => s.status === 'Completada').length, isOpen = Boolean(this.projState.expandedProj[p.id]);
-            const diff = p.status !== 'Completado' ? U.daysDiff(p.endDate) : null;
-            const diffTag = diff === null ? '' : (diff < 0 ? '<span class="mae-tag mae-tag-red">Retraso ' + Math.abs(diff) + 'd</span>' : (diff === 0 ? '<span class="mae-tag mae-tag-amber">Vence hoy</span>' : '<span class="mae-tag mae-tag-emerald">Faltan ' + diff + 'd</span>'));
-            const stTag = p.status === 'Completado' ? 'mae-tag-emerald' : (p.status === 'En pausa' ? 'mae-tag-amber' : 'mae-tag-blue');
+            const m = this.computeProjectMetrics(p);
+            const st = p.stages || [];
+            const parsedObj = this.parseAttachments(p.objective);
+            const stTag = m.allDone ? 'mae-tag-emerald' : 'mae-tag-blue';
             const lvlTag = p.level === 'Crítico' ? 'mae-tag-red' : (p.level === 'Alto' ? 'mae-tag-amber' : '');
-            return '<article class="mae-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><h3 style="margin:0;font-size:16px;font-weight:800;color:var(--mae-text-primary);">' + U.esc(p.name) + '</h3><div style="font-size:12.5px;color:var(--mae-text-secondary);margin-top:2px;">👤 ' + U.esc(p.owner || 'Sin responsable') + '</div></div><span class="mae-tag ' + stTag + '">' + U.esc(p.status) + '</span></div>' +
-              ((() => { const parsed = this.parseAttachments(p.objective); return (parsed.cleanText ? '<p style="margin:8px 0 0;font-size:13px;color:var(--mae-text-secondary);white-space:pre-line;">' + U.esc(parsed.cleanText) + '</p>' : '') + this.renderAttachmentChips('project', p.id, parsed.attachments); })()) +
-              '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="mae-tag ' + lvlTag + '">Nivel ' + U.esc(p.level) + '</span>' + (p.kpi ? '<span class="mae-tag mae-tag-violet">KPI: ' + U.esc(p.kpi) + '</span>' : '') + (p.endDate ? '<span class="mae-tag">Fin: ' + U.shortDate(p.endDate) + '</span>' : '') + diffTag + '</div>' +
-              (st.length ? '<div style="margin-top:10px;"><div style="font-size:11.5px;font-weight:700;color:var(--mae-text-secondary);">Etapas (' + doneCount + '/' + st.length + ')</div><div class="mae-stage-segments">' + st.map((s) => '<div class="mae-stage-seg ' + (s.status === 'Completada' ? 'completada' : (s.status === 'En curso' ? 'en-curso' : '')) + '"></div>').join('') + '</div></div>' : '') +
-              '<div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>Avance general</span><span style="color:var(--mae-emerald);">' + p.progress + '%</span></div><div class="mae-progress-track"><div class="mae-progress-fill" style="width:' + p.progress + '%;"></div></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;"><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="minus" data-id="' + U.esc(p.id) + '">-10%</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="plus" data-id="' + U.esc(p.id) + '">+10%</button>' + (st.length ? '<button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="sync" data-id="' + U.esc(p.id) + '">Sincronizar %</button>' : '') + '</div></div>' +
-              (p.risks ? '<div class="mae-risk-box">⚠️ <strong>Riesgo:</strong> ' + U.esc(p.risks) + '</div>' : '') +
-              '<div style="margin-top:10px;"><button type="button" class="mae-btn mae-btn-emerald mae-btn-xs mae-btn-block" data-action="toggle" data-id="' + U.esc(p.id) + '">' + (isOpen ? ('▲ Ocultar Etapas (' + doneCount + '/' + st.length + ')') : ('▼ Gestionar Etapas (' + doneCount + '/' + st.length + ')')) + '</button></div>' +
-              '<div class="mae-stages-panel ' + (isOpen ? 'open' : '') + '">' +
-              (st.length ? st.map((s, idx) => {
-                const stOpen = Boolean(this.projState.expandedStage[s.id]), gOpen = Boolean(this.projState.expandedGuide[s.id]), g = getStageGuide(s), chk = s.checklist || [], chkDone = chk.filter((c) => c.done).length, pts = s.points || [];
-                return '<div class="mae-stage-acc ' + (stOpen ? 'open' : '') + '"><div class="mae-stage-head"><button type="button" class="mae-stage-trigger" data-action="toggleAcc" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '"><span class="mae-stage-num mae-sn-' + (idx % 5) + '">' + (idx + 1) + '</span><div style="min-width:0;"><span class="mae-stage-title">' + U.esc(s.name) + '</span><span class="mae-stage-meta"><span>' + chkDone + '/' + chk.length + ' ✓</span><span>· ' + s.progress + '%</span>' + (pts.length ? '<span>· ' + pts.length + ' pts</span>' : '') + '</span></div></button><button type="button" class="mae-stage-status-btn mae-st-' + s.status.replace(/\s+/g, '') + '" data-action="cycle" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">' + U.esc(s.status) + '</button></div>' +
-                  '<div class="mae-stage-body"><button type="button" class="mae-guide-toggle" data-action="toggleGuide" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '"><span>📖 ' + (gOpen ? 'Ocultar guía' : 'Guía: ¿Qué escribir en esta etapa?') + '</span><span>' + (gOpen ? '▲' : '▼') + '</span></button>' +
-                  '<div class="mae-guide-panel ' + (gOpen ? 'open' : '') + '"><div class="mae-guide-heading">Qué debes escribir aquí</div><ul class="mae-guide-list">' + g.write.map((w) => '<li>' + U.esc(w) + '</li>').join('') + '</ul><div class="mae-guide-heading">Preguntas clave para responder</div><ul class="mae-guide-list">' + g.questions.map((qu) => '<li>' + U.esc(qu) + '</li>').join('') + '</ul><div class="mae-guide-heading">Entregable esperado</div><div class="mae-guide-deliverable">📌 ' + U.esc(g.deliverable) + '</div><button type="button" class="mae-btn mae-btn-indigo mae-btn-xs mae-btn-block" data-action="insertTemplate" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">📝 Insertar plantilla en notas</button></div>' +
-                  '<div class="mae-stage-section"><div class="mae-stage-sec-title"><span>1. Datos de la etapa</span><span id="mae-st-pval-' + U.esc(s.id) + '">' + s.progress + '%</span></div><div class="mae-form-group"><label class="mae-form-label">Nombre</label><input type="text" id="mae-st-name-' + U.esc(s.id) + '" class="mae-form-control" value="' + U.esc(s.name) + '" /></div><div class="mae-form-row-2"><div class="mae-form-group"><label class="mae-form-label">Responsable</label><input type="text" id="mae-st-owner-' + U.esc(s.id) + '" class="mae-form-control" value="' + U.esc(s.owner) + '" placeholder="Ej. Donaldo" /></div><div class="mae-form-group"><label class="mae-form-label">Fecha límite</label><input type="date" id="mae-st-due-' + U.esc(s.id) + '" class="mae-form-control" value="' + U.esc(s.dueDate) + '" /></div></div><div class="mae-form-row-2"><div class="mae-form-group"><label class="mae-form-label">Estado</label><select id="mae-st-status-' + U.esc(s.id) + '" class="mae-form-control"><option value="Pendiente" ' + (s.status === 'Pendiente' ? 'selected' : '') + '>Pendiente</option><option value="En curso" ' + (s.status === 'En curso' ? 'selected' : '') + '>En curso</option><option value="Completada" ' + (s.status === 'Completada' ? 'selected' : '') + '>Completada</option></select></div><div class="mae-form-group"><label class="mae-form-label">% de avance</label><input type="range" id="mae-st-prog-' + U.esc(s.id) + '" data-stage-range="1" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" min="0" max="100" step="5" value="' + s.progress + '" style="width:100%;margin-top:8px;" /></div></div></div>' +
-                  '<div class="mae-stage-section"><div class="mae-stage-sec-title"><span>2. Notas / Avance escrito</span></div><textarea id="mae-st-notes-' + U.esc(s.id) + '" class="mae-form-control" placeholder="Escribe detalles, acuerdos o resumen de esta etapa...">' + U.esc(s.notes) + '</textarea><button type="button" class="mae-btn mae-btn-emerald mae-btn-xs mae-btn-block" style="margin-top:8px;" data-action="saveStage" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">Guardar etapa</button></div>' +
-                  '<div class="mae-stage-section"><div class="mae-stage-sec-title"><span>3. Avances y Puntos Clave</span><span>' + pts.length + '</span></div><div style="display:flex;gap:6px;margin-bottom:8px;"><input type="text" id="mae-st-pt-in-' + U.esc(s.id) + '" class="mae-form-control" placeholder="Escribe un avance o punto clave..." style="padding:8px 10px;" /><button type="button" class="mae-btn mae-btn-navy mae-btn-xs" data-action="addPoint" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">+ Punto</button></div>' +
-                  (pts.length ? pts.map((pt) => '<div class="mae-point-item"><span class="mae-point-date">' + U.esc(pt.date) + '</span><span style="flex:1;color:var(--mae-text-primary);">' + U.esc(pt.text) + '</span><button type="button" class="mae-btn-x" data-action="delPoint" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" data-item-id="' + U.esc(pt.id) + '">×</button></div>').join('') : '<p style="margin:0;font-size:12px;color:var(--mae-text-muted);">Sin puntos registrados aún.</p>') + '</div>' +
-                  '<div class="mae-stage-section"><div class="mae-stage-sec-title"><span>4. Lista de Verificación</span><span>' + chkDone + '/' + chk.length + ' ✓</span></div>' +
-                  (chk.length ? chk.map((c) => '<div class="mae-chk-item"><button type="button" class="mae-chk-box ' + (c.done ? 'done' : '') + '" data-action="toggleChk" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" data-item-id="' + U.esc(c.id) + '">' + (c.done ? '✓' : '') + '</button><span class="mae-chk-text ' + (c.done ? 'done' : '') + '">' + U.esc(c.text) + '</span><button type="button" class="mae-btn-x" data-action="delChk" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" data-item-id="' + U.esc(c.id) + '">×</button></div>').join('') : '<p style="margin:0 0 8px;font-size:12px;color:var(--mae-text-muted);">Sin ítems de verificación.</p>') +
-                  '<div style="display:flex;gap:6px;margin-top:8px;"><input type="text" id="mae-st-ck-in-' + U.esc(s.id) + '" class="mae-form-control" placeholder="+ Nuevo ítem de verificación" style="padding:8px 10px;" /><button type="button" class="mae-btn mae-btn-primary mae-btn-xs" data-action="addChk" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">+ Ítem</button></div></div>' +
-                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="display:flex;gap:6px;"><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="moveUp" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" ' + (idx === 0 ? 'disabled style="opacity:0.4;"' : '') + '>↑</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="moveDown" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '" ' + (idx === st.length - 1 ? 'disabled style="opacity:0.4;"' : '') + '>↓</button></div><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">Eliminar etapa</button></div>' +
-                  '<div class="mae-confirm-box" id="mae-sdel-' + U.esc(s.id) + '"><span class="mae-confirm-text">¿Eliminar esta etapa?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">No</button></div></div></div></div>';
-              }).join('') : '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><button type="button" class="mae-btn mae-btn-emerald mae-btn-xs" data-action="tplPmi" data-id="' + U.esc(p.id) + '">Cargar PMI (5 etapas)</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="tplOp" data-id="' + U.esc(p.id) + '">Cargar Operativa (5 etapas)</button></div>') +
-              '<div style="display:flex;gap:6px;margin-top:8px;"><input type="text" id="mae-qs-' + U.esc(p.id) + '" class="mae-form-control" placeholder="+ Agregar etapa..." style="padding:8px 10px;" /><button type="button" class="mae-btn mae-btn-navy mae-btn-xs" data-action="qadd" data-id="' + U.esc(p.id) + '">+ Agregar etapa</button></div></div>' +
-              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="attach" data-id="' + U.esc(p.id) + '">📎 Adjuntar</button><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(p.id) + '">Editar</button><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(p.id) + '">Eliminar</button></div>' +
+            return '<article class="mae-card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+                '<div style="min-width:0;"><h3 style="margin:0;font-size:16px;font-weight:800;color:var(--mae-text-primary);">' + U.esc(p.name) + '</h3>' +
+                '<div style="font-size:12px;color:var(--mae-emerald);font-weight:700;margin-top:3px;">' + (m.activeStage ? ('Etapa ' + (m.activeStageIndex + 1) + '/' + st.length + ': ' + U.esc(m.activeStage.name)) : 'Sin etapas') + '</div></div>' +
+                '<span class="mae-tag ' + stTag + '">' + U.esc(m.statusLabel) + '</span>' +
+              '</div>' +
+              (parsedObj.cleanText ? '<p style="margin:8px 0 0;font-size:13px;color:var(--mae-text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + U.esc(parsedObj.cleanText) + '</p>' : '') +
+              this.renderAttachmentChips('project', p.id, parsedObj.attachments) +
+              '<div class="mae-team-row">' +
+                '<div class="mae-team-box"><div class="mae-team-lbl">Responsable</div><div class="mae-team-val">👤 ' + U.esc(p.owner || 'Sin asignar') + '</div></div>' +
+                '<div class="mae-team-box"><div class="mae-team-lbl">Equipo de apoyo</div><div class="mae-team-val">🤝 ' + U.esc(p.supportTeam || 'Sin asignar') + '</div></div>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">' +
+                '<span class="mae-tag ' + lvlTag + '">Nivel ' + U.esc(p.level) + '</span>' +
+                (p.kpi ? '<span class="mae-tag mae-tag-violet">KPI: ' + U.esc(p.kpi) + '</span>' : '') +
+                '<span class="mae-tag">' + m.pendingItems + ' pendiente(s)</span>' +
+                (m.overdueCount > 0 ? '<span class="mae-tag mae-tag-red">⚠️ ' + m.overdueCount + ' vencido(s)</span>' : '') +
+              '</div>' +
+              '<div style="margin-top:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>Avance automático (' + m.doneItems + '/' + m.totalItems + ')</span><span style="color:var(--mae-emerald);">' + m.progress + '%</span></div><div class="mae-progress-track"><div class="mae-progress-fill" style="width:' + m.progress + '%;"></div></div></div>' +
+              '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">' +
+                '<button type="button" class="mae-btn mae-btn-emerald mae-btn-xs" style="flex:1;" data-action="openExec" data-id="' + U.esc(p.id) + '">▶ Abrir proyecto</button>' +
+                '<button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="pdf" data-id="' + U.esc(p.id) + '">📄 PDF</button>' +
+              '</div>' +
+              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;flex-wrap:wrap;">' +
+                '<button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="attach" data-id="' + U.esc(p.id) + '">📎 Adjuntar</button>' +
+                '<button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(p.id) + '">Editar</button>' +
+                '<button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(p.id) + '">Eliminar</button>' +
+              '</div>' +
               '<div class="mae-confirm-box" id="mae-pdel-' + U.esc(p.id) + '"><span class="mae-confirm-text">¿Eliminar proyecto?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(p.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(p.id) + '">No</button></div></div></article>';
           }).join('');
-        },
-        openEvForm(ev) {
+        },        openEvForm(ev) {
           document.getElementById('maeEvFormError').classList.remove('visible');
           document.getElementById('maeEvId').value = ev ? ev.id : '';
           document.getElementById('maeEvTitle').value = ev ? ev.title : '';
@@ -6050,71 +6429,150 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             this.renderProjects();
           }));
           document.getElementById('maeProjSearch')?.addEventListener('input', (e) => { this.projState.query = e.target.value.trim().toLowerCase(); this.renderProjects(); });
-          document.getElementById('maeProjProgress')?.addEventListener('input', (e) => { document.getElementById('maeProjProgressVal').textContent = e.target.value; });
           document.getElementById('maeBtnOpenProjForm')?.addEventListener('click', () => this.openProjForm());
           document.getElementById('maeBtnCancelProj')?.addEventListener('click', () => { document.getElementById('maeProjForm').classList.remove('open'); this.projState.formStages = []; });
-          document.getElementById('maeBtnLoadPmi')?.addEventListener('click', () => { this.projState.formStages = buildPmiStages(); this.updateFormStagesPreview(); showToast('5 etapas PMI precargadas'); });
-          document.getElementById('maeBtnLoadOp')?.addEventListener('click', () => { this.projState.formStages = buildOpStages(); this.updateFormStagesPreview(); showToast('5 etapas Operativas precargadas'); });
+          document.getElementById('maeBtnResetStages')?.addEventListener('click', () => { this.projState.formStages = buildUniversalStages(false); this.projState.formOpenStage = 0; this.renderFormStagesEditor(); showToast('5 etapas universales restauradas'); });
+          document.getElementById('maeBtnBlankStages')?.addEventListener('click', () => { this.projState.formStages = buildUniversalStages(true); this.projState.formOpenStage = 0; this.renderFormStagesEditor(); showToast('Etapas en blanco listas'); });
+
+          const formEditor = document.getElementById('maeFormStagesEditor');
+          formEditor?.addEventListener('click', (e) => {
+            const tg = e.target.closest('[data-fstage-toggle]');
+            if (tg) { const i = Number(tg.dataset.fstageToggle); this.projState.formOpenStage = (this.projState.formOpenStage === i ? -1 : i); this.renderFormStagesEditor(); return; }
+            const addBtn = e.target.closest('[data-fstage-add]');
+            if (addBtn) { const i = Number(addBtn.dataset.fstageAdd); this.projState.formStages[i]?.checklist.push({ id: U.uid('ck'), text: '', done: false, owner: '', supportTeam: '', dueDate: '' }); this.renderFormStagesEditor(); return; }
+            const delBtn = e.target.closest('[data-fitem-del]');
+            if (delBtn) { const si = Number(delBtn.dataset.fstageDel), ii = Number(delBtn.dataset.fitemDel); if (this.projState.formStages[si]) { this.projState.formStages[si].checklist.splice(ii, 1); this.renderFormStagesEditor(); } }
+          });
+          formEditor?.addEventListener('input', (e) => {
+            const el = e.target;
+            if (!el.matches('[data-fitem-field]')) return;
+            const si = Number(el.dataset.fstageIdx), ii = Number(el.dataset.fitemIdx), f = el.dataset.fitemField;
+            if (this.projState.formStages[si]?.checklist[ii]) this.projState.formStages[si].checklist[ii][f] = el.value;
+          });
+
           document.getElementById('maeProjForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const name = document.getElementById('maeProjName').value.trim(), err = document.getElementById('maeProjFormError');
-            if (!name) { err.textContent = 'El nombre del proyecto es obligatorio.'; err.classList.add('visible'); return; }
+            const name = document.getElementById('maeProjName').value.trim();
+            const objText = document.getElementById('maeProjObjective').value.trim();
+            const err = document.getElementById('maeProjFormError');
+            if (!name || !objText) { err.textContent = 'El nombre y el objetivo del proyecto son obligatorios.'; err.classList.add('visible'); return; }
             err.classList.remove('visible');
             const editId = document.getElementById('maeProjId').value;
             const ex = editId ? this.data.projects.find((x) => x.id === editId) : null;
             const id = ex ? ex.id : U.safeId('proj', U.uid('proj'));
             const prevAtt = ex ? this.parseAttachments(ex.objective).attachments : [];
-            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), name, objective: this.serializeWithAttachments(document.getElementById('maeProjObjective').value.trim(), prevAtt), owner: document.getElementById('maeProjOwner').value.trim(), level: document.getElementById('maeProjLevel').value, startDate: document.getElementById('maeProjStart').value, endDate: document.getElementById('maeProjEnd').value, status: document.getElementById('maeProjStatus').value, progress: Number(document.getElementById('maeProjProgress').value) || 0, kpi: document.getElementById('maeProjKpi').value.trim(), risks: document.getElementById('maeProjRisks').value.trim(), stages: this.projState.formStages.map((s) => ({ ...s })) };
+            const cleanStages = (this.projState.formStages || []).map((s) => ({
+              ...s,
+              checklist: (s.checklist || []).filter((c) => String(c.text || '').trim().length > 0).map((c) => ({ ...c, text: String(c.text).trim() }))
+            }));
+            const item = {
+              id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), name,
+              objective: this.serializeWithAttachments(objText, prevAtt),
+              owner: document.getElementById('maeProjOwner').value.trim(),
+              supportTeam: document.getElementById('maeProjSupportTeam').value.trim(),
+              level: document.getElementById('maeProjLevel').value,
+              startDate: document.getElementById('maeProjStart').value,
+              endDate: document.getElementById('maeProjEnd').value,
+              kpi: document.getElementById('maeProjKpi').value.trim(),
+              risks: document.getElementById('maeProjRisks').value.trim(),
+              status: 'En curso', progress: 0, stages: cleanStages
+            };
+            this.recomputeProject(item);
             if (ex) this.data.projects = this.data.projects.map((x) => x.id === id ? item : x);
-            else { this.data.projects.unshift(item); if (item.stages.length) this.projState.expandedProj[id] = true; }
+            else this.data.projects.unshift(item);
             this.saveLocal(); document.getElementById('maeProjForm').classList.remove('open'); this.projState.formStages = []; this.refreshAll();
-            await this.fsSaveProject(item).catch(console.error);
+            await this.fsSaveProject(item).catch(() => {});
             showToast(ex ? 'Proyecto actualizado' : 'Proyecto creado');
           });
+
           const projList = document.getElementById('maeProjList');
           projList?.addEventListener('click', async (e) => {
             const delAtt = e.target.closest('[data-att-del]');
             if (delAtt) { await this.removeAttachment(delAtt.dataset.attKind, delAtt.dataset.id, delAtt.dataset.attUrl); return; }
             const btn = e.target.closest('[data-action]');
             if (!btn) return;
-            const action = btn.dataset.action, pid = btn.dataset.id, sid = btn.dataset.stageId, itemId = btn.dataset.itemId;
+            const action = btn.dataset.action, pid = btn.dataset.id;
             const p = this.data.projects.find((x) => x.id === pid);
             if (!p) return;
-            if (!sid) {
-              if (action === 'minus') { p.progress = Math.max(0, p.progress - 10); this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); }
-              else if (action === 'plus') { p.progress = Math.min(100, p.progress + 10); if (p.progress === 100) p.status = 'Completado'; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); }
-              else if (action === 'sync' && p.stages.length) {
-                const tot = p.stages.reduce((acc, st) => { const chk = st.checklist || []; const cp = chk.length ? (chk.filter((c) => c.done).length / chk.length) * 100 : st.progress; return acc + (st.status === 'Completada' ? 100 : Math.round((st.progress + cp) / 2)); }, 0);
-                p.progress = Math.round(tot / p.stages.length); if (p.progress === 100) p.status = 'Completado';
-                this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast('Avance sincronizado al ' + p.progress + '%');
-              } else if (action === 'toggle') { this.projState.expandedProj[pid] = !this.projState.expandedProj[pid]; this.renderProjects(); }
-              else if (action === 'tplPmi' || action === 'tplOp') { p.stages = action === 'tplPmi' ? buildPmiStages() : buildOpStages(); this.projState.expandedProj[pid] = true; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast(action === 'tplPmi' ? 'Plantilla PMI (5) cargada' : 'Plantilla Operativa (5) cargada'); }
-              else if (action === 'qadd') { const inp = document.getElementById('mae-qs-' + pid), nm = inp ? inp.value.trim() : ''; if (!nm) { showToast('Escribe el nombre de la etapa'); return; } const ns = { id: U.uid('st'), guideKey: '', name: nm, owner: p.owner || '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: [] }; p.stages = p.stages.concat([ns]); this.projState.expandedProj[pid] = true; this.projState.expandedStage[ns.id] = true; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast('Etapa agregada'); }
-              else if (action === 'attach') { this.triggerAttach('project', pid); }
-              else if (action === 'edit') { this.openProjForm(p); }
-              else if (action === 'askdel') { document.getElementById('mae-pdel-' + pid)?.classList.add('open'); }
-              else if (action === 'canddel') { document.getElementById('mae-pdel-' + pid)?.classList.remove('open'); }
-              else if (action === 'confdel') { this.data.projects = this.data.projects.filter((x) => x.id !== pid); this.saveLocal(); this.refreshAll(); await this.fsDelProject(pid).catch(console.error); showToast('Proyecto eliminado'); }
-            } else {
-              if (action === 'toggleAcc') { this.projState.expandedStage[sid] = !this.projState.expandedStage[sid]; this.renderProjects(); }
-              else if (action === 'cycle') { const ord = ['Pendiente', 'En curso', 'Completada']; this.mutateStage(pid, sid, (st) => { const nx = ord[(ord.indexOf(st.status) + 1) % ord.length]; st.status = nx; if (nx === 'Completada') st.progress = 100; else if (nx === 'En curso' && st.progress === 0) st.progress = 50; else if (nx === 'Pendiente') st.progress = 0; }); this.refreshAll(); }
-              else if (action === 'toggleGuide') { this.projState.expandedGuide[sid] = !this.projState.expandedGuide[sid]; this.renderProjects(); }
-              else if (action === 'insertTemplate') { this.mutateStage(pid, sid, (st) => { const g = getStageGuide(st); const ta = document.getElementById('mae-st-notes-' + sid); const cur = (ta ? ta.value : st.notes || '').trim(); st.notes = cur ? (cur + '\n\n' + g.template) : g.template; }); this.refreshAll(); showToast('Plantilla insertada en notas'); }
-              else if (action === 'saveStage') { const nm = document.getElementById('mae-st-name-' + sid)?.value.trim(); if (!nm) { showToast('El nombre de la etapa es obligatorio'); return; } this.mutateStage(pid, sid, (st) => { st.name = nm; st.owner = document.getElementById('mae-st-owner-' + sid).value.trim(); st.dueDate = document.getElementById('mae-st-due-' + sid).value; st.status = document.getElementById('mae-st-status-' + sid).value; st.progress = Number(document.getElementById('mae-st-prog-' + sid).value) || 0; st.notes = document.getElementById('mae-st-notes-' + sid).value.trim(); }); this.refreshAll(); showToast('Etapa guardada'); }
-              else if (action === 'addPoint') { const inp = document.getElementById('mae-st-pt-in-' + sid), txt = inp ? inp.value.trim() : ''; if (!txt) { showToast('Escribe un avance o punto clave'); return; } this.mutateStage(pid, sid, (st) => { st.points.unshift({ id: U.uid('pt'), date: U.shortDate(U.today()), text: txt }); }); this.refreshAll(); showToast('Punto agregado'); }
-              else if (action === 'delPoint') { this.mutateStage(pid, sid, (st) => { st.points = st.points.filter((pt) => pt.id !== itemId); }); this.refreshAll(); }
-              else if (action === 'toggleChk') { this.mutateStage(pid, sid, (st) => { const it = st.checklist.find((c) => c.id === itemId); if (it) it.done = !it.done; if (st.checklist.length) { const dc = st.checklist.filter((c) => c.done).length; st.progress = Math.round((dc / st.checklist.length) * 100); st.status = st.progress === 100 ? 'Completada' : (st.progress > 0 ? 'En curso' : 'Pendiente'); } }); this.refreshAll(); }
-              else if (action === 'addChk') { const inp = document.getElementById('mae-st-ck-in-' + sid), txt = inp ? inp.value.trim() : ''; if (!txt) { showToast('Escribe el ítem de verificación'); return; } this.mutateStage(pid, sid, (st) => { st.checklist.push({ id: U.uid('ck'), text: txt, done: false }); st.progress = Math.round((st.checklist.filter((c) => c.done).length / st.checklist.length) * 100); if (st.status === 'Completada') st.status = 'En curso'; }); this.refreshAll(); showToast('Ítem agregado'); }
-              else if (action === 'delChk') { this.mutateStage(pid, sid, (st) => { st.checklist = st.checklist.filter((c) => c.id !== itemId); if (st.checklist.length) st.progress = Math.round((st.checklist.filter((c) => c.done).length / st.checklist.length) * 100); }); this.refreshAll(); }
-              else if (action === 'moveUp' || action === 'moveDown') { const arr = p.stages.slice(), idx = arr.findIndex((s) => s.id === sid), tgt = action === 'moveUp' ? idx - 1 : idx + 1; if (idx === -1 || tgt < 0 || tgt >= arr.length) return; [arr[idx], arr[tgt]] = [arr[tgt], arr[idx]]; p.stages = arr; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); }
-              else if (action === 'askdel') { document.getElementById('mae-sdel-' + sid)?.classList.add('open'); }
-              else if (action === 'canddel') { document.getElementById('mae-sdel-' + sid)?.classList.remove('open'); }
-              else if (action === 'confdel') { p.stages = p.stages.filter((s) => s.id !== sid); this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast('Etapa eliminada'); }
+            if (action === 'openExec') { this.openProjectExec(pid); }
+            else if (action === 'pdf') { this.downloadProjectPdf(pid); }
+            else if (action === 'attach') { this.triggerAttach('project', pid); }
+            else if (action === 'edit') { this.openProjForm(p); }
+            else if (action === 'askdel') { document.getElementById('mae-pdel-' + pid)?.classList.add('open'); }
+            else if (action === 'canddel') { document.getElementById('mae-pdel-' + pid)?.classList.remove('open'); }
+            else if (action === 'confdel') { this.data.projects = this.data.projects.filter((x) => x.id !== pid); this.saveLocal(); this.refreshAll(); await this.fsDelProject(pid).catch(() => {}); showToast('Proyecto eliminado'); }
+          });
+
+          // Project Execution View bindings
+          document.getElementById('maeExecBtnEdit')?.addEventListener('click', () => {
+            const p = this.data.projects.find((x) => x.id === this.projState.execProjId);
+            if (p) { this.go('projects'); this.openProjForm(p); }
+          });
+          document.getElementById('maeExecBtnPdf')?.addEventListener('click', () => {
+            if (this.projState.execProjId) this.downloadProjectPdf(this.projState.execProjId);
+          });
+          const execBody = document.getElementById('maeProjExecBody');
+          execBody?.addEventListener('click', async (e) => {
+            const delAtt = e.target.closest('[data-att-del]');
+            if (delAtt) { await this.removeAttachment(delAtt.dataset.attKind, delAtt.dataset.id, delAtt.dataset.attUrl); return; }
+            const p = this.data.projects.find((x) => x.id === this.projState.execProjId);
+            if (!p) return;
+            const stepBtn = e.target.closest('[data-exec-step]');
+            if (stepBtn) { this.projState.execStageIdx = Number(stepBtn.dataset.execStep); this.renderProjectExec(); return; }
+            const st = (p.stages || [])[this.projState.execStageIdx];
+            if (!st) return;
+
+            const togBtn = e.target.closest('[data-exec-toggle]');
+            if (togBtn) {
+              const ck = (st.checklist || []).find((c) => c.id === togBtn.dataset.execToggle);
+              if (!ck) return;
+              const prevActive = this.computeProjectMetrics(p).activeStageIndex;
+              ck.done = !ck.done;
+              const m = this.recomputeProject(p);
+              if (m.allDone) showToast('🎉 ¡Proyecto completado y marcado como Finalizado!');
+              else if (m.activeStageIndex > prevActive) {
+                this.projState.execStageIdx = m.activeStageIndex;
+                showToast('✅ Etapa completada — avanzando a ' + m.activeStage.name);
+              }
+              this.saveLocal(); this.refreshAll();
+              await this.fsSaveProject(p).catch(() => {});
+              return;
+            }
+            const delBtn = e.target.closest('[data-exec-del]');
+            if (delBtn) {
+              st.checklist = (st.checklist || []).filter((c) => c.id !== delBtn.dataset.execDel);
+              this.recomputeProject(p);
+              this.saveLocal(); this.refreshAll();
+              await this.fsSaveProject(p).catch(() => {});
+              return;
+            }
+            if (e.target.closest('#maeExecBtnAddItem')) {
+              const txt = document.getElementById('maeExecNewText')?.value.trim();
+              if (!txt) { showToast('Escribe la descripción del punto'); return; }
+              st.checklist = (st.checklist || []).concat([{
+                id: U.uid('ck'), text: txt, done: false,
+                owner: document.getElementById('maeExecNewOwner')?.value.trim() || '',
+                supportTeam: document.getElementById('maeExecNewTeam')?.value.trim() || '',
+                dueDate: document.getElementById('maeExecNewDue')?.value || '',
+              }]);
+              this.recomputeProject(p);
+              this.saveLocal(); this.refreshAll();
+              await this.fsSaveProject(p).catch(() => {});
+              showToast('Punto agregado');
             }
           });
-          projList?.addEventListener('input', (e) => { if (e.target.matches('[data-stage-range]')) { const lbl = document.getElementById('mae-st-pval-' + e.target.dataset.stageId); if (lbl) lbl.textContent = e.target.value + '%'; } });
-          projList?.addEventListener('change', (e) => { if (e.target.matches('[data-stage-range]')) { const val = Number(e.target.value) || 0; this.mutateStage(e.target.dataset.id, e.target.dataset.stageId, (st) => { st.progress = val; st.status = val === 100 ? 'Completada' : (val > 0 ? 'En curso' : 'Pendiente'); }); this.refreshAll(); } });
-
+          execBody?.addEventListener('change', async (e) => {
+            const el = e.target;
+            if (!el.matches('[data-exec-field]')) return;
+            const p = this.data.projects.find((x) => x.id === this.projState.execProjId);
+            const st = p && (p.stages || [])[this.projState.execStageIdx];
+            const ck = st && (st.checklist || []).find((c) => c.id === el.dataset.execItem);
+            if (!ck) return;
+            ck[el.dataset.execField] = el.value.trim();
+            this.recomputeProject(p);
+            this.saveLocal(); this.refreshAll();
+            await this.fsSaveProject(p).catch(() => {});
+          });
           // Calendar bindings
           document.querySelectorAll('#maeCalViewTabs .mae-seg-btn').forEach((b) => b.addEventListener('click', () => { this.calState.view = b.dataset.calView; document.querySelectorAll('#maeCalViewTabs .mae-seg-btn').forEach((x) => x.classList.toggle('active', x === b)); this.renderCalendar(); }));
           document.querySelectorAll('#maeCalFilterTabs .mae-seg-btn').forEach((b) => b.addEventListener('click', () => { this.calState.filter = b.dataset.calFilter; document.querySelectorAll('#maeCalFilterTabs .mae-seg-btn').forEach((x) => x.classList.toggle('active', x === b)); this.renderEventsList(); }));
