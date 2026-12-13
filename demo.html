@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -22,6 +23,7 @@
       --gold-soft: rgba(245, 158, 11, 0.16);
       --blue: #3B82F6;
       --green: #10B981;
+      --red: #EF4444;
     }
     body {
       font-family: 'Inter', system-ui, sans-serif;
@@ -70,11 +72,11 @@
       padding: 12px 18px; text-align: center; min-width: 120px;
     }
     .date-day { font-size: 28px; font-weight: 800; color: var(--gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
     .tile {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 8px; text-align: center; cursor: pointer; color: var(--muted);
-      font-size: 12.5px; font-weight: 700; font-family: inherit; transition: all 0.15s;
+      padding: 11px 6px; text-align: center; cursor: pointer; color: var(--muted);
+      font-size: 12px; font-weight: 700; font-family: inherit; transition: all 0.15s;
     }
     .tile.active, .tile:hover {
       background: var(--gold-soft); border-color: rgba(245, 158, 11, 0.55); color: var(--text);
@@ -83,12 +85,18 @@
     .view-panel.active { display: block; }
     .grid { display: grid; grid-template-columns: 1.2fr 0.9fr 1fr; gap: 16px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
     .card-hdr h2 { font-size: 15px; font-weight: 800; }
     .pill {
-      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 9999px;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;
       background: var(--gold-soft); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35);
     }
+    .btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-hi);
+      background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .btn-gold { background: var(--gold); color: #0B0F19; border-color: var(--gold); }
     .todo {
       display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px;
       background: var(--card); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer;
@@ -99,6 +107,11 @@
       display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;
     }
     .todo.done .chk { background: var(--gold); color: #0B0F19; }
+    .proj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .proj-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
     .proj-row {
       background: var(--card); border: 1px solid var(--border); border-radius: 8px;
       padding: 10px; margin-bottom: 8px; cursor: pointer;
@@ -106,6 +119,18 @@
     .proj-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
     .bar-bg { height: 8px; border-radius: 9999px; background: var(--bg); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 9999px; transition: width 0.2s; }
+    .stepper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0; }
+    .step-btn {
+      background: var(--card); border: 1px solid var(--border-hi); border-radius: 10px;
+      padding: 10px 6px; text-align: center; cursor: pointer; color: var(--muted); font-family: inherit;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .step-btn.done { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.14); color: #34D399; }
+    .step-btn.active { border-color: var(--gold); background: var(--gold-soft); color: var(--text); }
+    .input {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border-hi);
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px;
+    }
     .motive {
       background: linear-gradient(160deg, rgba(245, 158, 11, 0.25) 0%, #111827 55%, #0B0F19 100%);
       border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 28px 20px;
@@ -122,8 +147,8 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     }
-    @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } .strip { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 720px) { .sidebar { display: none; } .main { padding: 14px; } }
+    @media (max-width: 1024px) { .grid, .proj-grid { grid-template-columns: 1fr; } .strip { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 720px) { .sidebar { display: none; } .main { padding: 14px; } .strip { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
@@ -139,7 +164,7 @@
     </div>
     <button class="nav-btn active" data-view="inicio" onclick="goView('inicio')">🏠 Inicio</button>
     <button class="nav-btn" data-view="midia" onclick="goView('midia')">☀️ Mi Día</button>
-    <button class="nav-btn" data-view="agenda" onclick="goView('agenda')">📅 Calendario</button>
+    <button class="nav-btn" data-view="calendario" onclick="goView('calendario')">📅 Calendario</button>
     <button class="nav-btn" data-view="proyectos" onclick="goView('proyectos')">🎯 Proyectos</button>
     <button class="nav-btn" data-view="tienda" onclick="goView('tienda')">🏪 Recorrido Tienda</button>
     <button class="nav-btn" data-view="frescos" onclick="goView('frescos')">🥩 Revisión de Frescos</button>
@@ -162,11 +187,12 @@
     </section>
 
     <div class="strip">
-      <button class="tile active" data-view="midia" onclick="goView('midia')">☀️ Mi Día</button>
-      <button class="tile" data-view="agenda" onclick="goView('agenda')">📅 Calendario</button>
+      <button class="tile active" data-view="inicio" onclick="goView('inicio')">🏠 Inicio</button>
+      <button class="tile" data-view="midia" onclick="goView('midia')">☀️ Mi Día</button>
+      <button class="tile" data-view="calendario" onclick="goView('calendario')">📅 Calendario</button>
       <button class="tile" data-view="proyectos" onclick="goView('proyectos')">🎯 Proyectos</button>
-      <button class="tile" data-view="tienda" onclick="goView('tienda')">🏪 Tienda</button>
-      <button class="tile" data-view="frescos" onclick="goView('frescos')">🥩 Frescos</button>
+      <button class="tile" data-view="tienda" onclick="goView('tienda')">🏪 Recorrido Tienda</button>
+      <button class="tile" data-view="frescos" onclick="goView('frescos')">🥩 Revisión de Frescos</button>
       <button class="tile" data-view="apuntes" onclick="goView('apuntes')">📝 Apuntes</button>
     </div>
 
@@ -185,28 +211,17 @@
 
           <div class="card">
             <div class="card-hdr">
-              <h2>🚀 Proyectos en Curso (3)</h2>
-              <span style="font-size:11.5px;color:var(--muted);">Toca para avanzar +10%</span>
+              <h2>🚀 Proyectos en Curso</h2>
+              <button class="pill" style="cursor:pointer;" onclick="goView('proyectos')">Ver módulo →</button>
             </div>
-            <div class="proj-row" onclick="bumpProj(this, '#10B981')">
-              <div class="proj-top"><span>Escuela de Administradores</span><span class="pct">45%</span></div>
-              <div class="bar-bg"><div class="bar-fill" style="width:45%;background:#10B981;"></div></div>
-            </div>
-            <div class="proj-row" onclick="bumpProj(this, '#3B82F6')">
-              <div class="proj-top"><span>Reducción de Merma — Fruver</span><span class="pct">70%</span></div>
-              <div class="bar-bg"><div class="bar-fill" style="width:70%;background:#3B82F6;"></div></div>
-            </div>
-            <div class="proj-row" onclick="bumpProj(this, '#F59E0B')">
-              <div class="proj-top"><span>Tablero Operaciones</span><span class="pct">30%</span></div>
-              <div class="bar-bg"><div class="bar-fill" style="width:30%;background:#F59E0B;"></div></div>
-            </div>
+            <div id="homeProjSummary"></div>
           </div>
         </div>
 
         <div class="motive">
           <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1px;margin-bottom:8px;">MODO EJECUTIVO</div>
           <h3>Enfoque<br>Ejecución<br>Resultados</h3>
-          <p style="font-size:12.5px;color:var(--muted);margin-top:10px;">Demo interactivo: haz clic en cualquier pestaña, prioridad o proyecto.</p>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:10px;">Demo interactivo: haz clic en <strong>Proyectos</strong> para probar las 5 etapas y el PDF.</p>
         </div>
 
         <div class="card">
@@ -233,9 +248,9 @@
       </div>
     </div>
 
-    <div id="view-agenda" class="view-panel">
+    <div id="view-calendario" class="view-panel">
       <div class="card">
-        <div class="card-hdr"><h2>📅 Calendario de Hoy</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
+        <div class="card-hdr"><h2>📅 Calendario de Hoy (Google Calendar)</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
         <div class="tl-item"><div class="tl-time">7:30 a. m.</div>Reunión Regional Operaciones</div>
         <div class="tl-item"><div class="tl-time">9:00 a. m.</div>Recorrido Tienda — Calle 30</div>
         <div class="tl-item now"><div class="tl-time">12:30 p. m. · AHORA</div>Almuerzo ejecutivo</div>
@@ -244,17 +259,25 @@
     </div>
 
     <div id="view-proyectos" class="view-panel">
-      <div class="card">
-        <div class="card-hdr"><h2>🎯 Proyectos (5 Etapas)</h2><button class="pill" style="cursor:pointer;" onclick="goView('inicio')">← Volver a Inicio</button></div>
-        <div class="proj-row" onclick="bumpProj(this, '#10B981')">
-          <div class="proj-top"><span>Escuela de Administradores · Etapa 3/5: Ejecución</span><span class="pct">45%</span></div>
-          <div class="bar-bg"><div class="bar-fill" style="width:45%;background:#10B981;"></div></div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-hdr">
+          <h2>🎯 Mis Proyectos (Demo 5 Etapas)</h2>
+          <button class="btn btn-gold" onclick="toggleNewProjForm()">+ Nuevo Proyecto</button>
         </div>
-        <div class="proj-row" onclick="bumpProj(this, '#3B82F6')">
-          <div class="proj-top"><span>Reducción de Merma Fruver · Etapa 4/5: Seguimiento</span><span class="pct">70%</span></div>
-          <div class="bar-bg"><div class="bar-fill" style="width:70%;background:#3B82F6;"></div></div>
+        <div id="newProjBox" style="display:none;background:var(--card);border:1px solid var(--border-hi);border-radius:10px;padding:14px;margin-bottom:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <input id="npName" class="input" placeholder="Nombre del proyecto *" />
+            <input id="npOwner" class="input" placeholder="Responsable (ej. Donaldo)" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <input id="npObj" class="input" placeholder="Objetivo del proyecto *" />
+            <input id="npTeam" class="input" placeholder="Equipo de apoyo" />
+          </div>
+          <button class="btn btn-gold" onclick="createDemoProj()">Guardar con 5 etapas universales</button>
         </div>
+        <div id="demoProjList" class="proj-grid"></div>
       </div>
+      <div id="demoProjExec" class="card" style="display:none;"></div>
     </div>
 
     <div id="view-tienda" class="view-panel">
@@ -294,9 +317,30 @@
 
   <script>
     const LABELS = {
-      inicio: 'Inicio', midia: 'Mi Día', agenda: 'Calendario',
+      inicio: 'Inicio', midia: 'Mi Día', calendario: 'Calendario',
       proyectos: 'Proyectos', tienda: 'Recorrido Tienda', frescos: 'Revisión de Frescos', apuntes: 'Apuntes'
     };
+    const STAGES_5 = [
+      { name: 'Inicio', items: ['Definir objetivo y problema', 'Definir alcance', 'Confirmar responsable'] },
+      { name: 'Planificación', items: ['Definir tareas y responsables', 'Establecer fechas clave', 'Definir KPI y riesgos'] },
+      { name: 'Ejecución', items: ['Ejecutar actividades', 'Coordinar avances', 'Completar entregables'] },
+      { name: 'Seguimiento y Control', items: ['Comparar real vs. planeado', 'Revisar KPI de éxito', 'Resolver bloqueos'] },
+      { name: 'Cierre', items: ['Validar objetivo y KPI', 'Entregar resultado final', 'Documentar lecciones'] },
+    ];
+    const demoProjects = [
+      {
+        id: 'p1', name: 'Reducción de Merma — Fruver', objective: 'Bajar la merma de fruver del 5% al 2.5% en 90 días.',
+        owner: 'Donaldo', team: 'Compras, Tiendas', kpi: 'Merma < 2.5%',
+        stages: STAGES_5.map((s, idx) => ({ name: s.name, checks: s.items.map((t, j) => ({ text: t, done: idx < 2 || (idx === 2 && j === 0), owner: 'Donaldo', due: '2026-12-20' })) }))
+      },
+      {
+        id: 'p2', name: 'Escuela de Administradores', objective: 'Capacitar al 100% de administradores en estándares operativos.',
+        owner: 'Donaldo', team: 'Talento Humano', kpi: '100% certificados',
+        stages: STAGES_5.map((s, idx) => ({ name: s.name, checks: s.items.map((t) => ({ text: t, done: idx < 1, owner: 'Donaldo', due: '2026-12-28' })) }))
+      }
+    ];
+    let activeProjId = 'p1', activeStageIdx = 0;
+
     function goView(key) {
       document.querySelectorAll('.view-panel').forEach((v) => v.classList.remove('active'));
       const target = document.getElementById('view-' + key);
@@ -311,15 +355,114 @@
       const pending = document.querySelectorAll('#view-inicio .todo:not(.done)').length;
       document.getElementById('prioCount').textContent = pending + ' pendiente(s)';
     }
-    function bumpProj(el, color) {
-      const pctEl = el.querySelector('.pct');
-      const fill = el.querySelector('.bar-fill');
-      let v = parseInt(pctEl.textContent, 10) || 0;
-      v = v >= 100 ? 10 : Math.min(100, v + 10);
-      pctEl.textContent = v + '%';
-      fill.style.width = v + '%';
-      fill.style.background = color;
+    function calcProj(p) {
+      let total = 0, done = 0, actIdx = -1;
+      p.stages.forEach((s, i) => {
+        const sd = s.checks.filter((c) => c.done).length;
+        total += s.checks.length; done += sd;
+        if (sd < s.checks.length && actIdx === -1) actIdx = i;
+      });
+      const allDone = done === total && total > 0;
+      if (actIdx === -1) actIdx = p.stages.length - 1;
+      return { total, done, pct: total ? Math.round((done / total) * 100) : 0, actIdx, allDone };
     }
+    function renderDemoProjects() {
+      const sum = document.getElementById('homeProjSummary');
+      const list = document.getElementById('demoProjList');
+      if (sum) {
+        sum.innerHTML = demoProjects.map((p) => {
+          const m = calcProj(p);
+          return '<div class="proj-row" onclick="goView(\'proyectos\');openDemoProj(\'' + p.id + '\')">' +
+            '<div class="proj-top"><span>' + p.name + '</span><span class="pct">' + m.pct + '%</span></div>' +
+            '<div class="bar-bg"><div class="bar-fill" style="width:' + m.pct + '%;background:' + (m.allDone ? '#10B981' : '#F59E0B') + ';"></div></div></div>';
+        }).join('');
+      }
+      if (list) {
+        list.innerHTML = demoProjects.map((p) => {
+          const m = calcProj(p);
+          return '<div class="proj-card">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;"><strong>' + p.name + '</strong><span class="pill">' + (m.allDone ? 'Finalizado' : 'Etapa ' + (m.actIdx + 1) + '/5') + '</span></div>' +
+            '<p style="font-size:12.5px;color:var(--muted);">' + p.objective + '</p>' +
+            '<div style="font-size:12px;color:var(--muted);">👤 ' + p.owner + ' · 🤝 ' + p.team + '</div>' +
+            '<div class="bar-bg"><div class="bar-fill" style="width:' + m.pct + '%;background:#F59E0B;"></div></div>' +
+            '<div style="display:flex;gap:6px;"><button class="btn btn-gold" style="flex:1;" onclick="openDemoProj(\'' + p.id + '\')">▶ Abrir proyecto (' + m.pct + '%)</button><button class="btn" onclick="demoPdf(\'' + p.id + '\')">📄 PDF</button></div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+    function openDemoProj(pid) {
+      activeProjId = pid;
+      const p = demoProjects.find((x) => x.id === pid);
+      if (!p) return;
+      activeStageIdx = calcProj(p).actIdx;
+      renderDemoExec();
+    }
+    function renderDemoExec() {
+      const box = document.getElementById('demoProjExec');
+      const p = demoProjects.find((x) => x.id === activeProjId);
+      if (!box || !p) return;
+      const m = calcProj(p);
+      const st = p.stages[activeStageIdx];
+      box.style.display = 'block';
+      box.innerHTML =
+        '<div class="card-hdr"><div><h2>' + p.name + '</h2><div style="font-size:12px;color:var(--muted);">👤 ' + p.owner + ' · 🤝 ' + p.team + ' · Avance: ' + m.pct + '% (' + (m.allDone ? 'Finalizado' : 'En curso') + ')</div></div><button class="btn btn-gold" onclick="demoPdf(\'' + p.id + '\')">📄 Descargar Resumen PDF</button></div>' +
+        '<div class="quote" style="margin-bottom:10px;">🎯 ' + p.objective + '</div>' +
+        '<div class="stepper">' + p.stages.map((s, i) => {
+          const sd = s.checks.filter((c) => c.done).length === s.checks.length;
+          const cls = sd ? 'done' : (i === m.actIdx ? 'active' : '');
+          return '<button class="step-btn ' + cls + '" onclick="activeStageIdx=' + i + ';renderDemoExec()">' + (sd ? '✓ ' : (i + 1) + '. ') + s.name + '</button>';
+        }).join('') + '</div>' +
+        st.checks.map((c, ci) =>
+          '<div class="todo ' + (c.done ? 'done' : '') + '" onclick="toggleDemoCheck(' + ci + ')"><div class="chk">' + (c.done ? '✓' : '') + '</div><span>' + c.text + '</span></div>'
+        ).join('');
+    }
+    function toggleDemoCheck(ci) {
+      const p = demoProjects.find((x) => x.id === activeProjId);
+      if (!p) return;
+      const prevAct = calcProj(p).actIdx;
+      p.stages[activeStageIdx].checks[ci].done = !p.stages[activeStageIdx].checks[ci].done;
+      const m = calcProj(p);
+      if (m.actIdx > prevAct) activeStageIdx = m.actIdx;
+      renderDemoProjects();
+      renderDemoExec();
+    }
+    function toggleNewProjForm() {
+      const b = document.getElementById('newProjBox');
+      b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    }
+    function createDemoProj() {
+      const name = document.getElementById('npName').value.trim();
+      const obj = document.getElementById('npObj').value.trim();
+      if (!name || !obj) return;
+      demoProjects.unshift({
+        id: 'p' + Date.now(), name, objective: obj,
+        owner: document.getElementById('npOwner').value.trim() || 'Donaldo',
+        team: document.getElementById('npTeam').value.trim() || 'Equipo',
+        kpi: 'Por definir',
+        stages: STAGES_5.map((s) => ({ name: s.name, checks: s.items.map((t) => ({ text: t, done: false, owner: 'Donaldo', due: '2026-12-30' })) }))
+      });
+      document.getElementById('newProjBox').style.display = 'none';
+      renderDemoProjects();
+      openDemoProj(demoProjects[0].id);
+    }
+    function demoPdf(pid) {
+      const p = demoProjects.find((x) => x.id === pid);
+      if (!p || !window.jspdf) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const m = calcProj(p);
+      doc.setFillColor(11, 15, 25); doc.rect(0, 0, 595, 76, 'F');
+      doc.setTextColor(248, 250, 252); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+      doc.text('Notiq · ' + p.name, 40, 34);
+      doc.setFontSize(10); doc.setTextColor(245, 158, 11);
+      doc.text('Avance: ' + m.pct + '% (' + (m.allDone ? 'Finalizado' : 'Etapa ' + (m.actIdx + 1) + '/5') + ')', 40, 56);
+      doc.setTextColor(30, 41, 59); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+      doc.text('Objetivo: ' + p.objective, 40, 105);
+      doc.text('Responsable: ' + p.owner + '   |   Equipo: ' + p.team, 40, 125);
+      doc.save('demo-' + p.id + '.pdf');
+    }
+    renderDemoProjects();
+    openDemoProj('p1');
   </script>
 </body>
 </html>
