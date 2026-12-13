@@ -3019,7 +3019,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           await loadGoogleTaskLists();
           void loadGoogleCalendarWeek();
         }
-        showToast('✅ Sesión iniciada con Google');
       } catch (err) {
         const code = err && err.code;
         if (code === 'auth/popup-blocked') {
@@ -6104,7 +6103,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           void loadGoogleTaskLists();
           void loadGoogleCalendarWeek();
         }
-        showToast('✅ Sesión iniciada con Google');
       }).catch(() => {});
       onAuthStateChanged(workspaceAuth, (user) => {
         if (isAuthorizedOwnerUser(user)) {
