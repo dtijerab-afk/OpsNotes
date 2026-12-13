@@ -2011,6 +2011,12 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
   #maeProjList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   #maeProjList .mae-empty-state { grid-column: 1 / -1; }
 }
+.mae-att-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mae-att-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--mae-radius-pill); background: var(--mae-bg-subtle); border: 1px solid var(--mae-border); font-size: 12px; font-weight: 600; color: var(--mae-text-primary); max-width: 100%; }
+.mae-att-link { color: var(--mae-cobalt); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.mae-att-link:hover { text-decoration: underline; }
+.mae-att-del { color: var(--mae-text-muted); font-size: 14px; line-height: 1; padding: 0 2px; cursor: pointer; }
+.mae-att-del:hover { color: var(--mae-danger); }
   </style>
 </head>
 <body>
@@ -2412,6 +2418,14 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               </div>
               <div id="maeAutoHistoryBox" style="margin-top:8px;font-size:12px;color:var(--mae-text-secondary);"></div>
             </div>
+            <div class="mae-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <h3 style="margin:0;font-size:15px;font-weight:800;color:var(--mae-text-primary);">🔗 Conexiones con Google</h3>
+                <span id="maeGoogleConnBadge" class="mae-tag mae-tag-amber">Sin conectar</span>
+              </div>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--mae-text-secondary);">Conecta tu cuenta para adjuntar archivos en Google Drive, sincronizar recordatorios con Google Tasks y traer o agendar eventos de Google Calendar.</p>
+              <button type="button" id="maeBtnConnectGoogle" class="mae-btn mae-btn-primary mae-btn-xs">Conectar Google (Drive, Tasks y Calendario)</button>
+            </div>
             <div class="mae-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
               <div>
                 <h3 style="margin:0;font-size:15px;font-weight:800;color:var(--mae-text-primary);">Cuenta</h3>
@@ -2447,6 +2461,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           <button type="button" class="mae-nav-item mae-desktop-only" data-mae-nav="projects"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Proyectos</span></button>
           <button type="button" class="mae-nav-item" data-mae-nav="more"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span>Más</span></button>
         </nav>
+        <input type="file" id="maeFileUploadInput" style="display:none;" />
       </div>
     </div>
 
@@ -2670,6 +2685,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
     const GTASKS_SCOPES = [
       'https://www.googleapis.com/auth/tasks',
       'https://www.googleapis.com/auth/calendar.events',
+      'https://www.googleapis.com/auth/drive.file',
     ];
 
     let db = null;
@@ -5532,6 +5548,119 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               '<div class="mae-confirm-box" id="mae-rdel-' + U.esc(r.id) + '"><span class="mae-confirm-text">¿Eliminar recordatorio?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(r.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(r.id) + '">No</button></div></div></article>';
           }).join('');
         },
+        parseAttachments(text) {
+          const lines = String(text || '').split('\n');
+          const cleanLines = [];
+          const attachments = [];
+          const re = /^\[Adjunto:\s*(.+?)\]\((https?:\/\/[^\s)]+)\)\s*$/;
+          lines.forEach((line) => {
+            const m = line.match(re);
+            if (m) attachments.push({ name: m[1].trim(), url: m[2].trim() });
+            else cleanLines.push(line);
+          });
+          return { cleanText: cleanLines.join('\n').trim(), attachments };
+        },
+        serializeWithAttachments(cleanText, attachments) {
+          const base = String(cleanText || '').trim();
+          const attLines = (attachments || []).map((a) => '[Adjunto: ' + String(a.name || 'Archivo').replace(/[\[\]\r\n]/g, '') + '](' + a.url + ')');
+          return [base].concat(attLines).filter(Boolean).join('\n');
+        },
+        renderAttachmentChips(kind, id, attachments) {
+          if (!attachments || !attachments.length) return '';
+          return '<div class="mae-att-list">' + attachments.map((a) =>
+            '<span class="mae-att-chip"><a class="mae-att-link" href="' + U.esc(a.url) + '" target="_blank" rel="noopener noreferrer">📎 ' + U.esc(a.name) + ' ↗</a>' +
+            '<button type="button" class="mae-att-del" data-att-del="1" data-att-kind="' + U.esc(kind) + '" data-id="' + U.esc(id) + '" data-att-url="' + U.esc(a.url) + '" title="Quitar adjunto">×</button></span>'
+          ).join('') + '</div>';
+        },
+        async getOrCreateDriveFolder(token) {
+          const folderName = 'Mi Agenda Ejecutiva - Adjuntos';
+          const q = encodeURIComponent("name = '" + folderName + "' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
+          const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.files && data.files.length > 0) return data.files[0].id;
+          }
+          const cRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: folderName, mimeType: 'application/vnd.google-apps.folder' })
+          });
+          if (!cRes.ok) return null;
+          const cData = await cRes.json();
+          return cData.id || null;
+        },
+        async uploadFileToDrive(file) {
+          const token = await this.ensureGoogleToken();
+          if (!token) return null;
+          const folderId = await this.getOrCreateDriveFolder(token);
+          const meta = { name: file.name || 'archivo', parents: folderId ? [folderId] : undefined };
+          const form = new FormData();
+          form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+          form.append('file', file);
+          const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + token },
+            body: form
+          });
+          if (!res.ok) throw new Error('Drive upload ' + res.status);
+          const data = await res.json();
+          const url = data.webViewLink || ('https://drive.google.com/file/d/' + data.id + '/view');
+          return { name: data.name || file.name, url };
+        },
+        triggerAttach(kind, id) {
+          const inp = document.getElementById('maeFileUploadInput');
+          if (!inp) return;
+          inp.value = '';
+          inp.onchange = async () => {
+            const file = inp.files && inp.files[0];
+            if (!file) return;
+            showToast('⏳ Subiendo "' + file.name + '" a Google Drive...');
+            try {
+              const uploaded = await this.uploadFileToDrive(file);
+              if (!uploaded) return;
+              if (kind === 'project') {
+                const p = this.data.projects.find((x) => x.id === id);
+                if (!p) return;
+                const parsed = this.parseAttachments(p.objective);
+                p.objective = this.serializeWithAttachments(parsed.cleanText, parsed.attachments.concat([uploaded]));
+                this.saveLocal(); this.refreshAll();
+                await this.fsSaveProject(p).catch(() => {});
+              } else {
+                const n = this.data.ideas.find((x) => x.id === id);
+                if (!n) return;
+                const parsed = this.parseAttachments(n.description);
+                n.description = this.serializeWithAttachments(parsed.cleanText, parsed.attachments.concat([uploaded]));
+                this.saveLocal(); this.refreshAll();
+                await this.fsSaveNote(n).catch(() => {});
+              }
+              showToast('📎 Archivo adjuntado y guardado en Drive');
+            } catch (err) {
+              console.error(err);
+              showToast('⚠️ No se pudo subir el archivo. Conecta Google en "Más".');
+            }
+          };
+          inp.click();
+        },
+        async removeAttachment(kind, id, url) {
+          if (kind === 'project') {
+            const p = this.data.projects.find((x) => x.id === id);
+            if (!p) return;
+            const parsed = this.parseAttachments(p.objective);
+            p.objective = this.serializeWithAttachments(parsed.cleanText, parsed.attachments.filter((a) => a.url !== url));
+            this.saveLocal(); this.refreshAll();
+            await this.fsSaveProject(p).catch(() => {});
+          } else {
+            const n = this.data.ideas.find((x) => x.id === id);
+            if (!n) return;
+            const parsed = this.parseAttachments(n.description);
+            n.description = this.serializeWithAttachments(parsed.cleanText, parsed.attachments.filter((a) => a.url !== url));
+            this.saveLocal(); this.refreshAll();
+            await this.fsSaveNote(n).catch(() => {});
+          }
+          showToast('Adjunto quitado');
+        },
         openNoteForm(n) {
           document.getElementById('maeNoteFormError').classList.remove('visible');
           document.getElementById('maeNoteId').value = n ? n.id : '';
@@ -5539,7 +5668,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           document.getElementById('maeNoteFolder').value = n ? n.folder : (this.noteState.folder && this.noteState.folder !== 'Todas' ? this.noteState.folder : 'Operaciones Retail');
           document.getElementById('maeNoteImpact').value = n ? n.impact : 'Medio';
           document.getElementById('maeNoteTags').value = n ? (n.tags || []).join(', ') : '';
-          document.getElementById('maeNoteDesc').value = n ? n.description : '';
+          document.getElementById('maeNoteDesc').value = n ? this.parseAttachments(n.description).cleanText : '';
           document.getElementById('maeNoteFormHeading').textContent = n ? 'Editar Apunte' : 'Nuevo Apunte';
           document.getElementById('maeNoteForm').classList.add('open');
           document.getElementById('maeNoteTitle').focus();
@@ -5568,10 +5697,12 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           if (!list.length) { box.innerHTML = backBtn + '<div class="mae-empty-state"><strong>Sin apuntes</strong><p>Pulsa "+ Nuevo" para registrar uno.</p></div>'; return; }
           box.innerHTML = backBtn + list.map((n) => {
             const it = n.impact === 'Alto' ? 'mae-tag-red' : (n.impact === 'Medio' ? 'mae-tag-amber' : 'mae-tag-emerald');
+            const parsed = this.parseAttachments(n.description);
             return '<article class="mae-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px;"><h3 style="margin:0;font-size:15px;font-weight:800;">' + U.esc(n.title) + '</h3><button type="button" class="mae-btn-star ' + (n.favorite ? 'active' : '') + '" data-action="fav" data-id="' + U.esc(n.id) + '">' + (n.favorite ? '★' : '☆') + '</button></div>' +
-              (n.description ? '<p style="margin:0 0 8px;font-size:13.5px;color:var(--mae-text-secondary);white-space:pre-line;">' + U.esc(n.description) + '</p>' : '') +
-              '<div style="display:flex;flex-wrap:wrap;gap:5px;"><span class="mae-tag mae-tag-violet">' + U.esc(n.folder) + '</span><span class="mae-tag ' + it + '">Impacto ' + U.esc(n.impact) + '</span>' + (n.tags || []).map((t) => '<span class="mae-tag">#' + U.esc(t) + '</span>').join('') + '</div>' +
-              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;"><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(n.id) + '">Editar</button><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(n.id) + '">Eliminar</button></div>' +
+              (parsed.cleanText ? '<p style="margin:0 0 8px;font-size:13.5px;color:var(--mae-text-secondary);white-space:pre-line;">' + U.esc(parsed.cleanText) + '</p>' : '') +
+              this.renderAttachmentChips('note', n.id, parsed.attachments) +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="mae-tag mae-tag-violet">' + U.esc(n.folder) + '</span><span class="mae-tag ' + it + '">Impacto ' + U.esc(n.impact) + '</span>' + (n.tags || []).map((t) => '<span class="mae-tag">#' + U.esc(t) + '</span>').join('') + '</div>' +
+              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="attach" data-id="' + U.esc(n.id) + '">📎 Adjuntar</button><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(n.id) + '">Editar</button><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(n.id) + '">Eliminar</button></div>' +
               '<div class="mae-confirm-box" id="mae-ndel-' + U.esc(n.id) + '"><span class="mae-confirm-text">¿Eliminar apunte?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(n.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(n.id) + '">No</button></div></div></article>';
           }).join('');
         },
@@ -5586,7 +5717,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           document.getElementById('maeProjFormError').classList.remove('visible');
           document.getElementById('maeProjId').value = p ? p.id : '';
           document.getElementById('maeProjName').value = p ? p.name : '';
-          document.getElementById('maeProjObjective').value = p ? p.objective : '';
+          document.getElementById('maeProjObjective').value = p ? this.parseAttachments(p.objective).cleanText : '';
           document.getElementById('maeProjOwner').value = p ? p.owner : '';
           document.getElementById('maeProjLevel').value = p ? p.level : 'Alto';
           document.getElementById('maeProjStart').value = p ? p.startDate : U.today();
@@ -5632,7 +5763,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             const stTag = p.status === 'Completado' ? 'mae-tag-emerald' : (p.status === 'En pausa' ? 'mae-tag-amber' : 'mae-tag-blue');
             const lvlTag = p.level === 'Crítico' ? 'mae-tag-red' : (p.level === 'Alto' ? 'mae-tag-amber' : '');
             return '<article class="mae-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><h3 style="margin:0;font-size:16px;font-weight:800;color:var(--mae-text-primary);">' + U.esc(p.name) + '</h3><div style="font-size:12.5px;color:var(--mae-text-secondary);margin-top:2px;">👤 ' + U.esc(p.owner || 'Sin responsable') + '</div></div><span class="mae-tag ' + stTag + '">' + U.esc(p.status) + '</span></div>' +
-              (p.objective ? '<p style="margin:8px 0 0;font-size:13px;color:var(--mae-text-secondary);">' + U.esc(p.objective) + '</p>' : '') +
+              ((() => { const parsed = this.parseAttachments(p.objective); return (parsed.cleanText ? '<p style="margin:8px 0 0;font-size:13px;color:var(--mae-text-secondary);white-space:pre-line;">' + U.esc(parsed.cleanText) + '</p>' : '') + this.renderAttachmentChips('project', p.id, parsed.attachments); })()) +
               '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="mae-tag ' + lvlTag + '">Nivel ' + U.esc(p.level) + '</span>' + (p.kpi ? '<span class="mae-tag mae-tag-violet">KPI: ' + U.esc(p.kpi) + '</span>' : '') + (p.endDate ? '<span class="mae-tag">Fin: ' + U.shortDate(p.endDate) + '</span>' : '') + diffTag + '</div>' +
               (st.length ? '<div style="margin-top:10px;"><div style="font-size:11.5px;font-weight:700;color:var(--mae-text-secondary);">Etapas (' + doneCount + '/' + st.length + ')</div><div class="mae-stage-segments">' + st.map((s) => '<div class="mae-stage-seg ' + (s.status === 'Completada' ? 'completada' : (s.status === 'En curso' ? 'en-curso' : '')) + '"></div>').join('') + '</div></div>' : '') +
               '<div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>Avance general</span><span style="color:var(--mae-emerald);">' + p.progress + '%</span></div><div class="mae-progress-track"><div class="mae-progress-fill" style="width:' + p.progress + '%;"></div></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;"><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="minus" data-id="' + U.esc(p.id) + '">-10%</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="plus" data-id="' + U.esc(p.id) + '">+10%</button>' + (st.length ? '<button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="sync" data-id="' + U.esc(p.id) + '">Sincronizar %</button>' : '') + '</div></div>' +
@@ -5655,7 +5786,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
                   '<div class="mae-confirm-box" id="mae-sdel-' + U.esc(s.id) + '"><span class="mae-confirm-text">¿Eliminar esta etapa?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(p.id) + '" data-stage-id="' + U.esc(s.id) + '">No</button></div></div></div></div>';
               }).join('') : '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><button type="button" class="mae-btn mae-btn-emerald mae-btn-xs" data-action="tplPmi" data-id="' + U.esc(p.id) + '">Cargar PMI (5 etapas)</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="tplOp" data-id="' + U.esc(p.id) + '">Cargar Operativa (5 etapas)</button></div>') +
               '<div style="display:flex;gap:6px;margin-top:8px;"><input type="text" id="mae-qs-' + U.esc(p.id) + '" class="mae-form-control" placeholder="+ Agregar etapa..." style="padding:8px 10px;" /><button type="button" class="mae-btn mae-btn-navy mae-btn-xs" data-action="qadd" data-id="' + U.esc(p.id) + '">+ Agregar etapa</button></div></div>' +
-              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;"><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(p.id) + '">Editar</button><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(p.id) + '">Eliminar</button></div>' +
+              '<div style="display:flex;justify-content:flex-end;gap:4px;border-top:1px solid var(--mae-border-subtle);padding-top:8px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="attach" data-id="' + U.esc(p.id) + '">📎 Adjuntar</button><button type="button" class="mae-btn mae-btn-ghost mae-btn-xs" data-action="edit" data-id="' + U.esc(p.id) + '">Editar</button><button type="button" class="mae-btn mae-btn-ghost-danger mae-btn-xs" data-action="askdel" data-id="' + U.esc(p.id) + '">Eliminar</button></div>' +
               '<div class="mae-confirm-box" id="mae-pdel-' + U.esc(p.id) + '"><span class="mae-confirm-text">¿Eliminar proyecto?</span><div class="mae-confirm-actions"><button type="button" class="mae-btn mae-btn-danger mae-btn-xs" data-action="confdel" data-id="' + U.esc(p.id) + '">Sí</button><button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" data-action="canddel" data-id="' + U.esc(p.id) + '">No</button></div></div></article>';
           }).join('');
         },
@@ -5727,6 +5858,8 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           set('maeMetRemActive', remAct); set('maeMetNotes', this.data.ideas.length); set('maeMetProjActive', this.data.projects.filter((p) => p.status !== 'Completado').length);
           set('maeMetStages', stDone + '/' + stTotal); set('maeMetChecklist', ckDone + '/' + ckTotal); set('maeMetEvents', this.data.events.length);
           const accEl = document.getElementById('maeAccountEmail'); if (accEl) accEl.textContent = currentUser?.email || ALLOWED_OWNER_EMAIL;
+          const gBadge = document.getElementById('maeGoogleConnBadge');
+          if (gBadge) { const ok = Boolean(gTasksAccessToken); gBadge.textContent = ok ? 'Conectado' : 'Sin conectar'; gBadge.className = 'mae-tag ' + (ok ? 'mae-tag-emerald' : 'mae-tag-amber'); }
           const badge = document.getElementById('maeNotifBadge');
           const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
           if (badge) { badge.textContent = perm === 'granted' ? 'Activas' : (perm === 'denied' ? 'Bloqueadas' : 'Pendiente'); badge.className = 'mae-tag ' + (perm === 'granted' ? 'mae-tag-emerald' : 'mae-tag-amber'); }
@@ -5787,6 +5920,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           document.getElementById('maeBtnCloseQuick')?.addEventListener('click', () => this.closeQuick());
           document.getElementById('maeBtnTodayAddRem')?.addEventListener('click', () => { this.go('reminders'); this.openRemForm(); });
           document.getElementById('maeBtnTodayGoCal')?.addEventListener('click', () => this.go('calendar'));
+          document.getElementById('maeBtnConnectGoogle')?.addEventListener('click', async () => { const tk = await this.ensureGoogleToken(); if (tk) { gTasksConnected = true; await loadGoogleTaskLists(); void loadGoogleCalendarWeek(); this.renderMore(); showToast('✅ Google conectado (Drive, Tasks y Calendario)'); } });
           document.getElementById('maeTodayReminders')?.addEventListener('click', async (e) => {
             const btn = e.target.closest('[data-today-toggle]');
             if (!btn) return;
@@ -5884,7 +6018,8 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             const editId = document.getElementById('maeNoteId').value;
             const ex = editId ? this.data.ideas.find((x) => x.id === editId) : null;
             const id = ex ? ex.id : U.safeId('note', U.uid('note'));
-            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), title, folder: document.getElementById('maeNoteFolder').value, impact: document.getElementById('maeNoteImpact').value, tags: U.tags(document.getElementById('maeNoteTags').value), description: document.getElementById('maeNoteDesc').value.trim(), favorite: ex ? ex.favorite : false };
+            const prevAtt = ex ? this.parseAttachments(ex.description).attachments : [];
+            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), title, folder: document.getElementById('maeNoteFolder').value, impact: document.getElementById('maeNoteImpact').value, tags: U.tags(document.getElementById('maeNoteTags').value), description: this.serializeWithAttachments(document.getElementById('maeNoteDesc').value.trim(), prevAtt), favorite: ex ? ex.favorite : false };
             if (ex) this.data.ideas = this.data.ideas.map((x) => x.id === id ? item : x);
             else this.data.ideas.unshift(item);
             this.saveLocal(); document.getElementById('maeNoteForm').classList.remove('open'); this.refreshAll();
@@ -5895,10 +6030,13 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             const fBtn = e.target.closest('[data-folder]');
             if (fBtn) { this.noteState.folder = fBtn.dataset.folder; this.renderNotes(); return; }
             if (e.target.closest('#maeBtnBackFolders')) { this.noteState.folder = null; this.renderNotes(); return; }
+            const delAtt = e.target.closest('[data-att-del]');
+            if (delAtt) { await this.removeAttachment(delAtt.dataset.attKind, delAtt.dataset.id, delAtt.dataset.attUrl); return; }
             const btn = e.target.closest('[data-action]');
             if (!btn) return;
             const action = btn.dataset.action, id = btn.dataset.id, item = this.data.ideas.find((x) => x.id === id);
-            if (action === 'fav' && item) { item.favorite = !item.favorite; this.saveLocal(); this.renderNotes(); await this.fsSaveNote(item).catch(console.error); }
+            if (action === 'attach' && item) { this.triggerAttach('note', id); }
+            else if (action === 'fav' && item) { item.favorite = !item.favorite; this.saveLocal(); this.renderNotes(); await this.fsSaveNote(item).catch(console.error); }
             else if (action === 'edit' && item) { this.openNoteForm(item); }
             else if (action === 'askdel') { document.getElementById('mae-ndel-' + id)?.classList.add('open'); }
             else if (action === 'canddel') { document.getElementById('mae-ndel-' + id)?.classList.remove('open'); }
@@ -5925,7 +6063,8 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             const editId = document.getElementById('maeProjId').value;
             const ex = editId ? this.data.projects.find((x) => x.id === editId) : null;
             const id = ex ? ex.id : U.safeId('proj', U.uid('proj'));
-            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), name, objective: document.getElementById('maeProjObjective').value.trim(), owner: document.getElementById('maeProjOwner').value.trim(), level: document.getElementById('maeProjLevel').value, startDate: document.getElementById('maeProjStart').value, endDate: document.getElementById('maeProjEnd').value, status: document.getElementById('maeProjStatus').value, progress: Number(document.getElementById('maeProjProgress').value) || 0, kpi: document.getElementById('maeProjKpi').value.trim(), risks: document.getElementById('maeProjRisks').value.trim(), stages: this.projState.formStages.map((s) => ({ ...s })) };
+            const prevAtt = ex ? this.parseAttachments(ex.objective).attachments : [];
+            const item = { id, docId: id, legacyId: ex ? ex.legacyId : Date.now(), name, objective: this.serializeWithAttachments(document.getElementById('maeProjObjective').value.trim(), prevAtt), owner: document.getElementById('maeProjOwner').value.trim(), level: document.getElementById('maeProjLevel').value, startDate: document.getElementById('maeProjStart').value, endDate: document.getElementById('maeProjEnd').value, status: document.getElementById('maeProjStatus').value, progress: Number(document.getElementById('maeProjProgress').value) || 0, kpi: document.getElementById('maeProjKpi').value.trim(), risks: document.getElementById('maeProjRisks').value.trim(), stages: this.projState.formStages.map((s) => ({ ...s })) };
             if (ex) this.data.projects = this.data.projects.map((x) => x.id === id ? item : x);
             else { this.data.projects.unshift(item); if (item.stages.length) this.projState.expandedProj[id] = true; }
             this.saveLocal(); document.getElementById('maeProjForm').classList.remove('open'); this.projState.formStages = []; this.refreshAll();
@@ -5934,6 +6073,8 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           });
           const projList = document.getElementById('maeProjList');
           projList?.addEventListener('click', async (e) => {
+            const delAtt = e.target.closest('[data-att-del]');
+            if (delAtt) { await this.removeAttachment(delAtt.dataset.attKind, delAtt.dataset.id, delAtt.dataset.attUrl); return; }
             const btn = e.target.closest('[data-action]');
             if (!btn) return;
             const action = btn.dataset.action, pid = btn.dataset.id, sid = btn.dataset.stageId, itemId = btn.dataset.itemId;
@@ -5949,6 +6090,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               } else if (action === 'toggle') { this.projState.expandedProj[pid] = !this.projState.expandedProj[pid]; this.renderProjects(); }
               else if (action === 'tplPmi' || action === 'tplOp') { p.stages = action === 'tplPmi' ? buildPmiStages() : buildOpStages(); this.projState.expandedProj[pid] = true; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast(action === 'tplPmi' ? 'Plantilla PMI (5) cargada' : 'Plantilla Operativa (5) cargada'); }
               else if (action === 'qadd') { const inp = document.getElementById('mae-qs-' + pid), nm = inp ? inp.value.trim() : ''; if (!nm) { showToast('Escribe el nombre de la etapa'); return; } const ns = { id: U.uid('st'), guideKey: '', name: nm, owner: p.owner || '', dueDate: '', status: 'Pendiente', progress: 0, notes: '', points: [], checklist: [] }; p.stages = p.stages.concat([ns]); this.projState.expandedProj[pid] = true; this.projState.expandedStage[ns.id] = true; this.saveLocal(); this.refreshAll(); await this.fsSaveProject(p).catch(console.error); showToast('Etapa agregada'); }
+              else if (action === 'attach') { this.triggerAttach('project', pid); }
               else if (action === 'edit') { this.openProjForm(p); }
               else if (action === 'askdel') { document.getElementById('mae-pdel-' + pid)?.classList.add('open'); }
               else if (action === 'canddel') { document.getElementById('mae-pdel-' + pid)?.classList.remove('open'); }
