@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -2049,6 +2049,52 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
   .mae-stepper { grid-template-columns: repeat(5, minmax(58px, 1fr)); overflow-x: auto; padding-bottom: 4px; }
   .mae-fstage-meta, .mae-exec-meta-grid { grid-template-columns: 1fr; padding-left: 0; }
 }
+/* NOTIQ CORPORATE MINIMALIST VISUAL DESIGN + COLOR SWITCHER */
+:root { --notiq-accent: #3B82F6; --notiq-accent-contrast: #0B0F19; }
+h1, h2, h3, .mae-module-name, .mae-sub-title, .mae-form-title, .mae-hero-greeting { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+.mae-kpi-num, .mae-module-badge, .mae-metric-val, .mae-stage-meta, .mae-cal-day { font-variant-numeric: tabular-nums; }
+body.dark-mode .mae-shell {
+  --mae-bg-app: #0B0F19;
+  --mae-bg-card: #111827;
+  --mae-bg-subtle: #161F30;
+  --mae-bg-input: #161F30;
+  --mae-bg-seg: #161F30;
+  --mae-bg-nav: #111827;
+  --mae-border: #1F2937;
+  --mae-border-subtle: #1F2937;
+  --mae-cobalt: var(--notiq-accent);
+  --mae-blue: var(--notiq-accent);
+  --mae-shadow-card: none;
+  --mae-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+body.dark-mode .mae-card, body.dark-mode .mae-inline-form, body.dark-mode .mae-shell .mae-module-card {
+  background: #111827; border: 1px solid #1F2937; border-radius: 12px; box-shadow: none;
+}
+body.dark-mode .mae-shell .mae-module-card { border-top-width: 4px; }
+body.dark-mode .mae-form-control, body.dark-mode .mae-exec-item, body.dark-mode .mae-fstage-item, body.dark-mode .mae-team-box {
+  background: #161F30; border-color: #334155; border-radius: 8px;
+}
+body.dark-mode .mae-tag-emerald { background: #062E24; color: #34D399; }
+body.dark-mode .mae-tag-amber { background: #2A1F08; color: #FBBF24; }
+body.dark-mode .mae-tag-red { background: #2D1216; color: #FCA5A5; }
+.mae-btn, .mae-form-control { border-radius: 8px; }
+.mae-tag, .mae-module-badge, .mae-progress-track, .mae-progress-fill { border-radius: 9999px; }
+.mae-progress-track { height: 8px; }
+.mae-progress-fill { background: var(--notiq-accent); }
+.mae-btn-primary, .mae-btn-header-add { background: var(--notiq-accent); color: var(--notiq-accent-contrast); font-weight: 800; }
+.mae-obj-highlight { border-left: 4px solid var(--notiq-accent); border-radius: 12px; }
+.mae-step-btn.active { border-color: var(--notiq-accent); background: rgba(59, 130, 246, 0.14); }
+.mae-step-btn.active .mae-step-num { background: var(--notiq-accent); color: var(--notiq-accent-contrast); border-color: var(--notiq-accent); }
+@media (min-width: 900px) {
+  .mae-shell { padding-left: 224px; }
+  .mae-bottom-nav { width: 224px; background: #111827; border-right: 1px solid #1F2937; backdrop-filter: none; }
+  body:not(.dark-mode) .mae-bottom-nav { background: var(--mae-bg-card); border-right: 1px solid var(--mae-border); }
+  .mae-nav-item.active { background: var(--notiq-accent); color: var(--notiq-accent-contrast); font-weight: 800; }
+  .mae-nav-plus { background: var(--notiq-accent); color: var(--notiq-accent-contrast); box-shadow: none; }
+}
+@media (min-width: 1200px) {
+  #maeProjList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
   </style>
 </head>
 <body>
@@ -2098,7 +2144,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         <div class="header-subtitle" style="color:#94A3B8;opacity:1;">Mi Agenda Ejecutiva</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <button class="dark-toggle" id="darkModeBtn" onclick="toggleDarkMode()" title="Cambiar a modo oscuro">🌙</button>
+        <button class="dark-toggle" id="colorThemeBtn" onclick="cycleAccentTheme()" title="Cambiar color de acento">🎨</button><button class="dark-toggle" id="darkModeBtn" onclick="toggleDarkMode()" title="Cambiar a modo oscuro">🌙</button>
         <div class="note-count" id="noteCount">0 notas</div>
       </div>
     </div>
@@ -5114,6 +5160,29 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
     window.copySummary = function () { navigator.clipboard?.writeText(summaryText); showToast('📋 ¡Copiado!'); };
     window.shareEmail = function () { window.location.href = 'mailto:?subject=Resumen OpsNotes&body=' + encodeURIComponent(summaryText); };
     window.shareNative = function () { navigator.share?.({ title: 'OpsNotes', text: summaryText }); };
+
+    const NOTIQ_ACCENTS = [
+      { name: 'Azul Notiq', hex: '#3B82F6', contrast: '#0B0F19' },
+      { name: 'Esmeralda', hex: '#10B981', contrast: '#0B0F19' },
+      { name: 'Ámbar', hex: '#F59E0B', contrast: '#0B0F19' },
+      { name: 'Violeta', hex: '#8B5CF6', contrast: '#F8FAFC' },
+    ];
+    function applyAccentTheme(idx) {
+      const item = NOTIQ_ACCENTS[idx % NOTIQ_ACCENTS.length] || NOTIQ_ACCENTS[0];
+      document.documentElement.style.setProperty('--notiq-accent', item.hex);
+      document.documentElement.style.setProperty('--notiq-accent-contrast', item.contrast);
+      document.documentElement.style.setProperty('--primary', item.hex);
+      try { localStorage.setItem('notiq_accent_v1', String(idx % NOTIQ_ACCENTS.length)); } catch (e) {}
+      return item;
+    }
+    window.cycleAccentTheme = function () {
+      let cur = 0;
+      try { cur = Number(localStorage.getItem('notiq_accent_v1') || '0') || 0; } catch (e) {}
+      const next = (cur + 1) % NOTIQ_ACCENTS.length;
+      const item = applyAccentTheme(next);
+      showToast('🎨 Color: ' + item.name);
+    };
+    try { applyAccentTheme(Number(localStorage.getItem('notiq_accent_v1') || '0') || 0); } catch (e) {}
 
     window.toggleDarkMode = function () {
       const nextDark = !document.body.classList.contains('dark-mode');
