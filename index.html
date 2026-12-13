@@ -2257,9 +2257,16 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               <button type="button" class="mae-btn-back" data-mae-nav="home" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
               <h2 class="mae-sub-title">Recordatorios</h2>
             </div>
-            <button type="button" id="maeBtnOpenRemForm" class="mae-btn-header-add">+ Nuevo</button>
+            <div style="display:flex;gap:6px;"><button type="button" id="maeBtnRemAiToggle" class="mae-btn-header-add">✨ IA</button><button type="button" id="maeBtnOpenRemForm" class="mae-btn-header-add">+ Nuevo</button></div>
           </header>
           <div class="mae-content">
+            <div id="maeRemAiBar" class="mae-card" style="display:none;margin-bottom:10px;">
+              <div style="font-size:12.5px;font-weight:800;color:var(--mae-text-primary);margin-bottom:6px;">✨ Crear recordatorio con IA</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input type="text" id="maeRemAiInput" class="mae-form-control" style="flex:1;min-width:180px;" placeholder="Ej. Llamar a proveedor mañana a las 9am urgente" />
+                <button type="button" id="maeBtnRemAiRun" class="mae-btn mae-btn-primary mae-btn-xs">✨ Generar</button>
+              </div>
+            </div>
             <div class="mae-segmented" id="maeRemTabs">
               <button type="button" class="mae-seg-btn active" data-rem-tab="Activos">Activos</button>
               <button type="button" class="mae-seg-btn" data-rem-tab="Automáticos">Automáticos</button>
@@ -2315,7 +2322,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
                 <div class="mae-form-group"><label class="mae-form-label" for="maeNoteImpact">Impacto</label><select id="maeNoteImpact" class="mae-form-control"><option value="Alto">Alto</option><option value="Medio" selected>Medio</option><option value="Bajo">Bajo</option></select></div>
               </div>
               <div class="mae-form-group"><label class="mae-form-label" for="maeNoteTags">Etiquetas (separadas por coma)</label><input type="text" id="maeNoteTags" class="mae-form-control" placeholder="retail, margen, ebitda" /></div>
-              <div class="mae-form-group"><label class="mae-form-label" for="maeNoteDesc">Descripción / Contenido</label><textarea id="maeNoteDesc" class="mae-form-control" placeholder="Desarrolla tu apunte o idea..."></textarea></div>
+              <div class="mae-form-group"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><label class="mae-form-label" for="maeNoteDesc" style="margin:0;">Descripción / Contenido</label><button type="button" id="maeBtnNoteAi" class="mae-btn mae-btn-secondary mae-btn-xs">✨ Mejorar / Resumir con IA</button></div><textarea id="maeNoteDesc" class="mae-form-control" placeholder="Desarrolla tu apunte o idea..."></textarea></div>
               <div class="mae-form-actions"><button type="submit" class="mae-btn mae-btn-violet mae-btn-block">Guardar Apunte</button><button type="button" id="maeBtnCancelNote" class="mae-btn mae-btn-secondary">Cancelar</button></div>
             </form>
             <div id="maeNotesContainer"></div>
@@ -2343,7 +2350,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               <input type="hidden" id="maeProjId" />
               <div id="maeProjFormError" class="mae-form-error"></div>
               <div class="mae-form-group"><label class="mae-form-label" for="maeProjName">Nombre del proyecto *</label><input type="text" id="maeProjName" class="mae-form-control" placeholder="Ej. MegaStock 2026" /></div>
-              <div class="mae-form-group mae-obj-highlight"><label class="mae-obj-highlight-label" for="maeProjObjective">🎯 Objetivo del proyecto *</label><textarea id="maeProjObjective" class="mae-form-control" placeholder="Describe claramente qué se busca lograr con este proyecto..."></textarea></div>
+              <div class="mae-form-group mae-obj-highlight"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><label class="mae-obj-highlight-label" for="maeProjObjective" style="margin:0;">🎯 Objetivo del proyecto *</label><button type="button" id="maeBtnProjAi" class="mae-btn mae-btn-primary mae-btn-xs">✨ Sugerir KPI, Riesgos y Etapas con IA</button></div><textarea id="maeProjObjective" class="mae-form-control" placeholder="Describe claramente qué se busca lograr con este proyecto..."></textarea></div>
               <div class="mae-form-row-2">
                 <div class="mae-form-group"><label class="mae-form-label" for="maeProjOwner">Responsable</label><input type="text" id="maeProjOwner" class="mae-form-control" placeholder="Ej. Donaldo" /></div>
                 <div class="mae-form-group"><label class="mae-form-label" for="maeProjSupportTeam">Equipo de apoyo</label><input type="text" id="maeProjSupportTeam" class="mae-form-control" placeholder="Ej. Compras, Logística" /></div>
@@ -2487,6 +2494,17 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
                 <button type="button" id="maeBtnTestNotif" class="mae-btn mae-btn-secondary mae-btn-xs">Probar aviso</button>
               </div>
               <div id="maeAutoHistoryBox" style="margin-top:8px;font-size:12px;color:var(--mae-text-secondary);"></div>
+            </div>
+            <div class="mae-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <h3 style="margin:0;font-size:15px;font-weight:800;color:var(--mae-text-primary);">✨ Asistente IA (Gratis)</h3>
+                <span id="maeAiKeyBadge" class="mae-tag mae-tag-amber">Sin clave</span>
+              </div>
+              <p style="margin:0 0 8px;font-size:12.5px;color:var(--mae-text-secondary);">Pega tu clave gratuita de Google Gemini para usar la IA en Recordatorios, Apuntes y Proyectos ($0). <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--mae-cobalt);font-weight:700;">Obtener clave gratis →</a></p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input type="password" id="maeAiKeyInput" class="mae-form-control" style="flex:1;min-width:180px;" placeholder="Pega tu clave de Google Gemini..." />
+                <button type="button" id="maeBtnSaveAiKey" class="mae-btn mae-btn-primary mae-btn-xs">Guardar clave</button>
+              </div>
             </div>
             <div class="mae-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
@@ -5758,6 +5776,27 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           }
           showToast('Adjunto quitado');
         },
+        async askGemini(promptText, expectJson) {
+          let key = '';
+          try { key = localStorage.getItem('notiq_gemini_key_v1') || ''; } catch (e) {}
+          if (!key) {
+            showToast('✨ Configura tu clave gratuita de Gemini en "Más" para usar la IA');
+            this.go('more');
+            return null;
+          }
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
+          const body = { contents: [{ parts: [{ text: promptText }] }] };
+          if (expectJson) body.generationConfig = { responseMimeType: 'application/json' };
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) throw new Error('Gemini ' + res.status);
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return expectJson ? JSON.parse(txt) : txt.trim();
+        },
         openNoteForm(n) {
           document.getElementById('maeNoteFormError').classList.remove('visible');
           document.getElementById('maeNoteId').value = n ? n.id : '';
@@ -6270,6 +6309,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           set('maeMetRemActive', remAct); set('maeMetNotes', this.data.ideas.length); set('maeMetProjActive', this.data.projects.filter((p) => p.status !== 'Completado').length);
           set('maeMetStages', stDone + '/' + stTotal); set('maeMetChecklist', ckDone + '/' + ckTotal); set('maeMetEvents', this.data.events.length);
           const accEl = document.getElementById('maeAccountEmail'); if (accEl) accEl.textContent = currentUser?.email || ALLOWED_OWNER_EMAIL;
+          const aiBadge = document.getElementById('maeAiKeyBadge'); const aiInp = document.getElementById('maeAiKeyInput'); try { const ak = localStorage.getItem('notiq_gemini_key_v1') || ''; if (aiBadge) { aiBadge.textContent = ak ? 'Activado' : 'Sin clave'; aiBadge.className = 'mae-tag ' + (ak ? 'mae-tag-emerald' : 'mae-tag-amber'); } if (aiInp && !aiInp.value && ak) aiInp.value = ak; } catch (e) {}
           const gBadge = document.getElementById('maeGoogleConnBadge');
           if (gBadge) { const ok = Boolean(gTasksAccessToken); gBadge.textContent = ok ? 'Conectado' : 'Sin conectar'; gBadge.className = 'mae-tag ' + (ok ? 'mae-tag-emerald' : 'mae-tag-amber'); }
           const badge = document.getElementById('maeNotifBadge');
@@ -6332,6 +6372,67 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           document.getElementById('maeBtnCloseQuick')?.addEventListener('click', () => this.closeQuick());
           document.getElementById('maeBtnTodayAddRem')?.addEventListener('click', () => { this.go('reminders'); this.openRemForm(); });
           document.getElementById('maeBtnTodayGoCal')?.addEventListener('click', () => this.go('calendar'));
+          document.getElementById('maeBtnSaveAiKey')?.addEventListener('click', () => {
+            const val = document.getElementById('maeAiKeyInput')?.value.trim() || '';
+            try { if (val) localStorage.setItem('notiq_gemini_key_v1', val); else localStorage.removeItem('notiq_gemini_key_v1'); } catch (e) {}
+            this.renderMore();
+            showToast(val ? '✨ Clave de IA guardada' : 'Clave de IA eliminada');
+          });
+          document.getElementById('maeBtnRemAiToggle')?.addEventListener('click', () => {
+            const bar = document.getElementById('maeRemAiBar');
+            if (bar) { bar.style.display = bar.style.display === 'none' ? 'block' : 'none'; document.getElementById('maeRemAiInput')?.focus(); }
+          });
+          document.getElementById('maeBtnRemAiRun')?.addEventListener('click', async () => {
+            const txt = document.getElementById('maeRemAiInput')?.value.trim();
+            if (!txt) { showToast('Escribe qué necesitas recordar'); return; }
+            showToast('✨ Procesando con IA...');
+            try {
+              const out = await this.askGemini('Hoy es ' + U.today() + '. Convierte esta solicitud en un recordatorio JSON con campos: title (string corto), date (YYYY-MM-DD), time (HH:MM 24h o ""), priority ("Alta"|"Media"|"Baja"), origin ("Trabajo"|"Reunión"|"Correo"|"Jefe"|"Personal"), notes (string). Solicitud: ' + txt, true);
+              if (!out) return;
+              this.openRemForm();
+              if (out.title) document.getElementById('maeRemTitle').value = out.title;
+              if (out.date) document.getElementById('maeRemDate').value = out.date;
+              if (out.time) document.getElementById('maeRemTime').value = out.time;
+              if (['Alta','Media','Baja'].includes(out.priority)) document.getElementById('maeRemPriority').value = out.priority;
+              if (['Trabajo','Reunión','Correo','Jefe','Personal'].includes(out.origin)) document.getElementById('maeRemOrigin').value = out.origin;
+              if (out.notes) document.getElementById('maeRemNotes').value = out.notes;
+              document.getElementById('maeRemAiBar').style.display = 'none';
+              showToast('✨ Recordatorio listo para guardar');
+            } catch (e) { console.error(e); showToast('⚠️ No se pudo procesar con IA. Revisa tu clave en Más.'); }
+          });
+          document.getElementById('maeBtnNoteAi')?.addEventListener('click', async () => {
+            const title = document.getElementById('maeNoteTitle')?.value.trim() || '';
+            const desc = document.getElementById('maeNoteDesc')?.value.trim() || '';
+            if (!title && !desc) { showToast('Escribe primero una idea o apunte'); return; }
+            showToast('✨ Mejorando apunte con IA...');
+            try {
+              const out = await this.askGemini('Organiza y resume en español claro con viñetas cortas y próximos pasos este apunte ejecutivo. Responde solo el texto mejorado.\nTítulo: ' + title + '\nContenido: ' + desc, false);
+              if (!out) return;
+              document.getElementById('maeNoteDesc').value = out;
+              showToast('✨ Apunte organizado con IA');
+            } catch (e) { console.error(e); showToast('⚠️ No se pudo procesar con IA. Revisa tu clave en Más.'); }
+          });
+          document.getElementById('maeBtnProjAi')?.addEventListener('click', async () => {
+            const name = document.getElementById('maeProjName')?.value.trim() || '';
+            const obj = document.getElementById('maeProjObjective')?.value.trim() || '';
+            if (!name && !obj) { showToast('Escribe el nombre y el objetivo del proyecto'); return; }
+            showToast('✨ Generando KPI, riesgos y etapas con IA...');
+            try {
+              const out = await this.askGemini('Para el proyecto "' + name + '" con objetivo "' + obj + '", devuelve JSON con: kpi (string corto), risks (string corto), stages (array de 5 objetos con name y checks: array de 3 strings accionables para Inicio, Planificación, Ejecución, Seguimiento y Control, Cierre).', true);
+              if (!out) return;
+              if (out.kpi) document.getElementById('maeProjKpi').value = out.kpi;
+              if (out.risks) document.getElementById('maeProjRisks').value = out.risks;
+              if (Array.isArray(out.stages) && out.stages.length) {
+                this.projState.formStages = this.projState.formStages.map((s, idx) => {
+                  const aiSt = out.stages[idx];
+                  if (!aiSt || !Array.isArray(aiSt.checks)) return s;
+                  return { ...s, checklist: aiSt.checks.slice(0, 5).map((c) => ({ id: U.uid('ck'), text: String(c), done: false, owner: '', supportTeam: '', dueDate: '' })) };
+                });
+                this.renderFormStagesEditor();
+              }
+              showToast('✨ Sugerencias aplicadas al proyecto');
+            } catch (e) { console.error(e); showToast('⚠️ No se pudo procesar con IA. Revisa tu clave en Más.'); }
+          });
           document.getElementById('maeBtnConnectGoogle')?.addEventListener('click', async () => { const tk = await this.ensureGoogleToken(); if (tk) { gTasksConnected = true; await loadGoogleTaskLists(); void loadGoogleCalendarWeek(); this.renderMore(); showToast('✅ Google conectado (Drive, Tasks y Calendario)'); } });
           document.getElementById('maeTodayReminders')?.addEventListener('click', async (e) => {
             const gtBtn = e.target.closest('[data-today-gtask]');
