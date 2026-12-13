@@ -5334,6 +5334,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           owner: String((c && c.owner) || ''),
           supportTeam: String((c && c.supportTeam) || ''),
           dueDate: String((c && c.dueDate) || ''),
+          googleTaskId: String((c && c.googleTaskId) || ''),
         })) : [];
         const rawP = Array.isArray(st.points) ? st.points : (Array.isArray(st.updates) ? st.updates : []);
         const points = rawP.map((pt) => ({ id: pt.id || U.uid('pt'), date: pt.date || U.shortDate(U.today()), text: typeof pt === 'string' ? pt : (pt.text || '') })).filter((pt) => pt.text);
@@ -5458,7 +5459,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               points: (s.points || []).slice(0, 50).map((pt) => ({ id: U.clamp(pt.id || U.uid('pt'), 64), date: U.clamp(pt.date || U.shortDate(U.today()), 30), text: U.clamp(pt.text || '', 500) })),
               checklist: (s.checklist || []).slice(0, 50).map((ck) => ({
                 id: U.clamp(ck.id || U.uid('ck'), 64), text: U.clamp(ck.text || 'Ítem', 300), done: Boolean(ck.done),
-                owner: U.clamp(ck.owner || '', 120), supportTeam: U.clamp(ck.supportTeam || '', 200), dueDate: U.clamp(ck.dueDate || '', 20)
+                owner: U.clamp(ck.owner || '', 120), supportTeam: U.clamp(ck.supportTeam || '', 200), dueDate: U.clamp(ck.dueDate || '', 20), googleTaskId: U.clamp(ck.googleTaskId || '', 256)
               }))
             }));
             const fields = { name: U.clamp(p.name || 'Proyecto', 180), desc, objective, owner: U.clamp(p.owner || '', 120), level: p.level, priority: p.level === 'Crítico' ? 'high' : (p.level === 'Normal' ? 'normal' : 'medium'), startDate: U.clamp(p.startDate || '', 20), endDate, targetDate: endDate, status: p.status === 'Finalizado' ? 'Completado' : p.status, kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Math.max(0, Math.min(100, Number(p.progress) || 0)), stages };
@@ -5922,6 +5923,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
                 '<button type="button" class="mae-check-circle ' + (c.done ? 'checked' : '') + '" data-exec-toggle="' + U.esc(c.id) + '">' + (c.done ? '✓' : '') + '</button>' +
                 '<input type="text" class="mae-form-control" style="flex:1;font-weight:700;" data-exec-item="' + U.esc(c.id) + '" data-exec-field="text" value="' + U.esc(c.text) + '" />' +
                 (badge ? '<span class="mae-tag ' + badge.cls + '" style="flex-shrink:0;">' + U.esc(badge.label) + '</span>' : '') +
+                '<button type="button" class="mae-btn ' + (c.googleTaskId ? 'mae-btn-emerald' : 'mae-btn-ghost') + ' mae-btn-xs" data-exec-gtask="' + U.esc(c.id) + '" title="Enviar a Google Tasks">' + (c.googleTaskId ? '✓ Tasks' : '☑️ Tasks') + '</button>' +
                 '<button type="button" class="mae-btn-x" data-exec-del="' + U.esc(c.id) + '" title="Eliminar">×</button>' +
               '</div>' +
               '<div class="mae-exec-meta-grid">' +
@@ -6536,6 +6538,35 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               }
               this.saveLocal(); this.refreshAll();
               await this.fsSaveProject(p).catch(() => {});
+              return;
+            }
+            const gtaskBtn = e.target.closest('[data-exec-gtask]');
+            if (gtaskBtn) {
+              const ck = (st.checklist || []).find((c) => c.id === gtaskBtn.dataset.execGtask);
+              if (!ck) return;
+              const token = await this.ensureGoogleToken();
+              if (!token) return;
+              try {
+                const payload = {
+                  title: '[' + p.name + '] ' + (ck.text || 'Punto de proyecto'),
+                  notes: 'Etapa: ' + st.name + (ck.owner ? ' · Resp: ' + ck.owner : '') + (ck.supportTeam ? ' · Equipo: ' + ck.supportTeam : '')
+                };
+                if (ck.dueDate) payload.due = ck.dueDate + 'T12:00:00.000Z';
+                const res = await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks', {
+                  method: 'POST',
+                  headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Tasks ' + res.status);
+                const data = await res.json();
+                ck.googleTaskId = data.id || 'synced';
+                this.saveLocal(); this.refreshAll();
+                await this.fsSaveProject(p).catch(() => {});
+                showToast('☑️ Enviado a Google Tasks');
+              } catch (err) {
+                console.error(err);
+                showToast('⚠️ No se pudo enviar a Google Tasks');
+              }
               return;
             }
             const delBtn = e.target.closest('[data-exec-del]');
