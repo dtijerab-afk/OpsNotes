@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opsnotes-pwa-v5';
+const CACHE_NAME = 'opsnotes-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
