@@ -1975,6 +1975,42 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
 .mae-empty-state { text-align: center; padding: 26px 16px; background: var(--mae-bg-card); border-radius: var(--mae-radius-card); border: 1px dashed var(--mae-border); color: var(--mae-text-secondary); }
 .mae-empty-state strong { display: block; color: var(--mae-text-primary); margin-bottom: 4px; font-size: 15px; }
 .mae-empty-state p { margin: 0; font-size: 13px; }
+.mae-desktop-only { display: none; }
+@media (min-width: 900px) {
+  body { padding-bottom: 24px; }
+  .container { max-width: 100%; padding: 16px 28px 28px; }
+  .mode-selector { max-width: 480px; }
+  .mae-shell { max-width: 100%; min-height: calc(100vh - 135px); padding-left: 236px; padding-bottom: 32px; }
+  .mae-bottom-nav { position: absolute; top: 0; left: 0; bottom: 0; width: 236px; height: auto; transform: none; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 6px; padding: 18px 14px; border-top: none; border-right: 1px solid var(--mae-border); background: var(--mae-bg-card); z-index: 30; }
+  .mae-desktop-only { display: flex; }
+  .mae-nav-item { flex-direction: row; justify-content: flex-start; gap: 11px; padding: 11px 14px; border-radius: 12px; font-size: 14px; text-align: left; }
+  .mae-nav-item.active { background: var(--mae-cobalt-soft); color: var(--mae-cobalt); }
+  .mae-nav-plus { order: -1; width: 100%; height: 44px; border-radius: 12px; margin: 0 0 12px; gap: 8px; padding: 0 14px; }
+  .mae-nav-plus::after { content: 'Captura rápida'; font-size: 13.5px; font-weight: 700; }
+  .mae-quick-panel { top: 76px; left: 252px; bottom: auto; transform: none; width: 340px; max-width: 340px; }
+  .mae-hero-header { padding: 24px 28px 22px; }
+  .mae-hero-greeting { font-size: 24px; }
+  .mae-sub-header { padding: 16px 28px; }
+  .mae-content { padding: 22px 28px 36px; }
+  .mae-kpi-strip { gap: 14px; margin-bottom: 18px; }
+  .mae-kpi-num { font-size: 24px; }
+  .mae-home-grid { gap: 16px; }
+  .mae-module-card { padding: 20px 18px; gap: 14px; }
+  .mae-folder-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .mae-metrics-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .mae-inline-form { padding: 20px 22px; }
+  .mae-inline-form textarea.mae-form-control { min-height: 110px; }
+  .mae-cal-day { aspect-ratio: auto; min-height: 62px; padding: 8px 4px; }
+  .mae-stack { display: flex; flex-direction: column; gap: 12px; }
+}
+@media (min-width: 1200px) {
+  .mae-home-grid { grid-template-columns: repeat(4, 1fr); }
+  .mae-folder-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #maeRemList, #maeTodayReminders, #maeTodayEvents, #maeCalEvents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  #maeRemList .mae-empty-state, #maeTodayReminders .mae-empty-state, #maeTodayEvents .mae-empty-state, #maeCalEvents .mae-empty-state { grid-column: 1 / -1; }
+  #maeProjList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  #maeProjList .mae-empty-state { grid-column: 1 / -1; }
+}
   </style>
 </head>
 <body>
@@ -2403,9 +2439,12 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         <!-- BARRA INFERIOR FIJA 5 BOTONES -->
         <nav id="maeBottomNav" class="mae-bottom-nav" aria-label="Navegación Mi Agenda">
           <button type="button" class="mae-nav-item active" data-mae-nav="home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></button>
-          <button type="button" class="mae-nav-item" data-mae-nav="calendar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Agenda</span></button>
+          <button type="button" class="mae-nav-item mae-desktop-only" data-mae-nav="today"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span>Mi Día</span></button>
+          <button type="button" class="mae-nav-item mae-desktop-only" data-mae-nav="reminders"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Recordatorios</span></button>
+          <button type="button" class="mae-nav-item" data-mae-nav="calendar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Calendario</span></button>
           <button type="button" id="maeBtnNavPlus" class="mae-nav-plus" aria-label="Captura rápida"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
           <button type="button" class="mae-nav-item" data-mae-nav="notes"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Apuntes</span></button>
+          <button type="button" class="mae-nav-item mae-desktop-only" data-mae-nav="projects"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Proyectos</span></button>
           <button type="button" class="mae-nav-item" data-mae-nav="more"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span>Más</span></button>
         </nav>
       </div>
@@ -5435,7 +5474,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           rEl.innerHTML = remList.length ? remList.map((r) => {
             const pt = r.priority === 'Alta' ? 'mae-tag-red' : (r.priority === 'Media' ? 'mae-tag-amber' : 'mae-tag-emerald');
             return '<article class="mae-card" style="display:flex;align-items:flex-start;gap:10px;">' +
-              '<button type="button" class="mae-check" data-today-toggle="' + U.esc(r.id) + '" aria-label="Completar"></button>' +
+              '<button type="button" class="mae-check-circle" data-today-toggle="' + U.esc(r.id) + '" aria-label="Completar"></button>' +
               '<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:700;color:var(--mae-text-primary);">' + U.esc(r.title) + '</div>' +
               (r.notes ? '<p style="margin:3px 0 0;font-size:13px;color:var(--mae-text-secondary);">' + U.esc(r.notes) + '</p>' : '') +
               '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;"><span class="mae-tag ' + pt + '">' + U.esc(r.priority) + '</span>' +
