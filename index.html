@@ -1803,7 +1803,7 @@ body.dark-mode .mae-shell {
 .mae-module-card { background: var(--mae-bg-card); border-radius: var(--mae-radius-card); padding: 14px 13px; text-align: left; box-shadow: var(--mae-shadow-card); border: 1px solid var(--mae-border); border-top: 4px solid var(--mae-cobalt); display: flex; flex-direction: column; gap: 10px; transition: transform 0.14s ease, border-color 0.15s ease; }
 .mae-module-card:active { transform: scale(0.97); }
 .mae-shell[data-mae-theme="dark"] .mae-module-card,
-body.dark-mode .mae-shell .mae-module-card { background: #141E30; border: 1px solid rgba(148, 163, 184, 0.30); border-top-width: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
+body.dark-mode .mae-shell .mae-module-card { background: #141E30; border: 1px solid rgba(148, 163, 184, 0.38); border-top-width: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
 .mae-shell[data-mae-theme="dark"] .mae-kpi-pill,
 body.dark-mode .mae-shell .mae-kpi-pill { border: 1px solid rgba(148, 163, 184, 0.24); border-top-width: 3px; }
 .mae-mc-amber { border-top-color: #D97706 !important; }
@@ -1995,7 +1995,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               <path fill="none" d="M0 0h48v48H0z"></path>
             </svg>
           </div>
-          <span class="gsi-material-button-contents" id="authGateSignInText">Sign in with Google</span>
+          <span class="gsi-material-button-contents" id="authGateSignInText">Iniciar sesión con Google</span>
         </div>
       </button>
       <p id="authGateError" style="font-size:0.8rem;color:#dc2626;margin-top:12px;display:none;"></p>
@@ -2104,6 +2104,13 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               <div class="mae-kpi-pill mae-kpi-sky"><span id="maeKpiEventsToday" class="mae-kpi-num">0</span><span class="mae-kpi-label">Eventos hoy</span></div>
             </div>
             <div class="mae-home-grid">
+              <button type="button" class="mae-module-card mae-mc-sky" data-mae-nav="today">
+                <div class="mae-module-top">
+                  <div class="mae-module-icon mae-mi-cobalt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
+                  <span id="maeBadgeToday" class="mae-module-badge">0</span>
+                </div>
+                <div><h2 class="mae-module-name">Mi Día</h2><p class="mae-module-sub">Enfoque y plan de hoy</p></div>
+              </button>
               <button type="button" class="mae-module-card mae-mc-amber" data-mae-nav="reminders">
                 <div class="mae-module-top">
                   <div class="mae-module-icon mae-mi-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
@@ -2116,7 +2123,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
                   <div class="mae-module-icon mae-mi-indigo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
                   <span id="maeBadgeNotes" class="mae-module-badge">0</span>
                 </div>
-                <div><h2 class="mae-module-name">Mis Apuntes</h2><p class="mae-module-sub">Carpetas e ideas</p></div>
+                <div><h2 class="mae-module-name">Apuntes</h2><p class="mae-module-sub">Carpetas e ideas</p></div>
               </button>
               <button type="button" class="mae-module-card mae-mc-emerald" data-mae-nav="projects">
                 <div class="mae-module-top">
@@ -2125,19 +2132,32 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
                 </div>
                 <div><h2 class="mae-module-name">Proyectos</h2><p class="mae-module-sub">5 etapas y avance</p></div>
               </button>
-              <button type="button" class="mae-module-card mae-mc-sky" data-mae-nav="calendar">
-                <div class="mae-module-top">
-                  <div class="mae-module-icon mae-mi-cobalt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-                  <span id="maeBadgeEvents" class="mae-module-badge">0</span>
-                </div>
-                <div><h2 class="mae-module-name">Calendario</h2><p class="mae-module-sub">Agenda y eventos</p></div>
-              </button>
-            </div>
-            <div id="maeEmptyWelcome" class="mae-card" style="display:none;margin-top:14px;text-align:center;">
-              <p style="margin:0 0 10px;font-size:13px;color:var(--mae-text-secondary);">Tu nube de Mi Agenda Ejecutiva está lista. Pulsa <strong>+</strong> o carga los ejemplos iniciales.</p>
-              <button type="button" id="maeBtnWelcomeSeed" class="mae-btn mae-btn-secondary mae-btn-xs">✨ Cargar datos de ejemplo</button>
             </div>
           </main>
+        </section>
+
+        <!-- VISTA MI DÍA -->
+        <section id="mae-view-today" class="mae-view">
+          <header class="mae-sub-header mae-hdr-calendar">
+            <div class="mae-sub-left">
+              <button type="button" class="mae-btn-back" data-mae-nav="home" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <h2 class="mae-sub-title">Mi Día</h2>
+            </div>
+            <button type="button" id="maeBtnTodayAddRem" class="mae-btn-header-add">+ Recordatorio</button>
+          </header>
+          <div class="mae-content">
+            <div class="mae-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div id="maeTodayDateLabel" style="font-size:15px;font-weight:800;color:var(--mae-text-primary);text-transform:capitalize;"></div>
+                <div id="maeTodaySummaryText" style="font-size:12.5px;color:var(--mae-text-secondary);margin-top:2px;"></div>
+              </div>
+              <button type="button" id="maeBtnTodayGoCal" class="mae-btn mae-btn-secondary mae-btn-xs">📅 Calendario</button>
+            </div>
+            <h3 style="margin:6px 0 8px;font-size:14px;font-weight:800;color:var(--mae-text-primary);">Pendientes y alertas para hoy</h3>
+            <div id="maeTodayReminders" class="mae-stack"></div>
+            <h3 style="margin:14px 0 8px;font-size:14px;font-weight:800;color:var(--mae-text-primary);">Eventos de hoy</h3>
+            <div id="maeTodayEvents" class="mae-stack"></div>
+          </div>
         </section>
 
         <!-- VISTA 2: RECORDATORIOS -->
@@ -2346,15 +2366,22 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             </div>
             <div class="mae-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                <h3 style="margin:0;font-size:15px;font-weight:800;color:var(--mae-text-primary);">🔔 Resúmenes 7:00 a. m. · 12:00 m. · 4:00 p. m.</h3>
+                <h3 style="margin:0;font-size:15px;font-weight:800;color:var(--mae-text-primary);">🔔 Avisos diarios (7:00 a. m., 12:00 m. y 4:00 p. m.)</h3>
                 <span id="maeNotifBadge" class="mae-tag mae-tag-amber">Pendiente</span>
               </div>
-              <p style="margin:0 0 10px;font-size:12.5px;color:var(--mae-text-secondary);">Programador local en zona <strong>America/Bogota</strong> ($0 COP). Dispara alertas con la app abierta y recupera cortes pendientes al reabrir.</p>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--mae-text-secondary);">Recibe avisos diarios mientras tengas la app abierta y recupera los pendientes al volver a entrar.</p>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" id="maeBtnEnableNotif" class="mae-btn mae-btn-primary mae-btn-xs">Activar notificaciones</button>
-                <button type="button" id="maeBtnTestNotif" class="mae-btn mae-btn-secondary mae-btn-xs">Probar 7:00 a. m.</button>
+                <button type="button" id="maeBtnTestNotif" class="mae-btn mae-btn-secondary mae-btn-xs">Probar aviso</button>
               </div>
               <div id="maeAutoHistoryBox" style="margin-top:8px;font-size:12px;color:var(--mae-text-secondary);"></div>
+            </div>
+            <div class="mae-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0;font-size:15px;font-weight:800;color:var(--mae-text-primary);">Cuenta</h3>
+                <p id="maeAccountEmail" style="margin:2px 0 0;font-size:12.5px;color:var(--mae-text-secondary);">dtijerab@gmail.com</p>
+              </div>
+              <button type="button" class="mae-btn mae-btn-secondary mae-btn-xs" onclick="signOutOpsNotes()">Cerrar sesión</button>
             </div>
           </div>
         </section>
@@ -2589,7 +2616,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       serverTimestamp,
       writeBatch,
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
     const WORKSPACE_FIREBASE_CONFIG = {
       projectId: 'smart-momentum-389616',
@@ -2604,7 +2631,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
     const GTASKS_SCOPES = [
       'https://www.googleapis.com/auth/tasks',
       'https://www.googleapis.com/auth/calendar.events',
-      'https://www.googleapis.com/auth/drive.file',
     ];
 
     let db = null;
@@ -2627,7 +2653,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
     let currentUserUid = null;
     let workspaceUnsub = null;
     let migratedFromLegacy = false;
-    let legacyImportBusy = false;
     let authGateBusy = false;
 
     // Strictly in-memory token cache (never stored in localStorage/sessionStorage)
@@ -2640,8 +2665,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
     let gTasksBusy = false;
     let gCalendarEvents = [];
     let gCalendarLoading = false;
-    let gDriveBackups = [];
-    let gDriveBusy = false;
     let deferredPwaPrompt = null;
     const BOGOTA_TZ = 'America/Bogota';
     const DAILY_FIRED_KEY = 'opsnotes_daily_automation_fired_v1';
@@ -2686,47 +2709,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       } finally {
         gCalendarLoading = false;
         if (currentMode === 'pendientes') renderPendientesView();
-      }
-    }
-
-    function renderDriveBackupList() {
-      const wrap = document.getElementById('driveBackupListWrap');
-      if (!wrap) return;
-      if (!gTasksConnected || !gTasksAccessToken) {
-        wrap.innerHTML = 'Conecta tu cuenta de Google en Mi Agenda para habilitar respaldos en Google Drive.';
-        return;
-      }
-      if (gDriveBackups.length === 0) {
-        wrap.innerHTML = 'Sin respaldos recientes en Google Drive.';
-        return;
-      }
-      wrap.innerHTML =
-        '<div style="font-weight:700;margin-bottom:4px;">Últimos respaldos en Drive:</div>' +
-        gDriveBackups.slice(0, 4).map((f) => {
-          const dt = f.modifiedTime ? new Date(f.modifiedTime).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-          return '<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;"><span>📄 ' + escapeHtml(f.name || 'Respaldo') + '</span><span>' + escapeHtml(dt) + '</span></div>';
-        }).join('');
-    }
-
-    async function loadDriveBackupList() {
-      if (!gTasksAccessToken) { gDriveBackups = []; renderDriveBackupList(); return; }
-      try {
-        const params = new URLSearchParams({
-          q: "name contains 'OpsNotes-Respaldo-' and trashed = false",
-          orderBy: 'modifiedTime desc',
-          pageSize: '5',
-          fields: 'files(id,name,modifiedTime,webViewLink)',
-        });
-        const res = await fetch('https://www.googleapis.com/drive/v3/files?' + params.toString(), {
-          headers: { Authorization: 'Bearer ' + gTasksAccessToken },
-        });
-        if (!res.ok) throw new Error('Drive ' + res.status);
-        const data = await res.json();
-        gDriveBackups = data.files || [];
-      } catch (e) {
-        console.warn('Drive list omitido:', e);
-      } finally {
-        renderDriveBackupList();
       }
     }
 
@@ -2778,62 +2760,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           }
         },
         { okText: 'Crear evento', okColor: 'var(--primary)' }
-      );
-    };
-
-    window.backupAgendaToDrive = function () {
-      if (gDriveBusy) return;
-      if (!gTasksConnected || !gTasksAccessToken) {
-        showToast('🔑 Conecta Google Workspace para respaldar en Drive');
-        return;
-      }
-      const todayIso = getLocalTodayIso();
-      const fileName = 'OpsNotes-Respaldo-' + todayIso + '.json';
-      showConfirm(
-        '¿Guardar un archivo JSON de respaldo de tu OpsNotes en tu Google Drive?\n\n' +
-        '• Archivo: ' + fileName + '\n' +
-        '• Registros: ' + notes.length + ' notas/tareas, ' + agendaApuntes.length + ' apuntes, ' + agendaProyectos.length + ' proyectos y ' + agendaRecordatorios.length + ' recordatorios.',
-        async () => {
-          gDriveBusy = true;
-          const btn = document.getElementById('modalDriveBackupBtn');
-          if (btn) { btn.disabled = true; btn.textContent = '⏳ Guardando en Google Drive...'; }
-          try {
-            const boundary = 'opsnotes_drive_' + Date.now();
-            const metadata = { name: fileName, mimeType: 'application/json', description: 'Respaldo automático de OpsNotes — Agenda Inteligente Ejecutiva' };
-            const snapshot = {
-              exportedAt: new Date().toISOString(),
-              account: currentUser?.email || '',
-              stats: { notes: notes.length, apuntes: agendaApuntes.length, proyectos: agendaProyectos.length, recordatorios: agendaRecordatorios.length },
-              notes,
-              temasList,
-              agendaApuntes,
-              agendaProyectos,
-              agendaRecordatorios,
-              agendaAutoSchedules,
-            };
-            const body =
-              '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
-              JSON.stringify(metadata) + '\r\n' +
-              '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
-              JSON.stringify(snapshot, null, 2) + '\r\n' +
-              '--' + boundary + '--';
-            const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
-              method: 'POST',
-              headers: { Authorization: 'Bearer ' + gTasksAccessToken, 'Content-Type': 'multipart/related; boundary=' + boundary },
-              body,
-            });
-            if (!res.ok) throw new Error('Drive upload ' + res.status);
-            await loadDriveBackupList();
-            showToast('💾 Respaldo guardado en Google Drive (' + fileName + ')');
-          } catch (err) {
-            console.error(err);
-            showToast('⚠️ No se pudo guardar en Google Drive. Reautoriza tu cuenta.');
-          } finally {
-            gDriveBusy = false;
-            if (btn) { btn.disabled = false; btn.textContent = '💾 Respaldar Agenda en Google Drive'; }
-          }
-        },
-        { okText: 'Guardar en Drive', okColor: 'var(--primary)' }
       );
     };
 
@@ -3059,7 +2985,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       const btn = document.getElementById('authGateSignInBtn');
       const btnText = document.getElementById('authGateSignInText');
       const modalEmail = document.getElementById('modalUserEmail');
-      const importBtn = document.getElementById('modalImportLegacyBtn');
       const authorized = isAuthorizedOwnerUser(user);
       if (gate) gate.style.display = authorized ? 'none' : 'flex';
       if (errEl) {
@@ -3067,14 +2992,8 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         else errEl.style.display = 'none';
       }
       if (btn) btn.disabled = authGateBusy;
-      if (btnText) btnText.textContent = authGateBusy ? 'Conectando...' : 'Sign in with Google';
+      if (btnText) btnText.textContent = authGateBusy ? 'Conectando...' : 'Iniciar sesión con Google';
       if (modalEmail) modalEmail.textContent = authorized ? (user?.email || ALLOWED_OWNER_EMAIL) : 'No autenticado';
-      if (importBtn) {
-        importBtn.disabled = legacyImportBusy || !authorized;
-        importBtn.textContent = legacyImportBusy
-          ? '⏳ Importando respaldo desde opsnotes-mega...'
-          : '📥 Importar registros históricos desde opsnotes-mega (solo lectura)';
-      }
     }
 
     window.signInOpsNotes = async function () {
@@ -3099,15 +3018,15 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           gTasksUserEmail = result.user.email || result.user.displayName || 'Google conectado';
           await loadGoogleTaskLists();
           void loadGoogleCalendarWeek();
-          void loadDriveBackupList();
         }
         showToast('✅ Sesión iniciada con Google');
       } catch (err) {
         const code = err && err.code;
-        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        if (code === 'auth/popup-blocked') {
+          await signInWithRedirect(workspaceAuth, googleTasksProvider);
+          return;
+        } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
           gateMessage = 'Inicio de sesión cancelado. Puedes intentarlo de nuevo cuando quieras.';
-        } else if (code === 'auth/popup-blocked') {
-          gateMessage = 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes e intenta de nuevo.';
         } else if (code === 'auth/unauthorized-domain') {
           gateMessage = 'Dominio no autorizado en Firebase Auth.';
         } else {
@@ -3125,113 +3044,11 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       currentUser = null; currentUserUid = null; migratedFromLegacy = false;
       notes = []; temasList = []; agendaApuntes = []; agendaProyectos = []; agendaRecordatorios = [];
       gTasksAccessToken = null; gTasksConnected = false; gTasksUserEmail = ''; gTasksLists = [];
-      gCalendarEvents = []; gDriveBackups = [];
+      gCalendarEvents = [];
       try { localStorage.removeItem('opsnotes_backup'); } catch (e) {}
       try { if (workspaceAuth) await workspaceAuth.signOut(); } catch (e) {}
       renderNotes(); updateStats(); updateAuthGateUI(null);
       showToast('👋 Sesión cerrada correctamente');
-    };
-
-    function parseFsValue(val) {
-      if (!val || typeof val !== 'object') return null;
-      if ('stringValue' in val) return val.stringValue;
-      if ('integerValue' in val) return Number(val.integerValue);
-      if ('doubleValue' in val) return Number(val.doubleValue);
-      if ('booleanValue' in val) return Boolean(val.booleanValue);
-      if ('nullValue' in val) return null;
-      if ('arrayValue' in val) return Array.isArray(val.arrayValue?.values) ? val.arrayValue.values.map(parseFsValue) : [];
-      if ('mapValue' in val) {
-        const out = {};
-        const fields = val.mapValue?.fields || {};
-        Object.keys(fields).forEach((k) => { out[k] = parseFsValue(fields[k]); });
-        return out;
-      }
-      return null;
-    }
-
-    window.importLegacyData = async function () {
-      if (!db || !currentUserUid || legacyImportBusy) return;
-      legacyImportBusy = true;
-      updateAuthGateUI(currentUser);
-      try {
-        const res = await fetch('https://firestore.googleapis.com/v1/projects/opsnotes-mega/databases/(default)/documents/opsnotes/notes', { method: 'GET' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const raw = await res.json();
-        const parsed = parseFsValue({ mapValue: { fields: raw.fields || {} } }) || {};
-        const legacyNotes = Array.isArray(parsed.notes) ? parsed.notes : [];
-        const legacyTemas = Array.isArray(parsed.temasList) ? parsed.temasList : [];
-        const legacyApuntes = Array.isArray(parsed.agendaApuntes) ? parsed.agendaApuntes : [];
-        const legacyProyectos = Array.isArray(parsed.agendaProyectos) ? parsed.agendaProyectos : [];
-        const legacyReminders = Array.isArray(parsed.agendaRecordatorios) ? parsed.agendaRecordatorios : [];
-        const legacyAuto = parsed.agendaAutoSchedules && typeof parsed.agendaAutoSchedules === 'object'
-          ? parsed.agendaAutoSchedules : { resumen7: true, resumen12: true, resumen16: true, tareasAlert: true };
-        const batch = writeBatch(db);
-        const uid = currentUserUid;
-        let imported = 0;
-        for (const item of legacyNotes) {
-          const legacyId = Number(item.id) || Date.now() + imported;
-          if (item.mode === 'pendientes') {
-            batch.set(doc(db, 'users', uid, 'tasks', sanitizeDocId('task', legacyId)), {
-              ownerId: uid, legacyId, text: clampStr(item.text || '(sin título)', 1000), tema: clampStr(item.tema || 'General', 100),
-              observations: clampStr(item.observations || item.description || '', 2000), dueDate: clampStr(item.dueDate || '', 20),
-              originalDueDate: clampStr(item.originalDueDate || item.dueDate || '', 20), startTime: clampStr(item.startTime || item.dueTime || '', 16),
-              endTime: clampStr(item.endTime || '', 16), priority: ['high', 'medium', 'normal'].includes(item.priority) ? item.priority : 'normal',
-              status: item.completed ? 'completed' : item.status === 'in_progress' ? 'in_progress' : 'pending', completed: !!item.completed,
-              projectId: clampStr(item.projectId || '', 128), rescheduleCount: Math.max(0, Math.min(1000, Number(item.rescheduleCount) || 0)),
-              googleTaskId: clampStr(item.googleTaskId || '', 256), googleTaskListId: clampStr(item.googleTaskListId || '', 256),
-              time: clampStr(item.time || '', 32), createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-            });
-          } else {
-            batch.set(doc(db, 'users', uid, 'recorridos', sanitizeDocId('rec', legacyId)), {
-              ownerId: uid, legacyId, text: clampStr(item.text || '(sin texto)', 2000),
-              category: ['positive', 'negative', 'temas', 'general'].includes(item.category) ? item.category : 'general',
-              cls: ['positive', 'negative', 'neutral'].includes(item.cls) ? item.cls : 'neutral',
-              mode: ['recorrido', 'reunion', 'proyecto_nota'].includes(item.mode) ? item.mode : 'recorrido',
-              store: clampStr(item.store || '', 100), manager: clampStr(item.manager || '', 100),
-              time: clampStr(item.time || '', 32), createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-            });
-          }
-          imported++;
-        }
-        for (const ap of legacyApuntes) {
-          const legacyId = Number(ap.id) || Date.now() + imported;
-          batch.set(doc(db, 'users', uid, 'notes', sanitizeDocId('ap', legacyId)), {
-            ownerId: uid, legacyId, folder: clampStr(ap.folder || 'Operaciones Retail', 100), text: clampStr(ap.text || '(vacío)', 4000),
-            dateLabel: clampStr(ap.dateLabel || '', 40), createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-          });
-          imported++;
-        }
-        for (const p of legacyProyectos) {
-          const legacyId = Number(p.id) || Date.now() + imported;
-          batch.set(doc(db, 'users', uid, 'projects', sanitizeDocId('proj', legacyId)), {
-            ownerId: uid, legacyId, name: clampStr(p.name || 'Proyecto', 150), desc: clampStr(p.desc || '', 1000),
-            targetDate: clampStr(p.targetDate || '', 20), priority: ['high', 'medium', 'normal'].includes(p.priority) ? p.priority : 'medium',
-            createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-          });
-          imported++;
-        }
-        for (const r of legacyReminders) {
-          const legacyId = Number(r.id) || Date.now() + imported;
-          batch.set(doc(db, 'users', uid, 'reminders', sanitizeDocId('rem', legacyId)), {
-            ownerId: uid, legacyId, title: clampStr(r.title || 'Recordatorio', 200), date: clampStr(r.date || '', 20),
-            time: clampStr(r.time || '09:00', 16), repeat: ['Único', 'Diario', 'Semanal'].includes(r.repeat) ? r.repeat : 'Único',
-            enabled: !!r.enabled, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-          });
-          imported++;
-        }
-        await batch.commit();
-        migratedFromLegacy = true;
-        temasList = Array.from(new Set([...temasList, ...legacyTemas]));
-        agendaAutoSchedules = { ...agendaAutoSchedules, ...legacyAuto };
-        await saveAgendaSettingsDoc(uid);
-        showToast('✅ Importados ' + imported + ' registros sin alterar producción');
-      } catch (err) {
-        console.error('Error importando opsnotes-mega:', err);
-        showToast('⚠️ No se pudo importar el respaldo histórico');
-      } finally {
-        legacyImportBusy = false;
-        updateAuthGateUI(currentUser);
-      }
     };
 
     let notes = [];
@@ -4717,7 +4534,6 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       gTasksUserEmail = '';
       gTasksLists = [];
       gCalendarEvents = [];
-      gDriveBackups = [];
       try { if (workspaceAuth) await workspaceAuth.signOut(); } catch (e) {}
       renderGoogleTasksBar();
       renderPendientesView();
@@ -5479,49 +5295,73 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
         },
         async fsSaveReminder(r) {
           if (!currentUserUid || !db) return;
-          const docId = U.safeId('rem', r.docId || r.id);
-          const ref = doc(db, 'users', currentUserUid, 'reminders', docId);
-          const fields = { title: U.clamp(r.title || 'Recordatorio', 200), notes: U.clamp(r.notes || '', 2000), origin: r.origin, priority: r.priority, date: U.clamp(r.date || U.today(), 20), time: U.clamp(r.time || '', 16), repeat: r.isAuto ? 'Diario' : 'Único', isAuto: Boolean(r.isAuto), autoEnabled: Boolean(r.autoEnabled), completed: Boolean(r.completed), enabled: r.isAuto ? Boolean(r.autoEnabled) : !r.completed, googleTaskId: U.clamp(r.googleTaskId || '', 256) };
-          const snap = await getDoc(ref);
-          if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(r.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-          else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+          try {
+            const docId = U.safeId('rem', r.docId || r.id);
+            const ref = doc(db, 'users', currentUserUid, 'reminders', docId);
+            const fields = { title: U.clamp(r.title || 'Recordatorio', 200), notes: U.clamp(r.notes || '', 2000), origin: r.origin, priority: r.priority, date: U.clamp(r.date || U.today(), 20), time: U.clamp(r.time || '', 16), repeat: r.isAuto ? 'Diario' : 'Único', isAuto: Boolean(r.isAuto), autoEnabled: Boolean(r.autoEnabled), completed: Boolean(r.completed), enabled: r.isAuto ? Boolean(r.autoEnabled) : !r.completed, googleTaskId: U.clamp(r.googleTaskId || '', 256) };
+            const snap = await getDoc(ref);
+            if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(r.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+            else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+          } catch (err) { console.error(err); showToast('⚠️ Error al sincronizar en la nube'); throw err; }
         },
-        async fsDelReminder(id) { if (currentUserUid && db) await deleteDoc(doc(db, 'users', currentUserUid, 'reminders', U.safeId('rem', id))); },
+        async fsDelReminder(id) {
+          if (!currentUserUid || !db) return;
+          try { await deleteDoc(doc(db, 'users', currentUserUid, 'reminders', U.safeId('rem', id))); }
+          catch (err) { console.error(err); showToast('⚠️ Error al sincronizar en la nube'); throw err; }
+        },
         async fsSaveNote(n) {
           if (!currentUserUid || !db) return;
-          const docId = U.safeId('note', n.docId || n.id);
-          const ref = doc(db, 'users', currentUserUid, 'notes', docId);
-          const title = U.clamp(n.title || 'Sin título', 200);
-          const description = U.clamp(n.description || '', 4000);
-          const fields = { title, folder: U.clamp(n.folder || 'Operaciones Retail', 100), text: U.clamp(description || title, 4000), description, impact: n.impact, tags: (n.tags || []).slice(0, 20), favorite: Boolean(n.favorite), dateLabel: U.clamp(U.shortDate(U.today()), 40) };
-          const snap = await getDoc(ref);
-          if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(n.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-          else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+          try {
+            const docId = U.safeId('note', n.docId || n.id);
+            const ref = doc(db, 'users', currentUserUid, 'notes', docId);
+            const title = U.clamp(n.title || 'Sin título', 200);
+            const description = U.clamp(n.description || '', 4000);
+            const fields = { title, folder: U.clamp(n.folder || 'Operaciones Retail', 100), text: U.clamp(description || title, 4000), description, impact: n.impact, tags: (n.tags || []).slice(0, 20), favorite: Boolean(n.favorite), dateLabel: U.clamp(U.shortDate(U.today()), 40) };
+            const snap = await getDoc(ref);
+            if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(n.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+            else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+          } catch (err) { console.error(err); showToast('⚠️ Error al sincronizar en la nube'); throw err; }
         },
-        async fsDelNote(id) { if (currentUserUid && db) await deleteDoc(doc(db, 'users', currentUserUid, 'notes', U.safeId('note', id))); },
+        async fsDelNote(id) {
+          if (!currentUserUid || !db) return;
+          try { await deleteDoc(doc(db, 'users', currentUserUid, 'notes', U.safeId('note', id))); }
+          catch (err) { console.error(err); showToast('⚠️ Error al sincronizar en la nube'); throw err; }
+        },
         async fsSaveProject(p) {
           if (!currentUserUid || !db) return;
-          const docId = U.safeId('proj', p.docId || p.id);
-          const ref = doc(db, 'users', currentUserUid, 'projects', docId);
-          const objective = U.clamp(p.objective || '', 2000);
-          const endDate = U.clamp(p.endDate || '', 20);
-          const stages = (p.stages || []).slice(0, 20).map((s) => ({ id: U.clamp(s.id || U.uid('st'), 64), guideKey: U.clamp(s.guideKey || '', 32), name: U.clamp(s.name || 'Etapa', 160), owner: U.clamp(s.owner || '', 120), dueDate: U.clamp(s.dueDate || '', 20), status: s.status, progress: Math.max(0, Math.min(100, Number(s.progress) || 0)), notes: U.clamp(s.notes || '', 2500), points: (s.points || []).slice(0, 50).map((pt) => ({ id: U.clamp(pt.id || U.uid('pt'), 64), date: U.clamp(pt.date || U.shortDate(U.today()), 30), text: U.clamp(pt.text || '', 500) })), checklist: (s.checklist || []).slice(0, 50).map((ck) => ({ id: U.clamp(ck.id || U.uid('ck'), 64), text: U.clamp(ck.text || 'Ítem', 300), done: Boolean(ck.done) })) }));
-          const fields = { name: U.clamp(p.name || 'Proyecto', 180), desc: objective, objective, owner: U.clamp(p.owner || '', 120), level: p.level, priority: p.level === 'Crítico' ? 'high' : (p.level === 'Normal' ? 'normal' : 'medium'), startDate: U.clamp(p.startDate || '', 20), endDate, targetDate: endDate, status: p.status, kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Math.max(0, Math.min(100, Number(p.progress) || 0)), stages };
-          const snap = await getDoc(ref);
-          if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(p.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-          else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+          try {
+            const docId = U.safeId('proj', p.docId || p.id);
+            const ref = doc(db, 'users', currentUserUid, 'projects', docId);
+            const objective = U.clamp(p.objective || '', 2000);
+            const endDate = U.clamp(p.endDate || '', 20);
+            const stages = (p.stages || []).slice(0, 20).map((s) => ({ id: U.clamp(s.id || U.uid('st'), 64), guideKey: U.clamp(s.guideKey || '', 32), name: U.clamp(s.name || 'Etapa', 160), owner: U.clamp(s.owner || '', 120), dueDate: U.clamp(s.dueDate || '', 20), status: s.status, progress: Math.max(0, Math.min(100, Number(s.progress) || 0)), notes: U.clamp(s.notes || '', 2500), points: (s.points || []).slice(0, 50).map((pt) => ({ id: U.clamp(pt.id || U.uid('pt'), 64), date: U.clamp(pt.date || U.shortDate(U.today()), 30), text: U.clamp(pt.text || '', 500) })), checklist: (s.checklist || []).slice(0, 50).map((ck) => ({ id: U.clamp(ck.id || U.uid('ck'), 64), text: U.clamp(ck.text || 'Ítem', 300), done: Boolean(ck.done) })) }));
+            const fields = { name: U.clamp(p.name || 'Proyecto', 180), desc: objective, objective, owner: U.clamp(p.owner || '', 120), level: p.level, priority: p.level === 'Crítico' ? 'high' : (p.level === 'Normal' ? 'normal' : 'medium'), startDate: U.clamp(p.startDate || '', 20), endDate, targetDate: endDate, status: p.status, kpi: U.clamp(p.kpi || '', 300), risks: U.clamp(p.risks || '', 1000), progress: Math.max(0, Math.min(100, Number(p.progress) || 0)), stages };
+            const snap = await getDoc(ref);
+            if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(p.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+            else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+          } catch (err) { console.error(err); showToast('⚠️ Error al sincronizar en la nube'); throw err; }
         },
-        async fsDelProject(id) { if (currentUserUid && db) await deleteDoc(doc(db, 'users', currentUserUid, 'projects', U.safeId('proj', id))); },
+        async fsDelProject(id) {
+          if (!currentUserUid || !db) return;
+          try { await deleteDoc(doc(db, 'users', currentUserUid, 'projects', U.safeId('proj', id))); }
+          catch (err) { console.error(err); showToast('⚠️ Error al sincronizar en la nube'); throw err; }
+        },
         async fsSaveEvent(e) {
           if (!currentUserUid || !db) return;
-          const docId = U.safeId('ev', e.docId || e.id);
-          const ref = doc(db, 'users', currentUserUid, 'events', docId);
-          const fields = { title: U.clamp(e.title || 'Evento', 200), date: U.clamp(e.date || U.today(), 20), time: U.clamp(e.time || '', 16), endTime: U.clamp(e.endTime || '', 16), type: e.type, modality: e.modality, place: U.clamp(e.place || '', 200), participants: U.clamp(e.participants || '', 400), notes: U.clamp(e.notes || '', 2000), googleEventId: U.clamp(e.googleEventId || '', 256) };
-          const snap = await getDoc(ref);
-          if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(e.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-          else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+          try {
+            const docId = U.safeId('ev', e.docId || e.id);
+            const ref = doc(db, 'users', currentUserUid, 'events', docId);
+            const fields = { title: U.clamp(e.title || 'Evento', 200), date: U.clamp(e.date || U.today(), 20), time: U.clamp(e.time || '', 16), endTime: U.clamp(e.endTime || '', 16), type: e.type, modality: e.modality, place: U.clamp(e.place || '', 200), participants: U.clamp(e.participants || '', 400), notes: U.clamp(e.notes || '', 2000), googleEventId: U.clamp(e.googleEventId || '', 256) };
+            const snap = await getDoc(ref);
+            if (!snap.exists()) await setDoc(ref, { ownerId: currentUserUid, legacyId: Number(e.legacyId) || Date.now(), ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+            else await updateDoc(ref, { ...fields, updatedAt: serverTimestamp() });
+          } catch (err) { console.error(err); showToast('⚠️ Error al sincronizar en la nube'); throw err; }
         },
-        async fsDelEvent(id) { if (currentUserUid && db) await deleteDoc(doc(db, 'users', currentUserUid, 'events', U.safeId('ev', id))); },
+        async fsDelEvent(id) {
+          if (!currentUserUid || !db) return;
+          try { await deleteDoc(doc(db, 'users', currentUserUid, 'events', U.safeId('ev', id))); }
+          catch (err) { console.error(err); showToast('⚠️ Error al sincronizar en la nube'); throw err; }
+        },
         async replaceAllInFirestore(nextData) {
           if (!currentUserUid || !db) return;
           const dels = [];
@@ -5561,6 +5401,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           const t = document.getElementById('mae-view-' + view);
           if (t) t.classList.add('active');
           document.querySelectorAll('#maeBottomNav .mae-nav-item').forEach((n) => n.classList.toggle('active', n.dataset.maeNav === view));
+          if (view === 'today') this.renderToday();
           if (view === 'more') this.renderMore();
           document.getElementById('maeShell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         },
@@ -5569,17 +5410,43 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           document.getElementById('maeBtnNavPlus')?.classList.remove('open');
         },
         refreshAll() {
-          this.renderHome(); this.renderReminders(); this.renderNotes(); this.renderProjects(); this.renderCalendar(); this.renderMore();
+          this.renderHome(); this.renderToday(); this.renderReminders(); this.renderNotes(); this.renderProjects(); this.renderCalendar(); this.renderMore();
         },
         renderHome() {
+          const today = U.today();
           const remAct = this.data.reminders.filter((r) => !r.completed && (!r.isAuto || r.autoEnabled)).length;
           const projAct = this.data.projects.filter((p) => p.status !== 'Completado').length;
-          const evToday = this.data.events.filter((e) => e.date === U.today()).length;
+          const evToday = this.data.events.filter((e) => e.date === today).length;
+          const todayRem = this.data.reminders.filter((r) => !r.completed && (!r.isAuto || r.autoEnabled) && (!r.date || r.date <= today)).length;
           const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
           set('maeKpiReminders', remAct); set('maeKpiProjects', projAct); set('maeKpiEventsToday', evToday);
-          set('maeBadgeReminders', remAct); set('maeBadgeNotes', this.data.ideas.length); set('maeBadgeProjects', projAct); set('maeBadgeEvents', this.data.events.length);
-          const welcome = document.getElementById('maeEmptyWelcome');
-          if (welcome) welcome.style.display = (this.data.reminders.length + this.data.ideas.length + this.data.projects.length + this.data.events.length === 0) ? 'block' : 'none';
+          set('maeBadgeToday', todayRem + evToday); set('maeBadgeReminders', remAct); set('maeBadgeNotes', this.data.ideas.length); set('maeBadgeProjects', projAct);
+        },
+        renderToday() {
+          const today = U.today();
+          const dEl = document.getElementById('maeTodayDateLabel');
+          const sEl = document.getElementById('maeTodaySummaryText');
+          const rEl = document.getElementById('maeTodayReminders');
+          const eEl = document.getElementById('maeTodayEvents');
+          if (!rEl || !eEl) return;
+          if (dEl) dEl.textContent = U.longDate(new Date());
+          const remList = this.data.reminders.filter((r) => !r.completed && (!r.isAuto || r.autoEnabled) && (!r.date || r.date <= today));
+          const evList = this.data.events.filter((e) => e.date === today);
+          if (sEl) sEl.textContent = remList.length + ' pendiente(s) · ' + evList.length + ' evento(s) hoy';
+          rEl.innerHTML = remList.length ? remList.map((r) => {
+            const pt = r.priority === 'Alta' ? 'mae-tag-red' : (r.priority === 'Media' ? 'mae-tag-amber' : 'mae-tag-emerald');
+            return '<article class="mae-card" style="display:flex;align-items:flex-start;gap:10px;">' +
+              '<button type="button" class="mae-check" data-today-toggle="' + U.esc(r.id) + '" aria-label="Completar"></button>' +
+              '<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:700;color:var(--mae-text-primary);">' + U.esc(r.title) + '</div>' +
+              (r.notes ? '<p style="margin:3px 0 0;font-size:13px;color:var(--mae-text-secondary);">' + U.esc(r.notes) + '</p>' : '') +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;"><span class="mae-tag ' + pt + '">' + U.esc(r.priority) + '</span>' +
+              (r.date ? '<span class="mae-tag">📅 ' + U.shortDate(r.date) + (r.time ? ' · ' + U.esc(r.time) : '') + '</span>' : '') + '</div></div></article>';
+          }).join('') : '<div class="mae-empty-state"><strong>Todo al día</strong><p>No tienes recordatorios pendientes para hoy.</p></div>';
+          eEl.innerHTML = evList.length ? evList.map((e) =>
+            '<article class="mae-card"><div style="font-size:15px;font-weight:700;color:var(--mae-text-primary);">' + U.esc(e.title) + '</div>' +
+            '<div style="font-size:12.5px;color:var(--mae-text-secondary);margin-top:4px;">' + (e.time ? '🕐 ' + U.esc(e.time) + (e.endTime ? ' - ' + U.esc(e.endTime) : '') : 'Todo el día') +
+            (e.place ? ' · 📍 ' + U.esc(e.place) : '') + '</div></article>'
+          ).join('') : '<div class="mae-empty-state"><strong>Sin eventos hoy</strong><p>Tu calendario está libre para hoy.</p></div>';
         },
         openRemForm(r) {
           document.getElementById('maeRemFormError').classList.remove('visible');
@@ -5821,6 +5688,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
           set('maeMetRemActive', remAct); set('maeMetNotes', this.data.ideas.length); set('maeMetProjActive', this.data.projects.filter((p) => p.status !== 'Completado').length);
           set('maeMetStages', stDone + '/' + stTotal); set('maeMetChecklist', ckDone + '/' + ckTotal); set('maeMetEvents', this.data.events.length);
+          const accEl = document.getElementById('maeAccountEmail'); if (accEl) accEl.textContent = currentUser?.email || ALLOWED_OWNER_EMAIL;
           const badge = document.getElementById('maeNotifBadge');
           const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
           if (badge) { badge.textContent = perm === 'granted' ? 'Activas' : (perm === 'denied' ? 'Bloqueadas' : 'Pendiente'); badge.className = 'mae-tag ' + (perm === 'granted' ? 'mae-tag-emerald' : 'mae-tag-amber'); }
@@ -5846,7 +5714,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
               showToast('ℹ️ Inicio de sesión cancelado');
             } else if (code === 'auth/popup-blocked') {
-              showToast('⚠️ Permite las ventanas emergentes para conectar Google');
+              await signInWithRedirect(workspaceAuth, googleTasksProvider);
             } else {
               showToast('⚠️ Autoriza tu cuenta de Google primero');
             }
@@ -5879,6 +5747,17 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             document.getElementById('maeBtnNavPlus').classList.toggle('open', open);
           });
           document.getElementById('maeBtnCloseQuick')?.addEventListener('click', () => this.closeQuick());
+          document.getElementById('maeBtnTodayAddRem')?.addEventListener('click', () => { this.go('reminders'); this.openRemForm(); });
+          document.getElementById('maeBtnTodayGoCal')?.addEventListener('click', () => this.go('calendar'));
+          document.getElementById('maeTodayReminders')?.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-today-toggle]');
+            if (!btn) return;
+            const item = this.data.reminders.find((r) => String(r.id) === String(btn.dataset.todayToggle));
+            if (!item) return;
+            item.completed = !item.completed; this.saveLocal(); this.refreshAll();
+            await this.fsSaveReminder(item).catch(() => {});
+            showToast(item.completed ? 'Completado' : 'Reactivado');
+          });
           document.querySelectorAll('#maeShell [data-mae-quick]').forEach((b) => b.addEventListener('click', () => {
             const t = b.dataset.maeQuick;
             this.closeQuick();
@@ -6207,9 +6086,26 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
       MAE.bind();
     })();
 
-    window.setMode('recorrido');
+    window.setMode('pendientes');
 
     if (workspaceAuth) {
+      getRedirectResult(workspaceAuth).then((result) => {
+        if (!result || !result.user) return;
+        if (!isAuthorizedOwnerUser(result.user)) {
+          void workspaceAuth.signOut();
+          updateAuthGateUI(null, 'Acceso restringido exclusivamente a la cuenta autorizada (' + ALLOWED_OWNER_EMAIL + ').');
+          return;
+        }
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        if (credential && credential.accessToken) {
+          gTasksAccessToken = credential.accessToken;
+          gTasksConnected = true;
+          gTasksUserEmail = result.user.email || result.user.displayName || 'Google conectado';
+          void loadGoogleTaskLists();
+          void loadGoogleCalendarWeek();
+        }
+        showToast('✅ Sesión iniciada con Google');
+      }).catch(() => {});
       onAuthStateChanged(workspaceAuth, (user) => {
         if (isAuthorizedOwnerUser(user)) {
           if (currentUserUid !== user.uid) startAuthenticatedWorkspace(user);
@@ -6230,15 +6126,13 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
           gTasksUserEmail = user.email || user.displayName || 'Google conectado';
           loadGoogleTaskLists();
           void loadGoogleCalendarWeek();
-          void loadDriveBackupList();
         } else if (!gTasksIsSigningIn) {
           gTasksAccessToken = null;
           gTasksConnected = false;
           gTasksUserEmail = '';
           gTasksLists = [];
           gCalendarEvents = [];
-          gDriveBackups = [];
-          renderGoogleTasksBar();
+              renderGoogleTasksBar();
         }
       });
     }
