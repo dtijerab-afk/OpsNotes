@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notiq — Demo Interactivo Ejecutivo</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0B0F19;
+      --panel: #111827;
+      --card: #161F30;
+      --border: #1F2937;
+      --border-hi: #334155;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --gold: #F59E0B;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --blue: #3B82F6;
+      --green: #10B981;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .sidebar {
+      width: 230px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+    .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600;
+      cursor: pointer; text-align: left; font-family: inherit; transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--card); color: var(--text); }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.25), rgba(245, 158, 11, 0.06));
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--text);
+    }
+    .back-link {
+      margin-top: auto; padding: 10px 12px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border-hi);
+      color: var(--text); text-decoration: none; font-size: 12.5px; font-weight: 700; text-align: center;
+    }
+    .main { flex: 1; padding: 20px 26px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .hero {
+      background: linear-gradient(135deg, #111827 0%, #161F30 65%, rgba(245, 158, 11, 0.14) 100%);
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .hero h1 { font-size: 24px; font-weight: 800; }
+    .hero-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .quote {
+      margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--gold);
+      background: rgba(11, 15, 25, 0.55); border-radius: 8px; font-size: 12.5px; color: #E2E8F0;
+    }
+    .date-card {
+      background: var(--bg); border: 1px solid var(--border-hi); border-radius: 12px;
+      padding: 12px 18px; text-align: center; min-width: 120px;
+    }
+    .date-day { font-size: 28px; font-weight: 800; color: var(--gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .tile {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 8px; text-align: center; cursor: pointer; color: var(--muted);
+      font-size: 12.5px; font-weight: 700; font-family: inherit; transition: all 0.15s;
+    }
+    .tile.active, .tile:hover {
+      background: var(--gold-soft); border-color: rgba(245, 158, 11, 0.55); color: var(--text);
+    }
+    .grid { display: grid; grid-template-columns: 1.2fr 0.9fr 1fr; gap: 16px; align-items: start; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-hdr h2 { font-size: 15px; font-weight: 800; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 9999px;
+      background: var(--gold-soft); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .todo {
+      display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer;
+    }
+    .todo.done span { text-decoration: line-through; color: var(--muted); }
+    .chk {
+      width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;
+    }
+    .todo.done .chk { background: var(--gold); color: #0B0F19; }
+    .proj-row {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; margin-bottom: 8px; cursor: pointer;
+    }
+    .proj-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .bar-bg { height: 8px; border-radius: 9999px; background: var(--bg); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 9999px; transition: width 0.2s; }
+    .motive {
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.25) 0%, #111827 55%, #0B0F19 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 28px 20px;
+      min-height: 290px; display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .motive h3 { font-size: 24px; font-weight: 800; line-height: 1.2; }
+    .tl-item {
+      padding: 9px 11px; border-left: 3px solid var(--border-hi); background: var(--card);
+      border-radius: 8px; margin-bottom: 8px; font-size: 12.5px;
+    }
+    .tl-item.now { border-left-color: var(--gold); background: var(--gold-soft); }
+    .tl-time { font-size: 11px; font-weight: 800; color: var(--gold); }
+    .quarter {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } .strip { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 720px) { .sidebar { display: none; } .main { padding: 14px; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+        <rect width="64" height="64" rx="16" fill="#161F30" stroke="#1F2937" stroke-width="2"/>
+        <path d="M20 46V20L36 40V22" stroke="#F8FAFC" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 46L44 22" stroke="#3B82F6" stroke-width="6.5" stroke-linecap="round"/>
+        <circle cx="44" cy="13" r="4.2" fill="#3B82F6"/>
+      </svg>
+      <span class="brand-name">Notiq</span>
+    </div>
+    <button class="nav-btn active" onclick="setTab(this, 'Inicio')">🏠 Inicio</button>
+    <button class="nav-btn" onclick="setTab(this, 'Mi Día')">☀️ Mi Día</button>
+    <button class="nav-btn" onclick="setTab(this, 'Calendario')">📅 Calendario</button>
+    <button class="nav-btn" onclick="setTab(this, 'Proyectos')">🎯 Proyectos</button>
+    <button class="nav-btn" onclick="setTab(this, 'Recorrido Tienda')">🏪 Recorrido Tienda</button>
+    <button class="nav-btn" onclick="setTab(this, 'Revisión de Frescos')">🥩 Revisión de Frescos</button>
+    <button class="nav-btn" onclick="setTab(this, 'Apuntes')">📝 Apuntes</button>
+    <a class="back-link" href="./">← Volver a Notiq Real</a>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <div>
+        <h1>Hola, Donaldo 👋</h1>
+        <div class="hero-sub" id="activeViewLabel">Vista Demo: Inicio · Dirección, enfoque y ejecución.</div>
+        <div class="quote">“Disciplina en lo importante, resultados en lo que se ejecuta.”</div>
+      </div>
+      <div class="date-card">
+        <div style="font-size:11px;color:var(--muted);font-weight:700;">DOMINGO</div>
+        <div class="date-day">13</div>
+        <div style="font-size:11px;color:var(--muted);">Dic, 2026</div>
+      </div>
+    </section>
+
+    <div class="strip">
+      <button class="tile active" onclick="setTile(this)">☀️ Mi Día</button>
+      <button class="tile" onclick="setTile(this)">📅 Agenda</button>
+      <button class="tile" onclick="setTile(this)">🎯 Proyectos</button>
+      <button class="tile" onclick="setTile(this)">🏪 Tienda</button>
+      <button class="tile" onclick="setTile(this)">🥩 Frescos</button>
+      <button class="tile" onclick="setTile(this)">📝 Apuntes</button>
+    </div>
+
+    <section class="grid">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-hdr">
+            <h2>🎯 Mi Enfoque Hoy</h2>
+            <span class="pill" id="prioCount">3 prioridades</span>
+          </div>
+          <div class="todo done" onclick="toggleTodo(this)"><div class="chk">✓</div><span>Revisión de indicadores regionales</span></div>
+          <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Recorrido Tienda — Calle 30</span></div>
+          <div class="todo" onclick="toggleTodo(this)"><div class="chk"></div><span>Seguimiento Escuela de Administradores</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <h2>🚀 Proyectos en Curso (3)</h2>
+            <span style="font-size:11.5px;color:var(--muted);">Toca para avanzar +10%</span>
+          </div>
+          <div class="proj-row" onclick="bumpProj(this, '#10B981')">
+            <div class="proj-top"><span>Escuela de Administradores</span><span class="pct">45%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:45%;background:#10B981;"></div></div>
+          </div>
+          <div class="proj-row" onclick="bumpProj(this, '#3B82F6')">
+            <div class="proj-top"><span>Reducción de Merma — Fruver</span><span class="pct">70%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:70%;background:#3B82F6;"></div></div>
+          </div>
+          <div class="proj-row" onclick="bumpProj(this, '#F59E0B')">
+            <div class="proj-top"><span>Tablero Operaciones</span><span class="pct">30%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:30%;background:#F59E0B;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="motive">
+        <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1px;margin-bottom:8px;">MODO EJECUTIVO</div>
+        <h3>Enfoque<br>Ejecución<br>Resultados</h3>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:10px;">Demo interactivo: marca prioridades o toca un proyecto para probar el avance.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <h2>📅 Mi Agenda Hoy</h2>
+          <span class="pill">6 bloques</span>
+        </div>
+        <div class="tl-item"><div class="tl-time">7:30 a. m.</div>Reunión Regional Operaciones</div>
+        <div class="tl-item"><div class="tl-time">9:00 a. m.</div>Recorrido Tienda — Calle 30</div>
+        <div class="tl-item"><div class="tl-time">11:00 a. m.</div>Seguimiento Escuela</div>
+        <div class="tl-item now"><div class="tl-time">12:30 p. m. · AHORA</div>Almuerzo ejecutivo</div>
+        <div class="tl-item"><div class="tl-time">2:00 p. m.</div>Revisión de Frescos (Fruver)</div>
+        <div class="tl-item"><div class="tl-time">4:00 p. m.</div>Cierre y compromisos</div>
+      </div>
+    </section>
+
+    <section class="quarter">
+      <div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700;">MI OBJETIVO DEL TRIMESTRE</div>
+        <div style="font-size:14px;font-weight:800;margin-top:2px;">Reducir la merma de Fruver al 2.5%</div>
+      </div>
+      <div style="flex:1;max-width:320px;min-width:180px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
+          <span>Avance</span><span style="color:var(--gold);">62%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:62%;background:var(--gold);"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function setTab(btn, name) {
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('activeViewLabel').textContent = 'Vista Demo: ' + name + ' · Dirección, enfoque y ejecución.';
+    }
+    function setTile(btn) {
+      document.querySelectorAll('.tile').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function toggleTodo(el) {
+      el.classList.toggle('done');
+      el.querySelector('.chk').textContent = el.classList.contains('done') ? '✓' : '';
+      const pending = document.querySelectorAll('.todo:not(.done)').length;
+      document.getElementById('prioCount').textContent = pending + ' pendiente(s)';
+    }
+    function bumpProj(el, color) {
+      const pctEl = el.querySelector('.pct');
+      const fill = el.querySelector('.bar-fill');
+      let v = parseInt(pctEl.textContent, 10) || 0;
+      v = v >= 100 ? 10 : Math.min(100, v + 10);
+      pctEl.textContent = v + '%';
+      fill.style.width = v + '%';
+      fill.style.background = color;
+    }
+  </script>
+</body>
+</html>
