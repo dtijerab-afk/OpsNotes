@@ -5784,7 +5784,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
             this.go('more');
             return null;
           }
-          const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+          const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
           let lastErr = '';
           for (const model of models) {
             const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
@@ -6415,7 +6415,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               if (out.notes) document.getElementById('maeRemNotes').value = out.notes;
               document.getElementById('maeRemAiBar').style.display = 'none';
               showToast('✨ Recordatorio listo para guardar');
-            } catch (e) { console.error(e); showToast('⚠️ No se pudo procesar con IA. Revisa tu clave en Más.'); }
+            } catch (e) { console.error(e); showToast('⚠️ IA: ' + (e?.message || 'Revisa tu clave en Más')); }
           });
           document.getElementById('maeBtnNoteAi')?.addEventListener('click', async () => {
             const title = document.getElementById('maeNoteTitle')?.value.trim() || '';
@@ -6427,7 +6427,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
               if (!out) return;
               document.getElementById('maeNoteDesc').value = out;
               showToast('✨ Apunte organizado con IA');
-            } catch (e) { console.error(e); showToast('⚠️ No se pudo procesar con IA. Revisa tu clave en Más.'); }
+            } catch (e) { console.error(e); showToast('⚠️ IA: ' + (e?.message || 'Revisa tu clave en Más')); }
           });
           document.getElementById('maeBtnProjAi')?.addEventListener('click', async () => {
             const name = document.getElementById('maeProjName')?.value.trim() || '';
@@ -6448,7 +6448,7 @@ textarea.mae-form-control { resize: vertical; min-height: 70px; }
                 this.renderFormStagesEditor();
               }
               showToast('✨ Sugerencias aplicadas al proyecto');
-            } catch (e) { console.error(e); showToast('⚠️ No se pudo procesar con IA. Revisa tu clave en Más.'); }
+            } catch (e) { console.error(e); showToast('⚠️ IA: ' + (e?.message || 'Revisa tu clave en Más')); }
           });
           document.getElementById('maeBtnConnectGoogle')?.addEventListener('click', async () => { const tk = await this.ensureGoogleToken(); if (tk) { gTasksConnected = true; await loadGoogleTaskLists(); void loadGoogleCalendarWeek(); this.renderMore(); showToast('✅ Google conectado (Drive, Tasks y Calendario)'); } });
           document.getElementById('maeTodayReminders')?.addEventListener('click', async (e) => {
